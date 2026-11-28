@@ -27,6 +27,7 @@ sys.path.insert(0, ROOT)
 #: oversight -- and the reason is read by the coverage test, so "because" has to
 #: be a sentence.
 EXEMPT: Dict[str, str] = {
+    "vrusha/docs/__init__.py": "a package marker; nothing to measure",
     "vrusha/__init__.py": "package marker",
     "vrusha/__main__.py": "entry point",
     "vrusha/cli.py": "command wiring; the commands it wires are measured through their modules",
@@ -1068,6 +1069,26 @@ def pod_fingerprint() -> Dict[str, object]:
             "python": f"{sys.version_info.major}.{sys.version_info.minor}"}
 
 
+def bench_docx() -> Dict[str, float]:
+    """Reading and writing a .docx, on the standard library alone."""
+    from vrusha.docs import docx
+
+    document = docx.Document()
+    for index in range(40):
+        document.paragraphs.append(docx.heading(f"Section {index}", 1))
+        document.paragraphs.append(docx.paragraph(f"body {index} ", ("bold", True)))
+    document.tables.append(docx.Table(rows=[[f"c{row}{col}" for col in range(4)]
+                                            for row in range(10)]))
+    path = tempfile.mktemp(suffix=".docx")
+    write = _timeit(lambda: docx.write(document, path), repeats=10)
+    read = _timeit(lambda: docx.read(path), repeats=10)
+    back = docx.read(path)
+    os.unlink(path)
+    return {"write_ms": write["p50_ms"], "read_ms": read["p50_ms"],
+            "paragraphs": float(back.summary()["paragraphs"]),
+            "cells": float(back.summary()["cells"])}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1100,6 +1121,7 @@ BENCHMARKS: List[tuple] = [
     ("graph_real", bench_graph_real, "the graph parts on a corpus with relations"),
     ("multistep", bench_multistep, "research three companies, then compare"),
     ("evidence", bench_evidence, "merging findings, and what it saves"),
+    ("docx", bench_docx, "reading and writing a .docx"),
 ]
 
 

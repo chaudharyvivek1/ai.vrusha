@@ -8,6 +8,31 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 78 — Part 6: `.docx` read and write · PR #75
+
+- `vrusha/docs/docx.py` — `read()`, `write()`, `Document`, `Paragraph`, `Run`,
+  `Table`; headings 1–9, per-run bold, tables, unicode, and a `dropped` list for
+  what it saw and could not keep
+- `bench/registry.py` — `docx`; `docs/benchmarks/33-docx.md`
+- `tests/test_docx.py` — 11 tests
+
+**Phase 1 (documents) starts here**, and follows its rule: **lazy import, so
+`import vrusha` gains no dependency.** A `.docx` is a zip of XML, so this is
+`zipfile` and `ElementTree` — standard library, nothing added.
+
+**Measured:** an 80-paragraph document with a 10×4 table — **1.07 ms to write, 3.78 ms
+to read**.
+
+**What is dropped is reported:** images, footnotes, fields and comments are not kept,
+and `Document.dropped` lists them. A reader that silently loses a picture is worse
+than one that says it cannot see it.
+
+**The heading rule is wider than it looks:** `Heading1` in English, `Titre2` and
+`berschrift1` in other locales — a reader matching only the English id would miss
+most non-English documents.
+
+---
+
 ## Wave 77 — `run_remote` folded into the shared loop · PR #74
 
 - `vrusha/remote.py` — `RemoteBlackboard`, `RemoteClaims`, `RemoteRegistry` and
