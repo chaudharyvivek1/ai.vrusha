@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 84 — Part 12: spreadsheet formulas as data · PR #81
+
+- `vrusha/docs/formula.py` — `parse()`, `parse_all()`, `functions_in()`, `depends_on()`,
+  `summary()`; a formula becomes function, references, ranges and operators
+- `bench/registry.py` — `formula`; `docs/benchmarks/39-formula.md`
+- `tests/test_formula.py` — 16 tests
+
+**`xlsx.py` already kept a formula as text; this reads its structure.** `=SUM(B2:B9)`
+becomes `function="SUM", ranges=[Range("B2","B9")]` — what a pipeline needs to reason
+about a sheet **without running it**.
+
+**The rule is asserted at the source level:** a test reads the module's own source for
+`eval`, `exec` and a bare `compile`. **My first version failed on `re.compile(`** — the
+check needed a lookbehind to be precise enough to be useful, and a test that flags a
+regex is a test that gets deleted.
+
+**Refusals, not exceptions:** an unclosed call, gibberish and an empty string all return
+`ok=False` with a reason. **A spreadsheet with one strange formula is still a
+spreadsheet**; raising would make the workbook unreadable because of one cell.
+
+**Measured:** 296 formulas in **7.09 ms — 24 µs each**.
+
+**Honest limit, visible in the output:** a sheet qualifier on a **range** is lost
+(`Sheet2!$A$1:$B$9` reads as `$A$1:$B$9`); a single cell keeps its sheet. Recorded, and
+it is the next fix in this module.
+
+---
+
 ## Wave 83 — Part 11: OCR on a scanned page · PR #80
 
 - `vrusha/docs/scan.py` — `inspect()`, `scanned_pages()`, `read_page()`,
