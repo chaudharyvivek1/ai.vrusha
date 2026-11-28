@@ -31,7 +31,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | 7 | `.xlsx` read and write | `[x]` | [part-07](part-07-xlsx.md) — types intact; **formula never evaluated** |
 | 8 | `.pptx` build | `[x]` | [part-08](part-08-pptx.md) — opens; **2 bugs only a converter could find** |
 | 9 | PDF generation | `[x]` | [part-09](part-09-pdf.md) — 2.41 ms/10 pages; **no library** |
-| 10 | PDF form fill | `[ ]` |
+| 10 | PDF form fill | `[x]` | [part-10](part-10-pdf-form.md) — readable **and visible** |
 | 11 | OCR (optional extra) | `[ ]` |
 | 12 | spreadsheet formulas as data | `[ ]` |
 | 13 | redaction | `[ ]` |
