@@ -8,6 +8,29 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 80 — Part 8: `.pptx` build · PR #77
+
+- `vrusha/docs/pptx.py` — `Deck`, `Slide`, `write()`; title, bullets and table per
+  slide, with the master, layout and theme a deck needs before it needs a slide
+- `bench/registry.py` — `pptx`, which records **`opens`** as well as `write_ms`
+- `tests/test_pptx.py` — 8 tests, two of which convert the deck with LibreOffice
+
+**The acceptance test is "it opens", and that changed everything.** A round-trip
+through this module's own reader would have proved nothing, and two bugs were invisible
+to every check that did not open the file:
+
+1. **The deck opened and showed nothing** — a shape with no `<p:style>` inherits no
+   text colour, so black-on-white rendered as blank. Fixed with an explicit
+   `<a:solidFill>` on every run.
+2. **An off-by-one made slide 1 show slide 2** — `rId1` is the master, so slides start
+   at `rId2`; the code wrote `rId{index + 2}`, pointing slide 1 at slide 2 and slide 2
+   at a relationship that did not exist. The deck opened with one slide repeated and
+   one blank.
+
+**Measured:** 20 slides in **51 ms**, `opens=1`.
+
+---
+
 ## Wave 79 — Part 7: `.xlsx` read and write · PR #76
 
 - `vrusha/docs/xlsx.py` — `read()`, `write()`, `Workbook`, `Sheet`, `Cell`; types
