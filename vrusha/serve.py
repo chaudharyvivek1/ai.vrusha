@@ -90,6 +90,7 @@ class _Handler(BaseHTTPRequestHandler):
                     "GET /entities": "resolved entity groups",
                     "GET /tools": "dubforge, forge3d, cutforge: ready or not",
                     "POST /search": "{text|vector, k, filter} -> ranked chunk ids",
+                    "GET /run/<id>": "the run tree, states and critical path",
                     "POST /ask": "{question, k} -> answer with citations",
                     "POST /math": "{expression} -> stored formulae that match",
                 },
@@ -119,6 +120,12 @@ class _Handler(BaseHTTPRequestHandler):
                 {"seq": entry.seq, "task": entry.task, "agent": entry.agent,
                  "kind": entry.kind, "summary": entry.summary,
                  "refs": list(entry.refs)} for entry in entries]})
+        if path.startswith("/run/"):
+            from .orchestrator import run_view
+            run = path[len("/run/"):]
+            if not run:
+                return self._send(400, {"error": "a run id is required"})
+            return self._send(200, run_view(self._board(), None, run))
         if path == "/agents":
             from .store.registry import Registry
             run = str(self._query().get("run", ""))

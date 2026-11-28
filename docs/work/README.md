@@ -21,7 +21,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | 2 | the 40-question evaluation set, with passage labels | `[x]` | [part-02](part-02-eval-set.md) |
 | 3 | `vrusha evaluate --set` — one command, one table | `[x]` | [part-02](part-02-eval-set.md) |
 | 4 | cost accounting per answered question | `[x]` | [part-04](part-04-cost.md) |
-| 5 | BEIR / CRAG subset loader (optional, cached, never in CI) | `[ ]` | — |
+| 5 | BEIR / CRAG subset loader (optional, cached, never in CI) | `[x]` | [part-38](part-38-beir.md) — loader tested; **real download blocked here** |
 
 ### Phase 1 — documents
 
@@ -64,101 +64,52 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | 25 | multi-hop expansion | `[x]` | [part-25](part-25-paths.md) |
 | 26 | bounded graph ranking | `[x]` | [part-26](part-26-graphboost.md) — **off**: nothing to boost |
 
-### Phase 5 — compaction
+### Phase 5 — compaction and anticipation
 
-| # | part | status |
-|---|---|---|
-| 27 | compaction at 85% | `[ ]` |
-| 28 | verifiable summaries with `seq` ranges | `[ ]` |
-| 29 | offload past 20,000 tokens | `[ ]` |
-| 30 | anticipation | `[ ]` |
+| # | part | status | work log |
+|---|---|---|---|
+| 27 | compaction at 85% of a budget | `[x]` | [part-27](part-27-compaction.md) — 23% of the tokens, verified |
+| 28 | verifiable summaries carrying their `seq` range | `[x]` | [part-27](part-27-compaction.md) — `verify()` rejects a dropped decision |
+| 29 | offload past 20,000 tokens, leaving a reference | `[x]` | [part-29](part-29-offload.md) — 3.7 ms, ratio 0.0 |
+| 30 | anticipation: prefetch the next context | `[x]` | [part-30](part-30-anticipate.md) — hit 0.8 µs; 3 tasks, 500 ms |
 
 ### Phase 6 — orchestration
 
-| # | part | status |
+| # | part | status | work log |
+|---|---|---|---|
+| 31 | L1 → L2 → L3 over board + claims + registry | `[x]` | [part-31](part-31-orchestrator.md) — 7 ms/task |
+| 32 | remote agents over the same protocol | `[x]` | [part-33](part-33-remote.md) — 6.5 ms round trip |
+| 33 | `GET /run/<id>`: the tree, states, critical path | `[x]` | [part-33-run](part-33-run-view.md) — **built late, see the note below** |
+| 34 | the caps, enforced at spawn | `[x]` | registry capacity + refusal reason (wave 40) |
+
+### Phase 7 — the gaps the review found
+
+| # | part | status | work log |
+|---|---|---|---|
+| 35 | JS-rendered pages, behind a seam | `[x]` | [part-36](part-36-render.md) — detection 26 µs; browser **unmeasured** |
+| 36 | image text (OCR in the fetch path) | `[x]` | [part-37](part-37-ocr.md), [part-11](part-11-ocr.md) — hint tested, tesseract absent |
+| 37 | multimodal metadata: an image as a chunk with a caption | `[ ]` | **not built** — see below |
+
+### Phase 8 — hardening and honesty
+
+| # | part | status | work log |
+|---|---|---|---|
+| 38 | injection detection across every ingest path | `[x]` | [part-39](part-39-safety.md) — 42× faster after the gate |
+| 39 | fuzzing HTML / PDF / CSV / JSON-LD | `[~]` | [part-40](part-40-fuzz.md) — **44 cases, not 10,000** |
+| 40 | the honest comparison table | `[x]` | [part-35](part-35-compare.md) — quality identical, 42 entries |
+
+## Where the register and the plan diverged
+
+This table was written from an **earlier draft** of `PLAN-V3.md` and never reconciled
+with the plan that was executed. Waves 52–92 did the work under different numbers, so
+for a while this page marked completed parts `[ ]` and carried rows for parts nobody
+built. Corrected in wave 93.
+
+| plan part | what the plan asked | what exists |
 |---|---|---|
-| 31 | L1 → L2 → L3 | `[ ]` |
-| 32 | remote agents | `[ ]` |
-| 33 | `GET /run/<id>` and the critical path | `[ ]` |
-| 34 | the caps, enforced | `[ ]` |
+| **33** | `GET /run/<id>`, critical path | **built in wave 93** |
+| **37** | image as a chunk with a caption | **not built** — `store/ocr.py` reads an image, but nothing stores it as a chunk with a caption and a source |
+| **39** | 10,000 mutated inputs | **44 cases** — the harness is real, the corpus is smaller than the plan asked |
 
-### Phase 7 — the review's gaps
-
-| # | part | status |
-|---|---|---|
-| 35 | JS-rendered pages (optional) | `[ ]` |
-| 36 | image text | `[ ]` |
-| 37 | multimodal metadata | `[ ]` |
-
-### Phase 8 — hardening
-
-| # | part | status |
-|---|---|---|
-| 38 | injection detection across ingest | `[ ]` |
-| 39 | fuzzing HTML / PDF / CSV / JSON-LD | `[ ]` |
-| 40 | the honest comparison table | `[ ]` |
-
-## The recheck, every time
-
-Before starting a new part, the previous work is re-checked:
-
-1. `ruff` for the bug classes that matter — undefined names, shadowed
-   definitions, unused assignments (an unused variable often means a value was
-   computed and dropped).
-2. Every command run by hand on a fresh store, including the empty-store path.
-3. The full test suite, and **the warnings** — wave 35's `fork()` warning was
-   the only signal of a real deadlock risk.
-4. A read of the module the new part will touch.
-
-Findings go in the new part's file under "found while rechecking", because a bug
-in old code is part of the new part's cost.
-
-## The template
-
-Every `part-NN-*.md` answers the same five questions:
-
-```markdown
-## What was built
-## What was pending
-## Errors found and fixed   (how it was found, not just what it was)
-## What is next
-## Checklist for this part
-```
-
-## The recheck log
-
-Every recheck, and what it found. A recheck that finds nothing is still recorded,
-because "we looked and it was fine" is a different statement from "we did not
-look".
-
-| when | scope | found |
-|---|---|---|
-| before Part 2 | `ruff` on the bug classes that matter, every command, the empty-store path | 1 unused assignment in `pdf.py` that meant positioning ignored the text block; `evaluate` scored an empty store instead of refusing |
-| before Part 2 | packaging | the new `eval_sets/` directory was missing from `package-data`, so the set would not have shipped |
-| before Part 4 | `ruff`, the set loader, a full `evaluate` run | nothing — clean |
-| before Part 14 | `ruff`, the 40-question run, the set loader | nothing — clean |
-| before Part 15 | `ruff`, the 40-question run, the benchmark inventory | 39 modules had no benchmark — now measured or exempted with a reason |
-| before Part 16 | `ruff`, the 40-question run | the reranker was handed all 60 candidates, not the top of the list |
-| before Part 18 | `ruff`, the 40-question run, the benchmark table | nothing — clean |
-| before Part 19 | `ruff`, the delta tests | nothing — clean; the bugs came *from* Part 19's own tests |
-| before Part 20 | the full benchmark run | **`retrieval` did not record its embedder** — recall@5 read 0.47 (hash fallback) where model2vec gives 0.70 |
-| before Part 21 | `ruff`, the delta and snapshot tests | nothing — clean |
-
-## The benchmark list
-
-`bench/registry.py` holds every benchmark, and `python -m bench.registry` runs
-them all. `tests/test_benchmarks.py` fails CI when a module has neither a
-benchmark nor a written reason.
-
-| benchmark | what it measures |
-|---|---|
-| blackboard | append, delta read, replay |
-| claims | claim arbitration and summary |
-| registry | register, heartbeat, sweep at 64 slots |
-| address | the address ranking, warm |
-| rerank | the second stage over 20 candidates |
-| retrieval | a whole query, and its quality |
-| ingest | documents to chunks and vectors |
-| extract | fixtures to typed tables |
-| serve | one request through the JSON API |
-| index_delta | append against a full rebuild |
+**Two of forty are not done, and one is short of its own target.** That is the honest
+state of the programme, and it is stated here rather than in a table that says `[x]`.
