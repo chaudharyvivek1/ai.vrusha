@@ -30,7 +30,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | 6 | `.docx` read and write | `[x]` | [part-06](part-06-docx.md) — round-trips; **no dependency** |
 | 7 | `.xlsx` read and write | `[x]` | [part-07](part-07-xlsx.md) — types intact; **formula never evaluated** |
 | 8 | `.pptx` build | `[x]` | [part-08](part-08-pptx.md) — opens; **2 bugs only a converter could find** |
-| 9 | PDF generation | `[ ]` |
+| 9 | PDF generation | `[x]` | [part-09](part-09-pdf.md) — 2.41 ms/10 pages; **no library** |
 | 10 | PDF form fill | `[ ]` |
 | 11 | OCR (optional extra) | `[ ]` |
 | 12 | spreadsheet formulas as data | `[ ]` |
