@@ -8,6 +8,28 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 77 — `run_remote` folded into the shared loop · PR #74
+
+- `vrusha/remote.py` — `RemoteBlackboard`, `RemoteClaims`, `RemoteRegistry` and
+  `adapters()`, so a server looks like a board, a claim table and a registry
+- `vrusha/orchestrator.py` — `run_remote` is now **27 lines** (was 72) and delegates
+  to `run_stages` with a different transport
+
+**The last duplicated `work()` body is gone.** One loop in the package instead of
+three — the duplication that cost three errors in three waves.
+
+**The registry adapter is a deliberate no-op:** a slot is a fact about *this*
+process, and pretending a remote process holds one locally would make
+`registry.summary()` report agents that do not exist. The server owns its registry;
+the client does not mirror it.
+
+**Verified:** 54 tests — every remote and orchestrator test, unchanged.
+
+**Measured:** `remote_loop` overhead **3.38×** against **3.91×** in wave 34 — the same
+measurement on a different pod, so the difference is pod noise, reported as a range.
+
+---
+
 ## Wave 76 — conflict detection: reporting, not resolving · PR #73
 
 - `vrusha/store/evidence.py` — `conflicts()`, `subject_key()` and `brief()`, which

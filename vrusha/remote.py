@@ -77,3 +77,101 @@ class RemoteBoard:
 
     def agents(self, run: str) -> dict:
         return self._call(f"/agents?run={run}")
+
+
+# ---------------------------------------------------------------------------
+# Adapters: the same loop, over the wire
+# ---------------------------------------------------------------------------
+
+#: The orchestrator talks to a board, a claim table and a registry. These three
+#: classes let it talk to a **server** instead, so `run_remote` is `run_stages` with
+#: a different transport rather than a second copy of the loop. The copies had
+#: byte-identical `work()` bodies and cost three errors in three waves.
+
+
+class RemoteBlackboard:
+    """`Blackboard.append` and `.since`, over HTTP."""
+
+    def __init__(self, board: "RemoteBoard"):
+        self.board = board
+
+    def append(self, run: str, *, task: str = "", agent: str = "",
+               kind: str = "finding", summary: str = "",
+               refs: Optional[List[str]] = None, payload: Optional[dict] = None):
+        answer = self.board.append(run, task=task, agent=agent, kind=kind,
+                                   summary=summary, refs=refs, payload=payload)
+        return _RemoteEntry(seq=int(answer.get("seq", 0)), task=task, agent=agent,
+                            kind=kind, summary=summary, refs=list(refs or []))
+
+    def since(self, run: str, seq: int = 0, limit: int = 100):
+        return [_RemoteEntry(seq=int(row.get("seq", 0)), task=row.get("task", ""),
+                             agent=row.get("agent", ""), kind=row.get("kind", ""),
+                             summary=row.get("summary", ""),
+                             refs=list(row.get("refs") or []))
+                for row in self.board.since(run, seq, limit=limit)]
+
+
+@dataclass
+class _RemoteEntry:
+    """Just enough of an entry for the loop: it reads `seq`, `kind` and `summary`."""
+
+    seq: int
+    task: str = ""
+    agent: str = ""
+    kind: str = ""
+    summary: str = ""
+    refs: list = None
+
+
+class RemoteClaims:
+    """`Claims.claim` and `.complete`, over HTTP."""
+
+    def __init__(self, board: "RemoteBoard"):
+        self.board = board
+
+    def claim(self, run: str, task: str, agent: str, ttl: float = 60.0):
+        answer = self.board.claim(run, task, agent, ttl=ttl)
+        return _RemoteGrant(granted=bool(answer.get("granted")),
+                            reason=str(answer.get("reason", "")))
+
+    def complete(self, run: str, task: str, agent: str, status: str = "done"):
+        return bool(self.board.complete(run, task, agent, status=status).get("ok"))
+
+
+@dataclass
+class _RemoteGrant:
+    granted: bool
+    reason: str = ""
+
+
+class RemoteRegistry:
+    """The registry is **server-side state**; a remote worker does not own slots.
+
+    `register` and `release` are no-ops rather than fake calls: a slot is a fact
+    about this process, and pretending a remote process holds one locally would make
+    `registry.summary()` lie.
+    """
+
+    def __init__(self, board: Optional["RemoteBoard"] = None):
+        self.board = board
+
+    def open_run(self, run: str) -> None:
+        return None
+
+    def register(self, run: str, name: str, *, level: str = "L3",
+                 skill: str = "") -> "_RemoteSlot":
+        return _RemoteSlot(registered=True)
+
+    def release(self, run: str, name: str) -> bool:
+        return True
+
+
+@dataclass
+class _RemoteSlot:
+    registered: bool = True
+
+
+def adapters(base_url: str):
+    """`(blackboard, claims, registry)` that talk to a server at `base_url`."""
+    board = RemoteBoard(base_url)
+    return RemoteBlackboard(board), RemoteClaims(board), RemoteRegistry(board)
