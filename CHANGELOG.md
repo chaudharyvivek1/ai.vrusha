@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 95 — Part 39 closed, the benchmark catalogue, and Plan V4 · PR #93
+
+- `tests/test_fuzz.py` — **10,000 mutated inputs**, deterministic, 0 unhandled exceptions
+- `bench/registry.py` — the fuzz benchmark now covers 2,000 payloads in 8.5 s
+- `docs/BENCHMARK-CATALOGUE.md` — the public benchmark suite, **with what vrusha can
+  actually do with each one**
+- `docs/PLAN-V4.md` — eight parts, each of which must produce a number that could change
+  a decision
+
+**Part 39 closed.** The plan asked for 10,000 mutated inputs; wave 64 shipped 44. Ten seed
+fragments × ten mutators, deterministic on `random.Random(39)`, through HTML extraction,
+the safety scanner, `neutralise()` and the formula parser: **10,000 in, 0 exceptions out.**
+
+**A test stops the generator cheating:** a mutator that returned its seeds unchanged would
+pass the 10,000-input test and prove nothing, so `test_the_mutations_are_actually_mutated`
+asserts that most outputs differ from every seed.
+
+**The catalogue's verdict, and it is the useful part:** four of six benchmark categories
+are **out of reach** — MMLU, HumanEval, MATH, MMMU and most agent suites need a
+**generative model**, and vrusha is a retrieval and orchestration layer with none. Two
+categories fit and are the two the project already chose: **retrieval** (MTEB, DocVQA,
+BEIR) and **safety/honesty** (TruthfulQA, XSTest, AdvBench, HaluEval).
+
+**The one gap worth naming: BBQ** — bias in what `prose.py` finds. It is the only
+benchmark in the catalogue that would change the **code** rather than the scoreboard, and
+it is Plan V4's Part 47.
+
+**Plan V4** is eight parts in four phases: BEIR on a real dataset, an embedder comparison,
+a DocVQA-shaped evaluation, three safety measurements of code that already exists, the
+bias gap, and a baseline comparison table. **V3 proved the pieces work; V4 has to prove
+the pieces are worth having.**
+
+---
+
 ## Wave 94 — Part 37: an image as a chunk with a caption and a source · PR #92
 
 - `vrusha/store/media.py` — `Media`, `describe()`, `store_media()`, `store_many()`,

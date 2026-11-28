@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**22 design documents, 57 work logs, 41 benchmark
+**24 design documents, 58 work logs, 41 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,8 +17,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 22 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 57 |
+| `docs/*.md` | **design** — what a subsystem is and why | 24 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 58 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 41 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -34,6 +34,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture |
 | [AUDIT-2.md](AUDIT-2.md) | Second audit: the whole package, before the next plan |
 | [BACKENDS.md](BACKENDS.md) | Two engines, one store |
+| [BENCHMARK-CATALOGUE.md](BENCHMARK-CATALOGUE.md) | The benchmark landscape, and which of it this project can use |
 | [BENCHMARKS.md](BENCHMARKS.md) | Benchmarks |
 | [BOARD.md](BOARD.md) | The blackboard |
 | [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |
@@ -44,6 +45,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [OPERATIONS.md](OPERATIONS.md) | Operations |
 | [PASSES.md](PASSES.md) | The passes |
 | [PLAN-V3.md](PLAN-V3.md) | Plan V3: the review, the repo, and a deeper plan than either |
+| [PLAN-V4.md](PLAN-V4.md) | Plan V4 — from "we built it" to "we can prove it" |
 | [PROGRAM.md](PROGRAM.md) | The program, in parts |
 | [RESEARCH.md](RESEARCH.md) | Research: a question, an answer, and every source that made it |
 | [RULES.md](RULES.md) | The ten levels |
@@ -142,6 +144,7 @@ One per part of `PLAN-V3.md`: what was built, what was measured, what broke, wha
 | [part-37-media.md](work/part-37-media.md) | Part 37 — an image as a chunk with a caption and a source |
 | [part-37-ocr.md](work/part-37-ocr.md) | Part 37 — images: metadata measured, text a seam |
 | [part-38-beir.md](work/part-38-beir.md) | Part 38 — external datasets, and Phase 7 closed |
+| [part-39-closed.md](work/part-39-closed.md) | Part 39, closed — 10,000 mutated inputs |
 | [part-39-safety.md](work/part-39-safety.md) | Part 39 — the injection surface |
 | [part-40-fuzz.md](work/part-40-fuzz.md) | Part 40 — fuzzing, and the programme closed |
 

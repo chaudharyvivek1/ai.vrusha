@@ -201,3 +201,87 @@ def test_the_beir_loader_refuses_rubbish_by_name(seed, tmp_path):
     (directory / "qrels" / "test.tsv").write_text(noise(seed + 200, 200))
     with pytest.raises(beir.BeirError):
         beir.load(str(directory))
+
+
+# ---------------------------------------------------------------------------
+# Part 39's target: 10,000 mutated inputs, no unhandled exception
+# ---------------------------------------------------------------------------
+
+#: The plan asked for 10,000. Wave 64 shipped 44, and this closes the gap.
+MUTATIONS = 10_000
+
+#: Fragments a real document is built from -- the mutation is over structure, not
+#: over random bytes, because a parser is more likely to break on plausible rubbish.
+SEEDS = [
+    "<table><tr><td>1</td></tr></table>",
+    "<script>var x = 1;</script><p>text</p>",
+    '{"@context": "https://schema.org", "@type": "Organization"}',
+    "a,b,c\n1,2,3\n",
+    "=SUM(B2:B9)",
+    "Tata Consultancy Services acquired Alpha Design Technologies.",
+    "\\x00\\xff\\x89PNG\\r\\n\\x1a\\n",
+    "<!-- comment --><div class='x'>",
+    "%PDF-1.4 not really a pdf",
+    "<a href='javascript:alert(1)'>x</a>",
+]
+
+_MUTATORS = (
+    lambda rng, s: s[: rng.randrange(len(s) + 1)],              # truncate
+    lambda rng, s: s + s[: rng.randrange(20)],                  # duplicate a head
+    lambda rng, s: "".join(c for c in s if rng.random() > 0.3), # drop characters
+    lambda rng, s: s.replace(s[rng.randrange(len(s))], "\\x00", 1),
+    lambda rng, s: s * rng.randrange(1, 4),                     # repeat
+    lambda rng, s: s[::-1],                                     # reverse
+    lambda rng, s: "".join(rng.choice(s) for _ in range(len(s))),  # shuffle
+    lambda rng, s: s.replace("<", "<<", 1),                     # unbalance markup
+    lambda rng, s: s.replace(">", "", 1),
+    lambda rng, s: s + rng.choice(SEEDS),                       # splice two seeds
+)
+
+
+def _mutations(count):
+    """Deterministic: the same 10,000 inputs every run."""
+    rng = random.Random(39)
+    made = []
+    for index in range(count):
+        seed = SEEDS[index % len(SEEDS)]
+        mutate = _MUTATORS[index % len(_MUTATORS)]
+        made.append(mutate(rng, seed))
+    return made
+
+
+def test_ten_thousand_mutations_do_not_break_the_parsers(tmp_path):
+    """Part 39's acceptance: 10,000 mutated inputs, no unhandled exception."""
+    from vrusha import safety
+    from vrusha.docs import formula
+    from vrusha.store import records
+    from vrusha.store.db import Store
+
+    store = Store(str(tmp_path / "fuzz10k.db"))
+    document = store.add_document(url="https://a.test/f", title="f", text="body")
+    failures = []
+    try:
+        for index, payload in enumerate(_mutations(MUTATIONS)):
+            try:
+                records.extract_document(store, document, payload, "https://a.test/f")
+                safety.scan(payload)
+                safety.neutralise(payload)
+                formula.parse(payload)
+            except Exception as exc:          # noqa: BLE001 - counting, not handling
+                failures.append((index, type(exc).__name__, str(exc)[:60]))
+                if len(failures) >= 5:
+                    break
+    finally:
+        store.close()
+    assert not failures, f"{len(failures)} unhandled exception(s): {failures}"
+
+
+def test_the_mutations_are_deterministic():
+    assert _mutations(50) == _mutations(50)
+
+
+def test_the_mutations_are_actually_mutated():
+    """A generator that returned its seeds unchanged would pass the test above."""
+    seeds = set(SEEDS)
+    made = _mutations(200)
+    assert sum(1 for item in made if item not in seeds) > 100
