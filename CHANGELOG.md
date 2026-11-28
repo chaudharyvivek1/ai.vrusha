@@ -8,6 +8,33 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 94 — Part 37: an image as a chunk with a caption and a source · PR #92
+
+- `vrusha/store/media.py` — `Media`, `describe()`, `store_media()`, `store_many()`,
+  `images_for()`, `summary()`
+- `bench/registry.py` — `media`; `docs/benchmarks/41-media.md`
+- `tests/test_media.py` — 13 tests
+
+**The last unbuilt part of the plan.** Its clause is the whole design: *"the store can
+answer 'which image' **without pretending to see it**."* So the module does not read the
+picture — it stores what is *known about* it as a `kind='image'` chunk, and the caption is
+the searchable text.
+
+**An uncaptioned image still becomes a chunk**, with its source as its text, because **an
+unfindable image is worse than a badly described one** — a caller cannot even learn that
+it exists.
+
+**Measured:** 250 images in **33 ms — 663 µs each**.
+
+**A heuristic bug found and fixed:** `summary()['captioned']` counted a chunk by text
+length, so a short caption that had its source appended read as *uncaptioned*. Replaced
+with a rule about shape — captioned when the text is more than `<kind>: <source>`.
+
+**The programme's honest state: one of forty parts is not done** — Part 39 has the harness
+but 44 mutated inputs against the 10,000 the plan asked for.
+
+---
+
 ## Wave 93 — Part 33 built, and the work register corrected · PR #91
 
 - `vrusha/orchestrator.py` — `critical_path()` and `run_view()`

@@ -88,7 +88,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 |---|---|---|---|
 | 35 | JS-rendered pages, behind a seam | `[x]` | [part-36](part-36-render.md) — detection 26 µs; browser **unmeasured** |
 | 36 | image text (OCR in the fetch path) | `[x]` | [part-37](part-37-ocr.md), [part-11](part-11-ocr.md) — hint tested, tesseract absent |
-| 37 | multimodal metadata: an image as a chunk with a caption | `[ ]` | **not built** — see below |
+| 37 | multimodal metadata: an image as a chunk with a caption | `[x]` | [part-37](part-37-media.md) — 663 µs per image |
 
 ### Phase 8 — hardening and honesty
 
@@ -108,8 +108,8 @@ built. Corrected in wave 93.
 | plan part | what the plan asked | what exists |
 |---|---|---|
 | **33** | `GET /run/<id>`, critical path | **built in wave 93** |
-| **37** | image as a chunk with a caption | **not built** — `store/ocr.py` reads an image, but nothing stores it as a chunk with a caption and a source |
+| **37** | image as a chunk with a caption | **built in wave 94** |
 | **39** | 10,000 mutated inputs | **44 cases** — the harness is real, the corpus is smaller than the plan asked |
 
-**Two of forty are not done, and one is short of its own target.** That is the honest
+**One of forty is not done, and one is short of its own target.** That is the honest
 state of the programme, and it is stated here rather than in a table that says `[x]`.
