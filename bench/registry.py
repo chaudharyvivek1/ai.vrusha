@@ -1048,6 +1048,24 @@ def bench_evidence() -> Dict[str, float]:
             "brief_chars": float(len(ev.render(merged)))}
 
 
+def pod_fingerprint() -> Dict[str, object]:
+    """Which machine produced a number.
+
+    Wave 73 proved the same code reads 69.6 ms on one pod and ~450 ms on another.
+    A benchmark number without its machine is not comparable to anything, so every
+    run now records the cores and the load it ran under.
+    """
+    cores = os.cpu_count()
+    load = ""
+    try:
+        with open("/proc/loadavg") as handle:
+            load = handle.read().split()[0]
+    except OSError:
+        pass
+    return {"cores": cores, "load1": load,
+            "python": f"{sys.version_info.major}.{sys.version_info.minor}"}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
