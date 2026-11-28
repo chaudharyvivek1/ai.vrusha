@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 91 — a corpus that is not Wikipedia · PR #89
+
+- `examples/corpora/arxiv-abstracts/` — **24 arXiv abstracts**, 35 KB, eight topics
+- work log: `docs/work/second-corpus-arxiv.md`
+
+**Why:** five sectors tested the orchestration goal in wave 88, but all five came from
+one source. Wikipedia company articles are one genre — business prose, dense with
+relations.
+
+**What was reachable:** arXiv answered `200`; Hacker News, Wikinews, OpenAlex and
+Crossref all returned **502** from this sandbox.
+
+**The finding, and it is a negative one that settles three earlier waves:**
+
+| | companies (Wikipedia) | abstracts (arXiv) |
+|---|---|---|
+| organisations | 813 | **2** |
+| **edges** | **307** | **0** |
+| predicates | 8 | **0** |
+
+**Retrieval generalises — 4 of 4 questions found the right abstract. The graph does
+not.** The predicate set is a **business vocabulary** (`acquired`, `supplies`,
+`works_for`); academic prose says *"we propose"* and *"the method outperforms"*, which
+are not relations between named entities.
+
+**So `prose`/`edges` is a business-relation extractor, not a general one** — and the
+graph is a feature of the business corpus, not of the pipeline. Waves 23, 65 and 91 each
+concluded "0 edges" for a different reason, and only now is the pattern visible.
+
+---
+
 ## Wave 90 — structured table references · PR #87
 
 - `vrusha/docs/formula.py` — `_STRUCTURED`, `Structured`, and a parse pass for
