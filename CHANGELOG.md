@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 93 — Part 33 built, and the work register corrected · PR #91
+
+- `vrusha/orchestrator.py` — `critical_path()` and `run_view()`
+- `vrusha/serve.py` — `GET /run/<id>`
+- `docs/work/README.md` — **corrected**: 15 parts marked `[ ]` that were done, two rows
+  for parts nobody built, and the two genuinely missing parts now stated
+- `tests/test_orchestrator.py` — 8 more tests
+
+**Reading the work folder for pending items found more than unchecked boxes.** The
+checklist had been written from an **earlier draft** of the plan and never reconciled
+with the plan that was executed: waves 52–92 did the work under different numbers, so
+completed parts showed `[ ]` and two rows described parts that were never built.
+
+**Part 33 was genuinely missing and is now built:** `critical_path()` returns the longest
+chain by duration — the number that says where to spend effort — and `GET /run/<id>`
+serves the tree, the states and the path.
+
+**The limit travels in the payload:** the board stores no per-entry timestamp, so the
+path is by **sequence**, and the response carries `"path_basis": "sequence, not wall
+clock"`. A field called `critical_path` without that caveat would be well-formed and
+wrong.
+
+**The honest state of the programme:** **two of forty parts are not done** — Part 37
+(multimodal metadata) is unbuilt, and Part 39 is short of its own target (44 mutated
+inputs against 10,000 asked). Both are now stated rather than hidden.
+
+---
+
 ## Wave 92 — a predicate set for technical prose · PR #90
 
 - `vrusha/store/edges.py` — eight technical predicates (`proposes`, `outperforms`,

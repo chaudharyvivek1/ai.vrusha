@@ -548,3 +548,68 @@ def test_the_graph_and_the_stages_agree_on_a_linear_plan(tmp_path):
     """A chain is a graph with one dependency per task -- the shapes must agree."""
     assert orch.levels([("x", []), ("y", ["x"])]) == [["x"], ["y"]]
     assert orch.levels([("x", []), ("y", [])]) == [["x", "y"]]
+
+
+# ---------------------------------------------------------------------------
+# Part 33: the critical path and the run view
+# ---------------------------------------------------------------------------
+
+
+def test_the_critical_path_is_the_longest_chain():
+    tasks = [("a", [], 3.0), ("b", ["a"], 2.0), ("c", ["a"], 5.0),
+             ("d", ["b", "c"], 1.0)]
+    assert orch.critical_path(tasks) == ["a", "c", "d"]
+
+
+def test_independent_tasks_have_a_path_of_one():
+    assert orch.critical_path([("x", [], 1.0), ("y", [], 2.0)]) == ["y"]
+
+
+def test_an_empty_graph_has_no_path():
+    assert orch.critical_path([]) == []
+
+
+def test_a_cycle_is_refused_by_the_path_finder():
+    with pytest.raises(orch.CycleError):
+        orch.critical_path([("a", ["b"], 1.0), ("b", ["a"], 1.0)])
+
+
+def test_the_run_view_lists_every_task(tmp_path):
+    store, board, claims, registry, cfg = _pieces(tmp_path)
+    orch.run_pool(store, board, claims, registry, cfg, "goal",
+                  worker=lambda task: "ok", tasks=["a", "b"], run_id="v1")
+    view = orch.run_view(board, claims, "v1")
+    assert view["count"] == 2 and view["done"] == 2
+    assert {item["name"] for item in view["tasks"]} == {"a", "b"}
+    store.close()
+
+
+def test_the_run_view_names_its_path_basis(tmp_path):
+    """The board has no timestamps, so the path is by sequence — and says so."""
+    store, board, claims, registry, cfg = _pieces(tmp_path)
+    orch.run_pool(store, board, claims, registry, cfg, "goal",
+                  worker=lambda task: "ok", tasks=["a"], run_id="v2")
+    view = orch.run_view(board, claims, "v2")
+    assert view["path_basis"] == "sequence, not wall clock"
+    store.close()
+
+
+def test_the_run_view_counts_a_failure(tmp_path):
+    def half(task):
+        if task == "b":
+            raise RuntimeError("down")
+        return "ok"
+
+    store, board, claims, registry, cfg = _pieces(tmp_path)
+    orch.run_pool(store, board, claims, registry, cfg, "goal", worker=half,
+                  tasks=["a", "b"], run_id="v3")
+    view = orch.run_view(board, claims, "v3")
+    assert view["failed"] == 1 and view["done"] == 1
+    store.close()
+
+
+def test_an_unknown_run_has_an_empty_view(tmp_path):
+    store, board, claims, registry, cfg = _pieces(tmp_path)
+    view = orch.run_view(board, claims, "nobody")
+    assert view["count"] == 0 and view["critical_path"] == []
+    store.close()

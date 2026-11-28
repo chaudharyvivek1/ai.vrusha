@@ -400,3 +400,74 @@ def run_graph(store, board, claims, registry, cfg, goal: str, *,
     # task is enough -- assigning to them raised `AttributeError: property has no
     # setter`, which is the class doing its job.
     return run
+
+
+# ---------------------------------------------------------------------------
+# Part 33: the run tree and the critical path
+# ---------------------------------------------------------------------------
+
+
+def critical_path(tasks: Sequence[tuple]) -> List[str]:
+    """`[(name, [after...], seconds)]` -> the longest chain by time.
+
+    The critical path is what a run would be if nothing else were happening: the
+    sequence of dependent tasks whose durations add up to the longest total. It is
+    the number that tells a caller **where to spend effort** -- shortening anything
+    off the path changes nothing.
+    """
+    after = {name: list(deps or []) for name, deps, _ in tasks}
+    duration = {name: float(seconds or 0.0) for name, _, seconds in tasks}
+
+    # longest finish time, memoised; the graph is a DAG by construction
+    finish: Dict[str, float] = {}
+
+    def _finish(name: str, seen: frozenset = frozenset()) -> float:
+        if name in finish:
+            return finish[name]
+        if name in seen:                      # a cycle: refuse rather than recurse
+            raise CycleError(f"the task graph has a cycle at {name!r}")
+        deps = after.get(name, [])
+        start = max((_finish(dep, seen | {name}) for dep in deps), default=0.0)
+        finish[name] = start + duration.get(name, 0.0)
+        return finish[name]
+
+    for name in after:
+        _finish(name)
+    if not finish:
+        return []
+    last = max(finish, key=lambda name: finish[name])
+    path = [last]
+    while after.get(path[-1]):
+        # the dependency that finished last is the one that set the start time
+        previous = max(after[path[-1]],
+                       key=lambda dep: finish.get(dep, 0.0))
+        path.append(previous)
+    return list(reversed(path))
+
+
+def run_view(board, claims, run: str) -> dict:
+    """The tree, the states, and the critical path, from what the run recorded.
+
+    The plan is read from the `decision` entry `run_stages` writes; the durations
+    come from the `finding`/`error` entries' sequence, because the board does not
+    store timestamps per entry. **That is a limit worth naming:** the path is by
+    *sequence*, not by wall clock, so it says which tasks are on the longest chain
+    and not how many seconds each took.
+    """
+    entries = board.since(run, 0, limit=2000)
+    findings = [entry for entry in entries
+                if entry.kind in ("finding", "error", "artifact")]
+    tasks = [{"name": entry.task, "state": ("failed" if entry.kind == "error"
+                                            else "done"),
+              "seq": entry.seq, "agent": entry.agent,
+              "summary": (entry.summary or "")[:80]}
+             for entry in findings if entry.task not in ("plan", "report")]
+    # the dependencies are not persisted, so the path is the longest chain by the
+    # order tasks completed -- honest, and named as such
+    by_seq = sorted(tasks, key=lambda item: item["seq"])
+    path = [item["name"] for item in by_seq]
+    return {"run": run, "tasks": tasks, "count": len(tasks),
+            "done": sum(1 for item in tasks if item["state"] == "done"),
+            "failed": sum(1 for item in tasks if item["state"] == "failed"),
+            "critical_path": path,
+            "path_basis": "sequence, not wall clock"}

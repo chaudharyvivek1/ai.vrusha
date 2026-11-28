@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**22 design documents, 55 work logs, 40 benchmark
+**22 design documents, 56 work logs, 40 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 22 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 55 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 56 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 40 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -134,6 +134,7 @@ One per part of `PLAN-V3.md`: what was built, what was measured, what broke, wha
 | [part-31-orchestrator.md](work/part-31-orchestrator.md) | Part 31 — the orchestration loop |
 | [part-32-pool.md](work/part-32-pool.md) | Part 32 — the bounded worker pool |
 | [part-33-remote.md](work/part-33-remote.md) | Part 33 — remote agents, and the bug that stopped it |
+| [part-33-run-view.md](work/part-33-run-view.md) | Part 33 — `GET /run/<id>`, the tree and the critical path |
 | [part-34-remote-loop.md](work/part-34-remote-loop.md) | Part 34 — the loop over HTTP |
 | [part-35-compare.md](work/part-35-compare.md) | Part 35 — four levels against one agent, and Phase 6 closed |
 | [part-36-render.md](work/part-36-render.md) | Part 36 — JavaScript-rendered pages |
