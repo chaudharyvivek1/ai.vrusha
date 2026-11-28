@@ -125,3 +125,40 @@ def test_a_range_endpoint_is_not_double_counted():
     parsed = formula.parse("=SUM(B2:B9)")
     assert parsed.references == []
     assert len(parsed.ranges) == 1
+
+
+# ---------------------------------------------------------------------------
+# the sheet qualifier on a range
+# ---------------------------------------------------------------------------
+
+
+def test_a_range_keeps_its_sheet():
+    """`Sheet2!$A$1:$B$9` used to read as `$A$1:$B$9` -- the qualifier vanished."""
+    parsed = formula.parse("=VLOOKUP(A1,Sheet2!$A$1:$B$9,2)")
+    assert [(item.text, item.sheet) for item in parsed.ranges] == \
+        [("$A$1:$B$9", "Sheet2")]
+
+
+def test_a_quoted_sheet_on_a_range_is_read():
+    parsed = formula.parse("=SUM('My Sheet'!A1:B9)")
+    assert parsed.ranges[0].sheet == "My Sheet"
+
+
+def test_both_endpoints_may_carry_the_sheet():
+    parsed = formula.parse("=SUM(Sheet1!A1:Sheet1!B9)")
+    assert [(item.text, item.sheet) for item in parsed.ranges] == [("A1:B9", "Sheet1")]
+
+
+def test_an_unqualified_range_still_has_no_sheet():
+    assert formula.parse("=SUM(B2:B9)").ranges[0].sheet == ""
+
+
+def test_the_sheet_survives_in_to_dict():
+    parsed = formula.parse("=SUM(Sheet2!A1:B9)")
+    assert parsed.to_dict()["ranges"] == [{"range": "A1:B9", "sheet": "Sheet2"}]
+
+
+def test_a_cross_sheet_range_does_not_become_a_reference():
+    """The endpoints of a range are the range's, not separate references."""
+    parsed = formula.parse("=SUM(Sheet2!A1:B9)")
+    assert parsed.references == []

@@ -57,6 +57,9 @@ The **sheet qualifier on a range is lost**: the range regex starts at `$A$1`, so
 correctly); a *range* does not. Recorded rather than hidden, and it is the next fix in
 this module.
 
+> **Fixed in wave 86.** The prefix is now captured (on both endpoints) and read, so
+> `Sheet2!$A$1:$B$9` keeps its sheet. See `docs/work/formula-sheet-qualifier.md`.
+
 ## What this does not do
 
 | limitation | why |

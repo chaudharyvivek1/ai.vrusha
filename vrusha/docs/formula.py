@@ -29,8 +29,20 @@ from typing import Dict, List, Optional, Sequence
 #: `A1`, `$B$2`, `Sheet1!C3`, `'My Sheet'!D4`
 _CELL = re.compile(r"(?:(?:'[^']+'|[A-Za-z_][A-Za-z0-9_.]*)!)?"
                    r"\$?[A-Z]{1,3}\$?\d{1,7}")
-#: `B2:B9`, `A1:C10`
-_RANGE = re.compile(r"(\$?[A-Z]{1,3}\$?\d{1,7})\s*:\s*(\$?[A-Z]{1,3}\$?\d{1,7})")
+#: `B2:B9`, `A1:C10`, and `Sheet2!A1:B9` -- the sheet prefix belongs to the range.
+#: It used to be missing, so `Sheet2!$A$1:$B$9` read as `$A$1:$B$9` and the qualifier
+#: was silently dropped. Found by reading the parser's own output, not by a failing
+#: test -- which is why the output is printed in the work log.
+#: A sheet prefix: `Sheet2!`, `'My Sheet'!`.
+_SHEET_PREFIX = r"(?:('[^']+'|[A-Za-z_][A-Za-z0-9_.]*)!)?"
+
+#: `B2:B9`, `Sheet2!A1:B9`, `Sheet1!A1:Sheet1!B9`.
+#: Groups: 1 = sheet of the start, 2 = start cell, 3 = sheet of the end, 4 = end cell.
+#: The prefixes used to be unmatched and then dropped, so `Sheet2!$A$1:$B$9` read as
+#: `$A$1:$B$9` and the qualifier vanished -- found by printing the parser's own output.
+_RANGE = re.compile(_SHEET_PREFIX + r"(\$?[A-Z]{1,3}\$?\d{1,7})\s*:\s*"
+                    + _SHEET_PREFIX + r"(\$?[A-Z]{1,3}\$?\d{1,7})")
+
 _FUNCTION = re.compile(r"([A-Z][A-Z0-9_.]*)\s*\(")
 _NUMBER = re.compile(r"^-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$")
 _OPERATORS = "+-*/^&=<>%,;"
@@ -124,9 +136,9 @@ def parse(source: str) -> Formula:
             formula.reason = "a function call is not closed"
 
     for match in _RANGE.finditer(body):
-        start, start_sheet = _split_sheet(match.group(1))
-        end, end_sheet = _split_sheet(match.group(2))
-        formula.ranges.append(Range(start=start, end=end,
+        start_sheet = (match.group(1) or "").strip("'")
+        end_sheet = (match.group(3) or "").strip("'")
+        formula.ranges.append(Range(start=match.group(2), end=match.group(4),
                                     sheet=start_sheet or end_sheet))
     # a range's endpoints are not separate references
     without_ranges = _RANGE.sub(" ", body)
