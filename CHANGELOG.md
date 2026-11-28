@@ -8,6 +8,31 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 75 — retrieval re-run on one machine, and a pod fingerprint · PR #72
+
+- `bench/registry.py` — `pod_fingerprint()` records cores, 1-minute load and Python
+  version, because wave 73 proved the same code reads 69.6 ms on one pod and ~450 ms
+  on another
+- `docs/benchmarks/32-retrieval-rerun.md` — the 40-question benchmark, one pod
+
+**Measured on this pod (2 cores, load 0.00, Python 3.12):**
+
+| embedder | `query_ms` | `recall@5` | `nDCG@10` |
+|---|---|---|---|
+| none (hash) | 12.26 | 0.475 | 0.349 |
+| **model2vec** | **10.66** | **0.700** | **0.576** |
+
+**The split that matters:** the **quality reproduces exactly** across pods
+(recall@5 0.700, nDCG@10 0.576); the **latency varies by up to 2×**. Every timing
+figure here is a range on a shared 2-vCPU machine; every quality figure is
+reproducible.
+
+**The `model2vec` flag earned its place again:** without it installed the same
+benchmark reports recall@5 **0.475** and `model2vec=0` — the difference between "the
+retriever got worse" and "the optional embedder is missing".
+
+---
+
 ## Wave 74 — a cross-stage evidence aggregator · PR #71
 
 - `vrusha/store/evidence.py` — `gather`, `merge`, `aggregate`, `render`, `summary`
