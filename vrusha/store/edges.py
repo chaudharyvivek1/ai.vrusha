@@ -53,6 +53,19 @@ PATTERNS: List[tuple] = [
     ("reported", r"\b(reported|announced|disclosed|posted)\b", 0.7),
     ("competes_with", r"\b(competes with|rivals|is a competitor of)\b", 0.75),
     ("works_for", r"\b(works for|joined|employed by)\b", 0.8),
+    # --- technical and academic prose (wave 92) ---------------------------------
+    # `docs/` and arXiv abstracts produced **0 edges** because the table above is a
+    # business vocabulary. These are the relations technical writing actually states.
+    # They are a separate block on purpose: a caller can tell which vocabulary
+    # produced an edge, and the business set is unchanged.
+    ("proposes", r"\b(proposes?|present(s|ed)?|introduces?|describes?)\b", 0.7),
+    ("outperforms", r"\b(outperforms?|surpasses?|exceeds?|improves? (on|over))\b", 0.75),
+    ("uses", r"\b(uses?|using|based on|relies on|leverages?|employs?)\b", 0.7),
+    ("extends", r"\b(extends?|builds? on|generalises?|generalizes?)\b", 0.7),
+    ("evaluates_on", r"\b(evaluated on|evaluates? on|tested on|benchmarked on)\b", 0.8),
+    ("addresses", r"\b(addresses?|solves?|tackles?|targets?)\b", 0.65),
+    ("compared_with", r"\b(compared (with|to)|against)\b", 0.65),
+    ("derived_from", r"\b(derived from|built from|adapted from)\b", 0.7),
 ]
 
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
