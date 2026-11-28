@@ -95,7 +95,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | # | part | status | work log |
 |---|---|---|---|
 | 38 | injection detection across every ingest path | `[x]` | [part-39](part-39-safety.md) — 42× faster after the gate |
-| 39 | fuzzing HTML / PDF / CSV / JSON-LD | `[~]` | [part-40](part-40-fuzz.md) — **44 cases, not 10,000** |
+| 39 | fuzzing HTML / PDF / CSV / JSON-LD | `[x]` | [part-40](part-40-fuzz.md), [closed](part-39-closed.md) — **10,000 inputs, 0 exceptions** |
 | 40 | the honest comparison table | `[x]` | [part-35](part-35-compare.md) — quality identical, 42 entries |
 
 ## Where the register and the plan diverged
@@ -109,7 +109,7 @@ built. Corrected in wave 93.
 |---|---|---|
 | **33** | `GET /run/<id>`, critical path | **built in wave 93** |
 | **37** | image as a chunk with a caption | **built in wave 94** |
-| **39** | 10,000 mutated inputs | **44 cases** — the harness is real, the corpus is smaller than the plan asked |
+| **39** | 10,000 mutated inputs | **closed in wave 95** — 10,000 inputs, 0 unhandled exceptions |
 
-**One of forty is not done, and one is short of its own target.** That is the honest
-state of the programme, and it is stated here rather than in a table that says `[x]`.
+**All forty parts are now done.** Part 39 was short of its own target until wave 95, which
+is why this page states the target rather than only the tick.

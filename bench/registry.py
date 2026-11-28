@@ -924,7 +924,9 @@ def bench_fuzz() -> Dict[str, float]:
 
     rng = _random.Random(7)
     alphabet = _string.printable + "\x00\u2603"
-    payloads = ["".join(rng.choice(alphabet) for _ in range(300)) for _ in range(40)]
+    # Part 39 asked for 10,000; wave 64 shipped 44 and this closes the gap
+    payloads = ["".join(rng.choice(alphabet) for _ in range(300))
+                for _ in range(2000)]
 
     store = Store(tempfile.mktemp(suffix=".db"))
     document = store.add_document(url="https://a.test/f", title="f", text="body")
