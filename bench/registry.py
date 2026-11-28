@@ -1214,6 +1214,22 @@ def bench_scan() -> Dict[str, float]:
             "scanned": float(len(found)), "ocr_available": float(scan.available())}
 
 
+def bench_formula() -> Dict[str, float]:
+    """Parsing formulas: what they say, without computing them."""
+    from vrusha.docs import formula
+
+    sources = [f"=SUM(B{index}:B{index + 8})" for index in range(2, 200)]
+    sources += [f"=IF(A{index}>10,SUM(B{index}:B{index + 3}),0)"
+                for index in range(2, 100)]
+    parse = _timeit(lambda: formula.parse_all(sources), repeats=10)
+    parsed = formula.parse_all(sources)
+    return {"formulas": float(len(sources)), "parse_ms": parse["p50_ms"],
+            "per_formula_us": parse["p50_ms"] * 1000.0 / max(1, len(sources)),
+            "ok": float(sum(1 for item in parsed if item.ok)),
+            "functions": float(len({item.function for item in parsed
+                                    if item.function}))}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1252,6 +1268,7 @@ BENCHMARKS: List[tuple] = [
     ("pdf", bench_pdf, "writing a PDF, and whether it opens"),
     ("pdf_form", bench_pdf_form, "a fillable form: readable and visible"),
     ("scan", bench_scan, "finding scanned pages, which must be free"),
+    ("formula", bench_formula, "parsing formulas without computing them"),
 ]
 
 

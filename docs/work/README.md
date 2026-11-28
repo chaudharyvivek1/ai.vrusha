@@ -33,7 +33,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | 9 | PDF generation | `[x]` | [part-09](part-09-pdf.md) — 2.41 ms/10 pages; **no library** |
 | 10 | PDF form fill | `[x]` | [part-10](part-10-pdf-form.md) — readable **and visible** |
 | 11 | OCR (optional extra) | `[x]` | [part-11](part-11-ocr.md) — detection free; **hint tested**, tesseract absent |
-| 12 | spreadsheet formulas as data | `[ ]` |
+| 12 | spreadsheet formulas as data | `[x]` | [part-12](part-12-formula.md) — 24 µs each; **never evaluated** |
 | 13 | redaction | `[ ]` |
 
 ### Phase 2 — reranking
