@@ -1107,6 +1107,36 @@ def bench_xlsx() -> Dict[str, float]:
             "formulas": float(back.summary()["formulas"])}
 
 
+def bench_pptx() -> Dict[str, float]:
+    """Building a deck: how long, and does it open?"""
+    import shutil as _shutil
+    import subprocess as _subprocess
+
+    from vrusha.docs import pptx
+
+    deck = pptx.Deck()
+    for index in range(20):
+        deck.add(f"Slide {index}", [f"point {n}" for n in range(4)],
+                 table=[["a", "b"], [str(index), str(index * 2)]])
+    path = tempfile.mktemp(suffix=".pptx")
+    write = _timeit(lambda: pptx.write(deck, path), repeats=10)
+    opens = 0.0
+    soffice = _shutil.which("soffice") or _shutil.which("libreoffice")
+    if soffice:
+        out = tempfile.mkdtemp()
+        try:
+            _subprocess.run([soffice, "--headless", "--convert-to", "pdf",
+                             "--outdir", out, path], check=True,
+                            capture_output=True, timeout=180)
+            opens = float(bool(os.listdir(out)))
+        except Exception:                    # noqa: BLE001 - the flag is the result
+            opens = 0.0
+    os.unlink(path)
+    return {"write_ms": write["p50_ms"], "slides": float(len(deck.slides)),
+            "opens": opens, "bytes": float(os.path.getsize(path)) if
+            os.path.exists(path) else 0.0}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1141,6 +1171,7 @@ BENCHMARKS: List[tuple] = [
     ("evidence", bench_evidence, "merging findings, and what it saves"),
     ("docx", bench_docx, "reading and writing a .docx"),
     ("xlsx", bench_xlsx, "reading and writing a .xlsx"),
+    ("pptx", bench_pptx, "building a deck, and whether it opens"),
 ]
 
 
