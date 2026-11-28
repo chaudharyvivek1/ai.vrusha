@@ -8,6 +8,30 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 82 — Part 10: PDF form fill · PR #79
+
+- `vrusha/docs/pdf.py` — `Field`, `write_form()` and `read_fields()`: an AcroForm in
+  the catalog, `/Annots` on the page, and an **appearance stream per field**
+- `bench/registry.py` — `pdf_form`, which records **`readable` and `visible`**
+- `tests/test_pdf_form.py` — 11 tests
+
+**The acceptance test has a hidden second clause.** *A filled field is readable* is the
+first; the one that breaks in practice is that **a value can be present and
+invisible.** `/V` is what a program reads, `/AP` is what a person sees, and most
+readers draw the appearance — so a value set alone looks empty while reporting
+correctly to code. Same failure as the invisible `.pptx` text, different format.
+
+**So the benchmark has two flags:** `readable=10 visible=10`. **A form scoring 10 and 0
+would be a form that lies**, and the benchmark would say so rather than reporting a fast
+write.
+
+**Measured:** ten fields in **1.29 ms**.
+
+**Honest scope:** this is a form **writer**, not a form **filler** — editing someone
+else's PDF needs a parser that preserves the parts it does not understand.
+
+---
+
 ## Wave 81 — Part 9: PDF generation · PR #78
 
 - `vrusha/docs/pdf.py` — text (base-14 fonts, nothing embedded), tables drawn as lines,

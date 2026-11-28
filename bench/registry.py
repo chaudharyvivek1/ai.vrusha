@@ -1163,6 +1163,31 @@ def bench_pdf() -> Dict[str, float]:
             "opened_pages": opens, "kb": size / 1024.0}
 
 
+def bench_pdf_form() -> Dict[str, float]:
+    """Writing a fillable form, and whether the values are readable *and* visible."""
+    from vrusha.docs import pdf
+
+    document = pdf.Document()
+    document.page().text("Application form", size=16, bold=True)
+    fields = [pdf.Field(f"field{index}", f"value {index}", x=56, y=700 - index * 30)
+              for index in range(10)]
+    path = tempfile.mktemp(suffix=".pdf")
+    write = _timeit(lambda: pdf.write_form(document, path, fields=fields), repeats=10)
+    readable, visible = 0.0, 0.0
+    try:
+        readable = float(len(pdf.read_fields(path)))
+        import fitz
+
+        with fitz.open(path) as reader:
+            text = reader[0].get_text()
+        visible = float(sum(1 for index in range(10) if f"value {index}" in text))
+    except Exception:                        # noqa: BLE001 - the flags are the result
+        pass
+    os.unlink(path)
+    return {"write_ms": write["p50_ms"], "fields": float(len(fields)),
+            "readable": readable, "visible": visible}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1199,6 +1224,7 @@ BENCHMARKS: List[tuple] = [
     ("xlsx", bench_xlsx, "reading and writing a .xlsx"),
     ("pptx", bench_pptx, "building a deck, and whether it opens"),
     ("pdf", bench_pdf, "writing a PDF, and whether it opens"),
+    ("pdf_form", bench_pdf_form, "a fillable form: readable and visible"),
 ]
 
 

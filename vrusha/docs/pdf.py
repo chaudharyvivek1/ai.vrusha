@@ -193,3 +193,135 @@ def write(document: Document, path: str) -> str:
     with open(path, "wb") as handle:
         handle.write(bytes(out))
     return path
+
+
+# ---------------------------------------------------------------------------
+# Part 10: form fields
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Field:
+    """One AcroForm text field.
+
+    **A value without an appearance stream renders blank.** Every reader is entitled
+    to ignore `/V` and draw `/AP` instead, and most do -- so a field filled by setting
+    the value alone looks empty in the very readers that will report the value
+    correctly to a program. That is the same failure as the invisible `.pptx` text,
+    and it is why `write()` builds an appearance stream for every field.
+    """
+
+    name: str
+    value: str = ""
+    x: float = MARGIN
+    y: float = MARGIN
+    width: float = 200.0
+    height: float = 18.0
+    size: float = 10.0
+
+    @property
+    def rect(self) -> Tuple[float, float, float, float]:
+        return (self.x, self.y, self.x + self.width, self.y + self.height)
+
+    def to_dict(self) -> dict:
+        return {"name": self.name, "value": self.value, "rect": self.rect}
+
+
+def _appearance(field: Field, font_id: int) -> bytes:
+    """The stream a reader draws: without it the field looks empty."""
+    text = _string(field.value)
+    body = (f"q BT /Helv {field.size} Tf 2 {max(2.0, field.height / 2 - field.size / 2):.2f} "
+            f"Td ({text}) Tj ET Q").encode("cp1252", "replace")
+    return (f"<< /Type /XObject /Subtype /Form /BBox [0 0 {field.width} "
+            f"{field.height}] /Resources << /Font << /Helv {font_id} 0 R >> >> "
+            f"/Length {len(body)} >>\nstream\n").encode("ascii") + body + b"\nendstream"
+
+
+def write_form(document: "Document", path: str, *,
+               fields: Sequence[Field] = ()) -> str:
+    """Write a one-page PDF carrying fillable text fields.
+
+    Kept separate from `write()` so a plain document never pays for the AcroForm
+    machinery, and so a caller can see exactly which path produced a form.
+    """
+    fields = list(fields)
+    page = document.pages[0] if document.pages else Page()
+    total = 1
+    objects: List[bytes] = []
+
+    def add(body: bytes) -> int:
+        objects.append(body)
+        return len(objects)
+
+    catalog = add(b"")
+    pages_id = add(b"")
+    font_ids = {}
+    for name, key in (("Helvetica", "F1"), ("Times-Roman", "F2"),
+                      ("Courier", "F3"), ("Helvetica-Bold", "F4")):
+        font_ids[key] = add(f"<< /Type /Font /Subtype /Type1 /BaseFont /{name} "
+                            f"/Encoding /WinAnsiEncoding >>".encode("ascii"))
+
+    ops = _page_ops(page, 1, total).encode("cp1252", "replace")
+    stream_id = add(b"<< /Length " + str(len(ops)).encode() + b" >>\nstream\n"
+                    + ops + b"\nendstream")
+
+    widget_ids, field_ids = [], []
+    for field in fields:
+        appearance_id = add(_appearance(field, font_ids["F1"]))
+        widget_ids.append(add(
+            (f"<< /Type /Annot /Subtype /Widget /FT /Tx /T ({_string(field.name)}) "
+             f"/V ({_string(field.value)}) /Rect [{' '.join(f'{v:.2f}' for v in field.rect)}] "
+             f"/F 4 /DA (/Helv {field.size} Tf 0 g) "
+             f"/AP << /N {appearance_id} 0 R >> >>").encode("cp1252", "replace")))
+        field_ids.append(widget_ids[-1])
+
+    page_id = add(b"")
+    annots = " ".join(f"{widget} 0 R" for widget in widget_ids)
+    fonts = " ".join(f"/{key} {value} 0 R" for key, value in font_ids.items())
+    objects[page_id - 1] = (
+        f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 {PAGE_W} {PAGE_H}] "
+        f"/Resources << /Font << {fonts} >> >> /Contents {stream_id} 0 R "
+        f"/Annots [{annots}] >>").encode("ascii")
+
+    acroform = add(
+        (f"<< /Fields [{' '.join(f'{fid} 0 R' for fid in field_ids)}] "
+         f"/DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv {font_ids['F1']} 0 R >> >> "
+         f"/NeedAppearances false >>").encode("ascii"))
+
+    kids = f"{page_id} 0 R"
+    objects[pages_id - 1] = (f"<< /Type /Pages /Count 1 /Kids [{kids}] >>"
+                             ).encode("ascii")
+    objects[catalog - 1] = (f"<< /Type /Catalog /Pages {pages_id} 0 R "
+                            f"/AcroForm {acroform} 0 R >>").encode("ascii")
+
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = []
+    for index, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{index} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n".encode()
+    out += b"0000000000 65535 f \n"
+    for offset in offsets:
+        out += f"{offset:010d} 00000 n \n".encode()
+    out += (f"trailer\n<< /Size {len(objects) + 1} /Root {catalog} 0 R >>\n"
+            f"startxref\n{xref}\n%%EOF\n").encode()
+    with open(path, "wb") as handle:
+        handle.write(bytes(out))
+    return path
+
+
+def read_fields(path: str) -> List[dict]:
+    """Read the field names and values back with a reader this module did not write."""
+    try:
+        import fitz
+    except ImportError as exc:                # pragma: no cover - optional reader
+        raise RuntimeError("reading fields needs PyMuPDF: pip install pymupdf") from exc
+    found = []
+    with fitz.open(path) as document:
+        for page in document:
+            for widget in page.widgets() or []:
+                found.append({"name": widget.field_name or "",
+                              "value": widget.field_value or "",
+                              "type": widget.field_type_string})
+    return found
