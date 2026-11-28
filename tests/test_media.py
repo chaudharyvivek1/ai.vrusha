@@ -57,9 +57,10 @@ def test_a_size_is_appended_when_known():
 
 
 def test_a_payload_gives_a_sha_and_a_size():
+    """Pillow is an optional extra, so this skips where it is absent -- the same
+    mistake as wave 61, where a module-level PIL import broke CI."""
+    Image = pytest.importorskip("PIL.Image")
     import io
-
-    from PIL import Image
 
     buffer = io.BytesIO()
     Image.new("RGB", (120, 40), "white").save(buffer, format="PNG")
