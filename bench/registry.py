@@ -1089,6 +1089,24 @@ def bench_docx() -> Dict[str, float]:
             "cells": float(back.summary()["cells"])}
 
 
+def bench_xlsx() -> Dict[str, float]:
+    """Reading and writing a .xlsx, with formulas kept as formulas."""
+    from vrusha.docs import xlsx
+
+    rows = [[xlsx.Cell(f"row{index}", "string"), xlsx.Cell(index * 1.5, "number"),
+             xlsx.Cell(type="formula", formula=f"=SUM(B2:B{index + 1})")]
+            for index in range(200)]
+    workbook = xlsx.Workbook(sheets=[xlsx.Sheet(name="Data", rows=rows)])
+    path = tempfile.mktemp(suffix=".xlsx")
+    write = _timeit(lambda: xlsx.write(workbook, path), repeats=10)
+    read = _timeit(lambda: xlsx.read(path), repeats=10)
+    back = xlsx.read(path)
+    os.unlink(path)
+    return {"write_ms": write["p50_ms"], "read_ms": read["p50_ms"],
+            "rows": float(back.summary()["rows"]),
+            "formulas": float(back.summary()["formulas"])}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1122,6 +1140,7 @@ BENCHMARKS: List[tuple] = [
     ("multistep", bench_multistep, "research three companies, then compare"),
     ("evidence", bench_evidence, "merging findings, and what it saves"),
     ("docx", bench_docx, "reading and writing a .docx"),
+    ("xlsx", bench_xlsx, "reading and writing a .xlsx"),
 ]
 
 

@@ -8,6 +8,32 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 79 — Part 7: `.xlsx` read and write · PR #76
+
+- `vrusha/docs/xlsx.py` — `read()`, `write()`, `Workbook`, `Sheet`, `Cell`; types
+  string/number/bool/formula/blank, cells placed by reference, `column_letters` and
+  `column_index`
+- `bench/registry.py` — `xlsx`; `docs/benchmarks/34-xlsx.md`
+- `tests/test_xlsx.py` — 12 tests
+
+**The acceptance test's second clause is the interesting one:** *a formula is preserved
+as a formula.* That is the project's oldest rule in its strongest form — **formulas
+never use `eval`** — so a formula is read as text, written as text, and **never
+computed**. `Cell.value` is `None`; a test asserts the written XML contains
+`<f>1+1</f>` and **not** `<v>2</v>`.
+
+**Types are kept**, because a spreadsheet where `1` and `"1"` are the same loses money,
+and a blank that reads as `""` becomes a cell that looks like an empty string.
+
+**Cells are placed by their `r` reference**, so a blank does not shift the rest of the
+row left — the classic spreadsheet bug, and one that silently changes a number's
+meaning.
+
+**Measured:** 200 rows × 3 columns with 200 formulas — **6.82 ms to write, 11.63 ms to
+read**.
+
+---
+
 ## Wave 78 — Part 6: `.docx` read and write · PR #75
 
 - `vrusha/docs/docx.py` — `read()`, `write()`, `Document`, `Paragraph`, `Run`,

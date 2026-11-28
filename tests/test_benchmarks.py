@@ -61,6 +61,7 @@ def test_every_module_is_benchmarked_or_exempt_with_a_reason():
         "vrusha/safety.py": "safety",
         "vrusha/store/evidence.py": "evidence",
         "vrusha/docs/docx.py": "docx",
+        "vrusha/docs/xlsx.py": "xlsx",
     }
     exempt = benchmarks.EXEMPT
     missing = []
@@ -82,7 +83,7 @@ def test_the_registry_lists_every_benchmark_it_claims():
     names = [name for name, _function, _what in benchmarks.BENCHMARKS]
     assert names == ["blackboard", "claims", "registry", "address", "rerank",
                      "retrieval", "ingest", "extract", "serve", "index_delta",
-                     "snapshot", "entities", "edges", "communities", "paths", "graphboost", "compaction", "anticipate", "orchestrator", "pool", "remote", "remote_loop", "compare", "render", "ocr", "beir", "safety", "fuzz", "graph_real", "multistep", "evidence", "docx"]
+                     "snapshot", "entities", "edges", "communities", "paths", "graphboost", "compaction", "anticipate", "orchestrator", "pool", "remote", "remote_loop", "compare", "render", "ocr", "beir", "safety", "fuzz", "graph_real", "multistep", "evidence", "docx", "xlsx"]
     assert len(set(names)) == len(names)
 
 
