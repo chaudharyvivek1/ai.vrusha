@@ -8,6 +8,32 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 76 — conflict detection: reporting, not resolving · PR #73
+
+- `vrusha/store/evidence.py` — `conflicts()`, `subject_key()` and `brief()`, which
+  renders the evidence and then warns when it disagrees with itself
+- `bench/registry.py` — `conflict_ms` in the `evidence` benchmark
+- `tests/test_evidence.py` — 9 more tests
+
+**The gap:** the aggregator merged *identical* claims and said nothing when two
+sources **disagreed**. `revenue of 100` and `revenue of 200` sat side by side with no
+mark on either.
+
+**Two rules, both narrow:** disjoint numbers for one subject, and a negation on one
+side only. **It reports; it does not resolve** — both facts survive, because choosing
+which source to believe is a policy nobody has written and a wrong automatic choice is
+worse than a visible one.
+
+**Two bugs, both in the subject key:** a date added a number and was read as a
+contradiction (`100` against `100 in 2020`); and the negation word itself split the
+subject (`wipro is a` against `wipro is not`), so the conflict was never compared.
+**The feature's own trigger words leaking into the key that decides whether to
+compare.**
+
+**Measured:** 0.87 ms for 12 facts — affordable on every brief.
+
+---
+
 ## Wave 75 — retrieval re-run on one machine, and a pod fingerprint · PR #72
 
 - `bench/registry.py` — `pod_fingerprint()` records cores, 1-minute load and Python

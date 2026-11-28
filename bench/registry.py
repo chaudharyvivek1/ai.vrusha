@@ -1042,9 +1042,11 @@ def bench_evidence() -> Dict[str, float]:
     merged = ev.merge(findings)
     render = _timeit(lambda: ev.render(merged), repeats=20)
     counts = ev.summary(merged)
+    conflict = _timeit(lambda: ev.conflicts(merged), repeats=20)
     return {"findings": float(len(findings)), "facts": float(counts["facts"]),
             "merged": float(counts["merged"]),
             "merge_ms": merge["p50_ms"], "render_ms": render["p50_ms"],
+            "conflict_ms": conflict["p50_ms"],
             "brief_chars": float(len(ev.render(merged)))}
 
 
