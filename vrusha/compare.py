@@ -186,9 +186,13 @@ def multistep(store, embedder, cfg: dict, board, claims, registry,
     def worker(task: str, wstore=None) -> str:
         if task.startswith("compare"):
             # step 2 reads step 1's output -- this is the whole point
-            findings = [entry.summary for entry in board.since(run_id, 0, limit=200)
-                        if entry.kind == "finding"]
-            result.orchestrated_context = sum(len(text) for text in findings)
+            from .store import evidence as evidence_mod
+
+            # merged, not raw: identical findings collapse and keep every source,
+            # which is what makes a brief usable once there are more than a few
+            brief = evidence_mod.aggregate(board, run_id)
+            findings = [item.text for item in brief]
+            result.orchestrated_context = len(evidence_mod.render(brief))
             mentioned = sum(1 for name in companies
                             if name.split()[0].lower()
                             in " ".join(findings).lower())

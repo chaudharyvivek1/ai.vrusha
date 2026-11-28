@@ -1029,6 +1029,25 @@ def bench_multistep() -> Dict[str, float]:
             "board_entries": float(result.board_entries)}
 
 
+def bench_evidence() -> Dict[str, float]:
+    """Merging findings: what it saves, and what it costs."""
+    from vrusha.store import evidence as ev
+
+    findings = []
+    for index in range(60):
+        # every fifth finding repeats one already seen, as a second task would
+        text = f"fact {index % 12} about the company"
+        findings.append({"seq": index + 1, "task": f"t{index}", "text": text})
+    merge = _timeit(lambda: ev.merge(findings), repeats=20)
+    merged = ev.merge(findings)
+    render = _timeit(lambda: ev.render(merged), repeats=20)
+    counts = ev.summary(merged)
+    return {"findings": float(len(findings)), "facts": float(counts["facts"]),
+            "merged": float(counts["merged"]),
+            "merge_ms": merge["p50_ms"], "render_ms": render["p50_ms"],
+            "brief_chars": float(len(ev.render(merged)))}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1060,6 +1079,7 @@ BENCHMARKS: List[tuple] = [
     ("fuzz", bench_fuzz, "rubbish through the parsers, and whether it crashes"),
     ("graph_real", bench_graph_real, "the graph parts on a corpus with relations"),
     ("multistep", bench_multistep, "research three companies, then compare"),
+    ("evidence", bench_evidence, "merging findings, and what it saves"),
 ]
 
 
