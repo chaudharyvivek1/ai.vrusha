@@ -8,6 +8,33 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 90 — structured table references · PR #87
+
+- `vrusha/docs/formula.py` — `_STRUCTURED`, `Structured`, and a parse pass for
+  `Table1[Cost]`, `Table1[@Cost]` and `Table1[[#Headers],[Cost]]`
+- `tests/test_formula.py` — 8 more tests
+
+**Before this wave `Table1[Cost]` parsed as nothing** — no cells, no ranges, no function
+of its own, so `=SUM(Table1[Cost])` looked like `SUM()` with an empty argument. **A sheet
+using a table read as a sheet using nothing.**
+
+**The design decision: a column is not a cell.** `Table1[Cost]` contributes no cells,
+because how many rows it holds is a fact about the **table**, and the table lives in the
+workbook. Returning a made-up range would be a parser inventing data.
+
+**The ordering that avoids a phantom reference:** structured references are matched
+first, their text is blanked out, and only then is the plain-cell pass applied —
+otherwise `Table1[Cost]` would have produced a reference called `Table1`. A test pins it.
+
+**Measured:** 28.34 µs per formula against 26.5 in wave 86 — a busier pod, not a cost.
+
+**CI failed on this PR and the merge gate refused it** — correctly. The cause was wave
+89's staleness test: a work log was added without regenerating `docs/README.md`. **The
+first time a test caught a documentation omission rather than a code one**, and it caught
+it in the same wave that produced it.
+
+---
+
 ## Wave 89 — the documentation index, generated · PR #86
 
 - `tools/docs_index.py` — builds `docs/README.md` from the files on disk, with a

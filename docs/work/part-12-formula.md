@@ -67,7 +67,8 @@ this module.
 | evaluate | never — the rule |
 | a full expression tree | the outer function and its references, not operator precedence |
 | a sheet prefix on a range | see above |
-| named ranges, array formulas, structured table refs | not recognised |
+| named ranges, array formulas | not recognised |
+| structured table refs (`Table1[Cost]`) | **fixed in wave 90** — see `docs/work/formula-structured.md` |
 | validation of a function's argument count | not attempted |
 
 ## Errors found and fixed

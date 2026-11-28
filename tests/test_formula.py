@@ -162,3 +162,56 @@ def test_a_cross_sheet_range_does_not_become_a_reference():
     """The endpoints of a range are the range's, not separate references."""
     parsed = formula.parse("=SUM(Sheet2!A1:B9)")
     assert parsed.references == []
+
+
+# ---------------------------------------------------------------------------
+# structured table references
+# ---------------------------------------------------------------------------
+
+
+def test_a_structured_reference_is_read():
+    parsed = formula.parse("=SUM(Table1[Cost])")
+    assert [(item.table, item.column) for item in parsed.structured] == \
+        [("Table1", "Cost")]
+
+
+def test_this_row_is_marked():
+    parsed = formula.parse("=Table1[@Cost]*2")
+    assert parsed.structured[0].this_row is True
+    assert parsed.structured[0].column == "Cost"
+
+
+def test_a_specifier_is_kept():
+    parsed = formula.parse("=SUM(Table1[[#Headers],[Cost]])")
+    assert parsed.structured[0].specifier == "#Headers"
+    assert parsed.structured[0].column == "Cost"
+
+
+def test_two_tables_in_one_formula():
+    parsed = formula.parse("=SUM(Table1[Cost])+SUM(Table2[Units])")
+    assert [item.table for item in parsed.structured] == ["Table1", "Table2"]
+
+
+def test_a_structured_reference_contributes_no_cells():
+    """`Table1[Cost]` is a column; how many rows it has is the table's fact."""
+    parsed = formula.parse("=SUM(Table1[Cost])")
+    assert parsed.cells == []
+    assert parsed.ok is True
+
+
+def test_a_structured_reference_is_not_mistaken_for_a_function():
+    parsed = formula.parse("=Table1[Cost]")
+    assert parsed.function == ""
+    assert parsed.structured and parsed.ok is True
+
+
+def test_structured_references_survive_in_to_dict():
+    parsed = formula.parse("=SUM(Table1[Cost])")
+    assert parsed.to_dict()["structured"] == [
+        {"table": "Table1", "column": "Cost", "this_row": False, "specifier": ""}]
+
+
+def test_a_plain_range_still_works_alongside_them():
+    parsed = formula.parse("=SUM(B2:B9)+SUM(Table1[Cost])")
+    assert [item.text for item in parsed.ranges] == ["B2:B9"]
+    assert [item.table for item in parsed.structured] == ["Table1"]
