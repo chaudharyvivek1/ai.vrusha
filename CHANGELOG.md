@@ -8,6 +8,27 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 81 — Part 9: PDF generation · PR #78
+
+- `vrusha/docs/pdf.py` — text (base-14 fonts, nothing embedded), tables drawn as lines,
+  `Page N of M`, and a hand-built object graph with an xref table
+- `bench/registry.py` — `pdf`, which records **`opened_pages`** as well as `write_ms`
+- `tests/test_pdf.py` — 11 tests
+
+**No library.** The acceptance clause is *no dependency added to the core*, and a test
+asserts it by reading the module's own source for `reportlab`, `fpdf`, `weasyprint` and
+`pymupdf`.
+
+**Measured:** ten pages with a heading, body text and a table each — **2.41 ms, 8.5 KB,
+`opened_pages=10`**.
+
+**Escaping is not optional:** `(`, `)` and `\` end a string in a PDF content stream, and
+a stray bracket would corrupt every byte after it while the file still starts with
+`%PDF-`. A test writes `a (b) c \ d` and reads it back. Characters outside WinAnsi
+become `?` — embedding a font is the dependency the rule forbids.
+
+---
+
 ## Wave 80 — Part 8: `.pptx` build · PR #77
 
 - `vrusha/docs/pptx.py` — `Deck`, `Slide`, `write()`; title, bullets and table per

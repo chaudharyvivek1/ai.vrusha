@@ -1137,6 +1137,32 @@ def bench_pptx() -> Dict[str, float]:
             os.path.exists(path) else 0.0}
 
 
+def bench_pdf() -> Dict[str, float]:
+    """Writing a PDF, and whether a reader opens it."""
+    from vrusha.docs import pdf
+
+    document = pdf.Document()
+    for index in range(10):
+        page = document.page()
+        page.text(f"Section {index}", size=16, bold=True)
+        page.text("body text for this section, long enough to be a line")
+        page.table([["a", "b"], ["1", "2"]])
+    path = tempfile.mktemp(suffix=".pdf")
+    write = _timeit(lambda: pdf.write(document, path), repeats=10)
+    opens = 0.0
+    try:
+        import fitz
+
+        with fitz.open(path) as reader:
+            opens = float(reader.page_count)
+    except Exception:                        # noqa: BLE001 - the flag is the result
+        opens = 0.0
+    size = float(os.path.getsize(path)) if os.path.exists(path) else 0.0
+    os.unlink(path)
+    return {"write_ms": write["p50_ms"], "pages": float(len(document.pages)),
+            "opened_pages": opens, "kb": size / 1024.0}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1172,6 +1198,7 @@ BENCHMARKS: List[tuple] = [
     ("docx", bench_docx, "reading and writing a .docx"),
     ("xlsx", bench_xlsx, "reading and writing a .xlsx"),
     ("pptx", bench_pptx, "building a deck, and whether it opens"),
+    ("pdf", bench_pdf, "writing a PDF, and whether it opens"),
 ]
 
 
