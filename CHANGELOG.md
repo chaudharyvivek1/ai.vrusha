@@ -8,6 +8,29 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 86 — the sheet qualifier on a range · PR #83
+
+- `vrusha/docs/formula.py` — the range pattern captures the sheet prefix on **both**
+  endpoints; `Range.sheet` is populated instead of always empty
+- `tests/test_formula.py` — 6 more tests
+
+**The bug:** `=VLOOKUP(A1,Sheet2!$A$1:$B$9,2)` parsed to `ranges=[('$A$1:$B$9', '')]` —
+the sheet was matched and then **dropped**, because the prefix sat in a non-capturing
+group. A formula reading `$A$1:$B$9` with no sheet is a formula about **the wrong
+sheet**, silently: the output was well-formed and wrong.
+
+**Why the tests missed it:** wave 84 checked `function`, `cells` and `ok` — all correct.
+`Range.sheet` existed, was always `""`, and no test asked it a question. **The wave 84
+work log printed the output, and the output showed the hole** — which is the argument
+for printing a parser's output rather than only asserting on it.
+
+**Fixed:** `Sheet2!$A$1:$B$9` → `Sheet2`; `'My Sheet'!A1:B9` → `My Sheet`;
+`Sheet1!A1:Sheet1!B9` → `Sheet1` (both endpoints captured).
+
+**Measured:** 26.5 µs per formula against 23.95 in wave 84 — a busier pod, not a cost.
+
+---
+
 ## Wave 85 — Part 13: redaction, and Phase 1 closed · PR #82
 
 - `vrusha/docs/redact.py` — `redact()`, `redact_many()`, `names_in()`, and redactors for

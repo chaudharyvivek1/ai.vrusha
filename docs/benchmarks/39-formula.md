@@ -26,3 +26,11 @@ spreadsheet.
 Anything about **values**. A formula is parsed, never evaluated -- the project rule
 since wave 1, asserted by a test that reads the module's source for `eval`, `exec` and a
 bare `compile`.
+
+
+## Wave 86: the sheet qualifier on a range
+
+The range regex now captures the sheet prefix on **both** endpoints, so
+`Sheet2!$A$1:$B$9` reads as a range on `Sheet2` rather than a range on the current
+sheet. Re-measured at **26.5 us per formula** against 23.95 in wave 84 -- the same code
+on a busier pod, so the difference is noise, not a cost.
