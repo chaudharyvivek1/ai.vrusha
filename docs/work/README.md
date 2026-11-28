@@ -28,7 +28,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | # | part | status |
 |---|---|---|
 | 6 | `.docx` read and write | `[x]` | [part-06](part-06-docx.md) — round-trips; **no dependency** |
-| 7 | `.xlsx` read and write | `[ ]` |
+| 7 | `.xlsx` read and write | `[x]` | [part-07](part-07-xlsx.md) — types intact; **formula never evaluated** |
 | 8 | `.pptx` build | `[ ]` |
 | 9 | PDF generation | `[ ]` |
 | 10 | PDF form fill | `[ ]` |
