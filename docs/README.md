@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**22 design documents, 52 work logs, 40 benchmark
+**22 design documents, 53 work logs, 40 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 22 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 52 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 53 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 40 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -152,6 +152,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [docs-index.md](work/docs-index.md) | The documentation index, generated |
 | [evidence-aggregator.md](work/evidence-aggregator.md) | A cross-stage evidence aggregator |
 | [formula-sheet-qualifier.md](work/formula-sheet-qualifier.md) | The sheet qualifier on a range |
+| [formula-structured.md](work/formula-structured.md) | Structured table references |
 | [multistep-second-corpus.md](work/multistep-second-corpus.md) | Does the orchestration win generalise? |
 | [option-1-real-corpus.md](work/option-1-real-corpus.md) | Option 1 — a corpus that is not documentation |
 | [option-1b-resolution-wired.md](work/option-1b-resolution-wired.md) | Option 1b — resolution wired into the graph |

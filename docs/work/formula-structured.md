@@ -69,6 +69,22 @@ anchored on a word boundary before it.
 | a nested specifier (`[[#Data],[#Totals]]`) | the first specifier wins |
 | named ranges | still not recognised |
 
+## The process lesson this wave produced
+
+**CI failed on this PR, and the gate refused to merge it.** The cause was the wave 89
+mechanism doing its job: I added `docs/work/formula-structured.md` and did **not**
+regenerate `docs/README.md`, so `test_the_index_is_current` failed.
+
+That is the first time in this project that a test caught a *documentation* omission
+rather than a code one — and it caught it in the same wave that produced the omission,
+which is the only useful timing for that kind of check.
+
+The fix is one command, and it is the command the failure message names:
+
+```
+python tools/docs_index.py
+```
+
 ## Checklist
 
 - [x] `Table1[Cost]` is read (tested)

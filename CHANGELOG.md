@@ -28,6 +28,11 @@ otherwise `Table1[Cost]` would have produced a reference called `Table1`. A test
 
 **Measured:** 28.34 µs per formula against 26.5 in wave 86 — a busier pod, not a cost.
 
+**CI failed on this PR and the merge gate refused it** — correctly. The cause was wave
+89's staleness test: a work log was added without regenerating `docs/README.md`. **The
+first time a test caught a documentation omission rather than a code one**, and it caught
+it in the same wave that produced it.
+
 ---
 
 ## Wave 89 — the documentation index, generated · PR #86
