@@ -8,6 +8,30 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 89 — the documentation index, generated · PR #86
+
+- `tools/docs_index.py` — builds `docs/README.md` from the files on disk, with a
+  `--check` mode
+- `tests/test_docs_index.py` — 5 tests, one of which **fails when the index is stale**
+- `docs/README.md` — regenerated
+
+**The index said "sixteen documents". The repository had 22 design docs, 51 work logs and
+40 benchmark reports** — accurate around wave 31, unnoticed for **57 waves**, because a
+hand-written index is a promise to keep it updated and nobody was checking.
+
+**Now it is generated and tested:** adding a work log without regenerating fails the
+suite, and two more tests assert every work log and benchmark report is **linked** — a
+document that exists but is unreachable is a document nobody reads.
+
+**The page names three registers** — design, evidence, numbers — with the line that
+explains why all three exist: *a design document without a work log is a plan nobody ran;
+a work log without a benchmark is a claim nobody measured.*
+
+**One weakness recorded:** titles come from each document's own `# ` heading, so
+`ADDRESS.md` renders as "The address". The index is only as good as the headings.
+
+---
+
 ## Wave 88 — does the orchestration win generalise? · PR #85
 
 Five sectors, same measurement. No code changed; the result is a claim about what the

@@ -1,72 +1,166 @@
 # The documentation, indexed
 
-Sixteen documents and a changelog. This page says what each one is for, so the
-next person does not have to open all of them.
+**22 design documents, 52 work logs, 40 benchmark
+reports, and a changelog.** This page is generated from the files themselves — run
+`python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
 ## Start here
 
 | document | what it answers |
 |---|---|
-| [PLAN-V3.md](PLAN-V3.md) | **the current plan**: the review, the repo, and forty parts in nine phases |
-| [MASTER-PLAN.md](MASTER-PLAN.md) | the previous plan: the benchmark landscape, a 70-skill inventory, six phases |
-| [PROGRAM.md](PROGRAM.md) | the previous six-part programme, all of it done |
-| [AGENTS.md](AGENTS.md) | the four-level agent design: context, limits, security, ten steps |
-| [CHANGELOG.md](../CHANGELOG.md) | every wave, in order, with the bug each one found |
+| [PLAN-V3.md](PLAN-V3.md) | **the plan**: forty parts in nine phases, and what each one had to prove |
+| [CHANGELOG.md](../CHANGELOG.md) | every wave in order, with the bug each one found |
+| [work/README.md](work/README.md) | the part-by-part checklist: what is done, what is not |
+| [benchmarks/README.md](benchmarks/README.md) | every measured number, and the report behind it |
 
-## How it works
+## The three registers
 
-| document | what it answers |
-|---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | the store, the gates, the pieces and how they fit |
-| [ADDRESS.md](ADDRESS.md) | the numeric tree: why a chunk has a path of five numbers |
-| [PASSES.md](PASSES.md) | merge, cluster, centroid and graph passes |
-| [RULES.md](RULES.md) | the ten levels of gate rules, and why a rule is a gate |
+| register | holds | count |
+|---|---|---|
+| `docs/*.md` | **design** — what a subsystem is and why | 22 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 52 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 40 |
 
-## Getting data in
+A design document without a work log is a plan nobody ran. A work log without a
+benchmark is a claim nobody measured. The three are meant to be read together.
 
-| document | what it answers |
-|---|---|
-| [EXTRACT.md](EXTRACT.md) | pages and files to typed rows: tables, JSON-LD, PDFs, formulas, relations, entities |
-| [MATH.md](MATH.md) | formulae canonicalised and searched as formulae |
-| [RESEARCH.md](RESEARCH.md) | a question in, an answer out, with every source and its licence |
-
-## Getting answers out
+## Design documents
 
 | document | what it answers |
 |---|---|
-| [ANN.md](ANN.md) | the vector index: IVF, int8, rescore |
-| [BACKENDS.md](BACKENDS.md) | exact, native IVF, sqlite-vec, RagForge behind one router |
-| [BENCHMARKS.md](BENCHMARKS.md) | every number, on synthetic and on real embeddings |
-| [benchmarks/](benchmarks/) | **one report per subsystem**, generated from the harness |
-| [EVALUATE.md](EVALUATE.md) | retrieval and answer metrics, and the two numbers that are not numbers |
-| [SERVE.md](SERVE.md) | the JSON API and its routes |
-| [MODEL.md](MODEL.md) | the tokeniser and the small model |
-| [TOOLS.md](TOOLS.md) | dubforge, forge3d, cutforge behind one interface |
+| [ADDRESS.md](ADDRESS.md) | The address |
+| [AGENTS.md](AGENTS.md) | The agent fabric: four levels, sixty-four workers, one blackboard |
+| [ANN.md](ANN.md) | The vector index |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture |
+| [AUDIT-2.md](AUDIT-2.md) | Second audit: the whole package, before the next plan |
+| [BACKENDS.md](BACKENDS.md) | Two engines, one store |
+| [BENCHMARKS.md](BENCHMARKS.md) | Benchmarks |
+| [BOARD.md](BOARD.md) | The blackboard |
+| [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |
+| [EXTRACT.md](EXTRACT.md) | From raw pages to related records |
+| [MASTER-PLAN.md](MASTER-PLAN.md) | Master plan: where this project goes next |
+| [MATH.md](MATH.md) | Formulae, as formulae |
+| [MODEL.md](MODEL.md) | The model |
+| [OPERATIONS.md](OPERATIONS.md) | Operations |
+| [PASSES.md](PASSES.md) | The passes |
+| [PLAN-V3.md](PLAN-V3.md) | Plan V3: the review, the repo, and a deeper plan than either |
+| [PROGRAM.md](PROGRAM.md) | The program, in parts |
+| [RESEARCH.md](RESEARCH.md) | Research: a question, an answer, and every source that made it |
+| [RULES.md](RULES.md) | The ten levels |
+| [SERVE.md](SERVE.md) | The JSON API |
+| [SURVEY.md](SURVEY.md) | The AI repo survey |
+| [TOOLS.md](TOOLS.md) | Tools: dubforge, forge3d, cutforge |
 
-## Many agents
+## Benchmark reports
 
-| document | what it answers |
+Every number in this repository has a report behind it, and every report says what it
+does **not** measure.
+
+| report | subject |
 |---|---|
-| [BOARD.md](BOARD.md) | the blackboard, claims and leases, and the 64-slot registry |
-| [AGENTS.md](AGENTS.md) | the design those three implement |
+| [01-blackboard.md](benchmarks/01-blackboard.md) | The blackboard |
+| [02-claims.md](benchmarks/02-claims.md) | Claims and leases |
+| [03-registry.md](benchmarks/03-registry.md) | The 64-slot registry |
+| [04-address.md](benchmarks/04-address.md) | The address ranking |
+| [05-rerank.md](benchmarks/05-rerank.md) | The reranker |
+| [06-retrieval.md](benchmarks/06-retrieval.md) | Retrieval, end to end |
+| [07-ingest.md](benchmarks/07-ingest.md) | Ingestion |
+| [08-extract.md](benchmarks/08-extract.md) | Extraction |
+| [09-serve.md](benchmarks/09-serve.md) | The JSON API |
+| [10-index_delta.md](benchmarks/10-index_delta.md) | Delta indexing |
+| [11-snapshot.md](benchmarks/11-snapshot.md) | Snapshots |
+| [12-entities.md](benchmarks/12-entities.md) | Entities from prose |
+| [13-edges.md](benchmarks/13-edges.md) | Relations with evidence |
+| [14-communities.md](benchmarks/14-communities.md) | Communities |
+| [15-paths.md](benchmarks/15-paths.md) | Multi-hop paths |
+| [16-graphboost.md](benchmarks/16-graphboost.md) | The bounded graph boost |
+| [17-compaction.md](benchmarks/17-compaction.md) | Compaction |
+| [18-anticipate.md](benchmarks/18-anticipate.md) | Anticipation |
+| [19-orchestrator.md](benchmarks/19-orchestrator.md) | The orchestration loop |
+| [20-pool.md](benchmarks/20-pool.md) | The worker pool |
+| [21-remote.md](benchmarks/21-remote.md) | Remote agents |
+| [22-remote-loop.md](benchmarks/22-remote-loop.md) | The loop over HTTP |
+| [23-compare.md](benchmarks/23-compare.md) | Four levels against one agent |
+| [24-render.md](benchmarks/24-render.md) | Shell detection |
+| [25-ocr.md](benchmarks/25-ocr.md) | Identifying an image |
+| [26-beir.md](benchmarks/26-beir.md) | BEIR sets |
+| [27-safety.md](benchmarks/27-safety.md) | Scanning for instructions |
+| [28-fuzz.md](benchmarks/28-fuzz.md) | Fuzzing the parsers |
+| [29-graph-real.md](benchmarks/29-graph-real.md) | The graph on a real corpus |
+| [30-multistep.md](benchmarks/30-multistep.md) | A multi-step goal |
+| [31-evidence.md](benchmarks/31-evidence.md) | Merging findings |
+| [32-retrieval-rerun.md](benchmarks/32-retrieval-rerun.md) | Retrieval, re-run on one machine |
+| [33-docx.md](benchmarks/33-docx.md) | Reading and writing a .docx |
+| [34-xlsx.md](benchmarks/34-xlsx.md) | Reading and writing a .xlsx |
+| [35-pptx.md](benchmarks/35-pptx.md) | Building a deck |
+| [36-pdf.md](benchmarks/36-pdf.md) | Writing a PDF |
+| [37-pdf-form.md](benchmarks/37-pdf-form.md) | A fillable PDF form |
+| [38-scan.md](benchmarks/38-scan.md) | Finding scanned pages |
+| [39-formula.md](benchmarks/39-formula.md) | Parsing formulas |
+| [40-redact.md](benchmarks/40-redact.md) | Redaction |
 
-## Keeping it honest
+## Work logs — the numbered parts
 
-| document | what it answers |
+One per part of `PLAN-V3.md`: what was built, what was measured, what broke, what is next.
+
+| log | subject |
 |---|---|
-| [AUDIT-2.md](AUDIT-2.md) | the second audit: what was found, what was not a bug, what is untested |
-| [SURVEY.md](SURVEY.md) | the AI repo survey and why most candidates were refused |
-| [audit/](audit/) | the first audit |
+| [part-01-metrics.md](work/part-01-metrics.md) | Part 1 — the metrics |
+| [part-02-eval-set.md](work/part-02-eval-set.md) | Part 2 (and 3) — the 40-question set, and the loader that refuses a bad one |
+| [part-04-cost.md](work/part-04-cost.md) | Part 4 — cost accounting |
+| [part-06-docx.md](work/part-06-docx.md) | Part 6 — `.docx` read and write |
+| [part-07-xlsx.md](work/part-07-xlsx.md) | Part 7 — `.xlsx` read and write |
+| [part-08-pptx.md](work/part-08-pptx.md) | Part 8 — `.pptx` build |
+| [part-09-pdf.md](work/part-09-pdf.md) | Part 9 — PDF generation |
+| [part-10-pdf-form.md](work/part-10-pdf-form.md) | Part 10 — PDF form fill |
+| [part-11-ocr.md](work/part-11-ocr.md) | Part 11 — OCR on a scanned page |
+| [part-12-formula.md](work/part-12-formula.md) | Part 12 — spreadsheet formulas as data |
+| [part-13-redact.md](work/part-13-redact.md) | Part 13 — redaction, and Phase 1 closed |
+| [part-14-rerank-seam.md](work/part-14-rerank-seam.md) | Part 14 — the reranker seam |
+| [part-15-lexical-rerank.md](work/part-15-lexical-rerank.md) | Part 15 (and 17) — the lexical reranker, and the decision |
+| [part-16-cross-encoder.md](work/part-16-cross-encoder.md) | Part 16 — the optional cross-encoder, and the honest verdict |
+| [part-18-delta-index.md](work/part-18-delta-index.md) | Part 18 — delta segments: an append must not rewrite the index |
+| [part-19-upsert-delete.md](work/part-19-upsert-delete.md) | Part 19 — upsert and delete: the newest mention wins |
+| [part-20-compaction.md](work/part-20-compaction.md) | Part 20 — compaction, and a lock that can be broken |
+| [part-21-snapshots.md](work/part-21-snapshots.md) | Part 21 — versioned snapshots, and Phase 3 closed |
+| [part-22-prose-entities.md](work/part-22-prose-entities.md) | Part 22 — entities from prose |
+| [part-23-relations.md](work/part-23-relations.md) | Part 23 — relations with evidence |
+| [part-24-communities.md](work/part-24-communities.md) | Part 24 — communities by label propagation |
+| [part-25-paths.md](work/part-25-paths.md) | Part 25 — multi-hop paths |
+| [part-26-graphboost.md](work/part-26-graphboost.md) | Part 26 — bounded graph ranking, and Phase 4 closed |
+| [part-27-compaction.md](work/part-27-compaction.md) | Parts 27–28 — compaction, and a summary you can check |
+| [part-29-offload.md](work/part-29-offload.md) | Part 29 — offload |
+| [part-30-anticipate.md](work/part-30-anticipate.md) | Part 30 — anticipation, and Phase 5 closed |
+| [part-31-orchestrator.md](work/part-31-orchestrator.md) | Part 31 — the orchestration loop |
+| [part-32-pool.md](work/part-32-pool.md) | Part 32 — the bounded worker pool |
+| [part-33-remote.md](work/part-33-remote.md) | Part 33 — remote agents, and the bug that stopped it |
+| [part-34-remote-loop.md](work/part-34-remote-loop.md) | Part 34 — the loop over HTTP |
+| [part-35-compare.md](work/part-35-compare.md) | Part 35 — four levels against one agent, and Phase 6 closed |
+| [part-36-render.md](work/part-36-render.md) | Part 36 — JavaScript-rendered pages |
+| [part-37-ocr.md](work/part-37-ocr.md) | Part 37 — images: metadata measured, text a seam |
+| [part-38-beir.md](work/part-38-beir.md) | Part 38 — external datasets, and Phase 7 closed |
+| [part-39-safety.md](work/part-39-safety.md) | Part 39 — the injection surface |
+| [part-40-fuzz.md](work/part-40-fuzz.md) | Part 40 — fuzzing, and the programme closed |
 
-## Conventions these documents follow
+## Work logs — everything else
 
-- **A number without a method is not a number.** Every benchmark states the
-  corpus, the hardware caveat and how to reproduce it.
-- **A limit is written down with what it does not cover.** `AUDIT-2.md` has a
-  "not covered" table on purpose.
-- **A bug found later gets its own entry.** A wave that fixes an earlier wave's
-  mistake is a change, and the changelog says so rather than quietly growing a
-  correction.
-- **Refusals are documented as loudly as features.** The GPL repository that was
-  not adopted, the tool that is a specification rather than an engine, the
-  benchmark that is contaminated — each is written down with the reason.
+Corpus work, refactors, comparisons and tests that were not a numbered part.
+
+| log | subject |
+|---|---|
+| [conflict-detection.md](work/conflict-detection.md) | Conflict detection — reporting, not resolving |
+| [docs-index.md](work/docs-index.md) | The documentation index, generated |
+| [evidence-aggregator.md](work/evidence-aggregator.md) | A cross-stage evidence aggregator |
+| [formula-sheet-qualifier.md](work/formula-sheet-qualifier.md) | The sheet qualifier on a range |
+| [multistep-second-corpus.md](work/multistep-second-corpus.md) | Does the orchestration win generalise? |
+| [option-1-real-corpus.md](work/option-1-real-corpus.md) | Option 1 — a corpus that is not documentation |
+| [option-1b-resolution-wired.md](work/option-1b-resolution-wired.md) | Option 1b — resolution wired into the graph |
+| [option-1c-bare-suffix.md](work/option-1c-bare-suffix.md) | Option 1c — a bare corporate suffix is not a name |
+| [option-2-graph-boost.md](work/option-2-graph-boost.md) | Option 2 — the graph boost, on a corpus that has a graph |
+| [option-2b-denser-graph.md](work/option-2b-denser-graph.md) | Option 2b — a denser graph, and the boost still does nothing |
+| [option-3-multistep.md](work/option-3-multistep.md) | Option 3 — a multi-step goal, and the bug it uncovered |
+| [option-3b-dependency-graph.md](work/option-3b-dependency-graph.md) | Option 3b — the second shape: a dependency graph |
+| [option-3c-graph-on-real-goal.md](work/option-3c-graph-on-real-goal.md) | Option 3c — the graph on the real goal |
+| [refactor-one-loop.md](work/refactor-one-loop.md) | Refactor — one loop instead of two |
+| [remote-folded.md](work/remote-folded.md) | `run_remote` folded into the shared loop |
+| [remote-registry-test.md](work/remote-registry-test.md) | A test for the deliberate no-op |
