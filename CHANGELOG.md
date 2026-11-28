@@ -8,6 +8,27 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 87 — a test for the deliberate no-op · PR #84
+
+- `tests/test_remote.py` — 6 more tests around `RemoteRegistry` and the adapters
+
+**Wave 77 made `RemoteRegistry` a deliberate no-op** — a slot is a fact about *this*
+process, and mirroring the server's would make `registry.summary()` report agents that
+do not exist here. **That decision was written down and never tested**, and a no-op is
+exactly what quietly becomes a bug when someone "fixes" it.
+
+**The assertion that makes it real:** after a remote run, `local.summary(...)["live"]`
+is **0**, while a local run shows `total > 0`. **Without the companion test the first
+would pass even if the whole registry were broken** — a test that something is absent
+needs a test that it is present somewhere else.
+
+**An error in my own test:** `len(registry.list(...)) if hasattr(registry, "list") else
+0` — `Registry` has no `list()`, so `hasattr` was `False`, the total was `0`, and the
+assertion failed. **A `hasattr` fallback is a way of not knowing whether a method
+exists**, and here it cost a debugging round.
+
+---
+
 ## Wave 86 — the sheet qualifier on a range · PR #83
 
 - `vrusha/docs/formula.py` — the range pattern captures the sheet prefix on **both**

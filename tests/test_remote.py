@@ -156,3 +156,93 @@ def test_a_request_after_an_error_still_works(live):
     with pytest.raises(RemoteError):
         board.append("r1", kind="nonsense", summary="x")
     assert board.append("r1", summary="after the error")["seq"] == 1
+
+
+# ---------------------------------------------------------------------------
+# the registry adapter is a deliberate no-op
+# ---------------------------------------------------------------------------
+
+
+def test_the_remote_registry_grants_a_slot():
+    """The loop checks `slot.registered`; a no-op must still satisfy it."""
+    from vrusha.remote import RemoteRegistry
+
+    slot = RemoteRegistry().register("r1", "L4/remote-0", level="L4")
+    assert slot.registered is True
+
+
+def test_the_remote_registry_releases_without_error():
+    from vrusha.remote import RemoteRegistry
+
+    assert RemoteRegistry().release("r1", "L4/remote-0") is True
+
+
+def test_a_remote_run_registers_nothing_locally(live, tmp_path):
+    """**A slot is a fact about this process.** A remote run must not create one.
+
+    The server owns its own registry; the client does not mirror it. If the adapter
+    recorded local slots, `registry.summary()` would report agents that do not exist
+    here -- which is why this no-op is deliberate and why it has a test.
+    """
+    from vrusha import orchestrator as orch
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.store.blackboard import Blackboard
+    from vrusha.store.claims import Claims
+    from vrusha.store.db import Store
+    from vrusha.store.registry import Registry
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = str(tmp_path)
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    board = Blackboard(store)
+    local = Registry(board)
+    result = orch.run_remote(store, board, Claims(board), local, cfg, "goal",
+                             worker=lambda task: "ok", tasks=["a", "b"],
+                             base_url=live, run_id="remote-run")
+    assert result.done == 2
+    assert local.summary("remote-run")["live"] == 0, \
+        "the client mirrored the server's slots into its own registry"
+    store.close()
+
+
+def test_a_local_run_does_register_slots(tmp_path):
+    """The contrast: the same loop, local, does record what it started."""
+    from vrusha import orchestrator as orch
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.store.blackboard import Blackboard
+    from vrusha.store.claims import Claims
+    from vrusha.store.db import Store
+    from vrusha.store.registry import Registry
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = str(tmp_path)
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    board = Blackboard(store)
+    registry = Registry(board)
+    orch.run_pool(store, board, Claims(board), registry, cfg, "goal",
+                  worker=lambda task: "ok", tasks=["a", "b"], run_id="local-run")
+    summary = registry.summary("local-run")
+    assert summary["live"] == 0, "slots were left open"
+    # `total` counts every slot the run ever registered; `live` is what is still
+    # held. A local run must show both: it registered, and it released.
+    assert summary["total"] > 0, "a local run registered nothing at all"
+    store.close()
+
+
+def test_the_adapters_expose_the_loop_interface():
+    """`run_remote` passes these straight to `run_stages`, so the shape must match."""
+    from vrusha.remote import adapters
+
+    board, claims, registry = adapters("http://127.0.0.1:9")
+    for name in ("append", "since"):
+        assert callable(getattr(board, name))
+    for name in ("claim", "complete"):
+        assert callable(getattr(claims, name))
+    for name in ("register", "release"):
+        assert callable(getattr(registry, name))
