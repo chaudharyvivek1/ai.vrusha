@@ -44,6 +44,11 @@ _RANGE = re.compile(_SHEET_PREFIX + r"(\$?[A-Z]{1,3}\$?\d{1,7})\s*:\s*"
                     + _SHEET_PREFIX + r"(\$?[A-Z]{1,3}\$?\d{1,7})")
 
 _FUNCTION = re.compile(r"([A-Z][A-Z0-9_.]*)\s*\(")
+#: `Table1[Cost]`, `Table1[@Cost]` (this row), `Table1[[#Headers],[Cost]]`.
+#: Structured references name a *table column*, not a cell, so they cannot be resolved
+#: to a cell range at parse time -- the table lives in the workbook, not the formula.
+_STRUCTURED = re.compile(r"\b([A-Za-z_][A-Za-z0-9_.]*)\s*\[([^\[\]]*(?:\[[^\[\]]*\]"
+                         r"[^\[\]]*)*)\]")
 _NUMBER = re.compile(r"^-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$")
 _OPERATORS = "+-*/^&=<>%,;"
 
@@ -80,6 +85,20 @@ class Range:
 
 
 @dataclass
+class Structured:
+    """`Table1[Cost]` -- a reference to a table column rather than to cells."""
+
+    table: str
+    column: str = ""
+    this_row: bool = False
+    specifier: str = ""
+
+    def to_dict(self) -> dict:
+        return {"table": self.table, "column": self.column,
+                "this_row": self.this_row, "specifier": self.specifier}
+
+
+@dataclass
 class Formula:
     """A parsed formula: what it names, not what it equals."""
 
@@ -88,6 +107,7 @@ class Formula:
     arguments: List[object] = field(default_factory=list)
     references: List[Reference] = field(default_factory=list)
     ranges: List[Range] = field(default_factory=list)
+    structured: List[Structured] = field(default_factory=list)
     operators: List[str] = field(default_factory=list)
     ok: bool = True
     reason: str = ""
@@ -96,12 +116,17 @@ class Formula:
         return {"source": self.source, "function": self.function,
                 "references": [item.to_dict() for item in self.references],
                 "ranges": [item.to_dict() for item in self.ranges],
+                "structured": [item.to_dict() for item in self.structured],
                 "operators": self.operators, "ok": self.ok,
                 "reason": self.reason}
 
     @property
     def cells(self) -> List[str]:
-        """Every cell the formula mentions, ranges expanded only as their endpoints."""
+        """Every cell the formula mentions, ranges expanded only as their endpoints.
+
+        A structured reference contributes **no cells**: `Table1[Cost]` is a column,
+        and how many rows it holds is a fact about the table, not the formula.
+        """
         found = [item.cell for item in self.references]
         found += [item.start for item in self.ranges]
         found += [item.end for item in self.ranges]
@@ -140,15 +165,33 @@ def parse(source: str) -> Formula:
         end_sheet = (match.group(3) or "").strip("'")
         formula.ranges.append(Range(start=match.group(2), end=match.group(4),
                                     sheet=start_sheet or end_sheet))
-    # a range's endpoints are not separate references
-    without_ranges = _RANGE.sub(" ", body)
+    for match in _STRUCTURED.finditer(body):
+        table = match.group(1)
+        inner = match.group(2).strip()
+        # `[@Cost]` is this row; `[[#Headers],[Cost]]` names a specifier and a column
+        this_row = inner.startswith("@")
+        specifier = ""
+        if inner.startswith("[#") or "[#" in inner:
+            parts = [part.strip(" []") for part in inner.split(",")]
+            specifier = next((part for part in parts if part.startswith("#")), "")
+            column = next((part for part in reversed(parts)
+                           if part and not part.startswith("#")), "")
+        else:
+            column = inner.lstrip("@").strip(" []")
+        formula.structured.append(Structured(table=table, column=column,
+                                             this_row=this_row,
+                                             specifier=specifier))
+
+    # a range's endpoints are not separate references, and neither is a table column
+    without_ranges = _STRUCTURED.sub(" ", _RANGE.sub(" ", body))
     for match in _CELL.finditer(without_ranges):
         cell, sheet = _split_sheet(match.group(0))
         formula.references.append(Reference(cell=cell, sheet=sheet))
 
     formula.operators = [char for char in body if char in _OPERATORS]
     if not (formula.function or formula.references or formula.ranges
-            or formula.operators or _NUMBER.match(body.strip())):
+            or formula.structured or formula.operators
+            or _NUMBER.match(body.strip())):
         formula.ok = False
         formula.reason = "no function, reference, number or operator found"
     return formula
