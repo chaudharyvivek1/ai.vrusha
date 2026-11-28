@@ -8,6 +8,31 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 74 — a cross-stage evidence aggregator · PR #71
+
+- `vrusha/store/evidence.py` — `gather`, `merge`, `aggregate`, `render`, `summary`
+- `vrusha/compare.py` — the compare task reads a merged brief instead of raw findings
+- `bench/registry.py` — `evidence`; `docs/benchmarks/31-evidence.md`
+- `tests/test_evidence.py` — 14 tests
+
+**The gap it fills:** a staged run leaves findings on the board and the next stage
+reads them raw. At thirty findings that is a wall of overlapping text, and **the same
+fact repeated by two tasks looks like two facts.**
+
+**Measured:** **60 findings → 12 facts (80% reduction) in 0.43 ms**, rendering a
+**628-character** brief where every line carries the seqs that support it.
+
+**The rule is identity, not similarity.** `revenue of 100` and `revenue of 200` stay
+two facts — a test pins that pair. A similarity merge would silently combine two
+different facts about two companies, and the point of the board is that a claim can be
+traced. A re-worded duplicate surviving as two facts is the safe failure.
+
+**No errors found.** Fourteen tests passed first time — worth recording, because it is
+rare here and it happened on the wave where the design rule was written down *before*
+the code.
+
+---
+
 ## Wave 73 — one loop instead of two · PR #70
 
 - `vrusha/orchestrator.py` — `run_pool` is now a **24-line wrapper** over `run_stages`
