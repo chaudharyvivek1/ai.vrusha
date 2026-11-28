@@ -29,3 +29,22 @@ text, and covers every company instead of two.
 
 38 company articles, three research tasks and one compare task in two stages.
 Reproduced twice with identical results.
+
+
+## Wave 88: five sectors, not one
+
+| set | single agent | orchestrated | context: single | context: orch |
+|---|---|---|---|---|
+| IT | **2/3** | **3/3** | 28,268 | **632** |
+| banks/insurance | 3/3 | 3/3 | 28,547 | **632** |
+| pharma | 3/3 | 3/3 | 27,972 | **632** |
+| cement/steel | 3/3 | 3/3 | 28,890 | **632** |
+| energy | 3/3 | 3/3 | 26,731 | **632** |
+
+**The context win is universal: ~28,000 characters become a 632-character brief, a 45x
+reduction in every set.** The **fact-coverage** win is conditional: orchestration never
+loses (3/3 in all five), and the single agent lost a company **once in five**.
+
+So the honest claim is: *orchestration guarantees the compare step sees every company at
+1/45th of the context; the single agent usually matches it on facts and always costs 45x
+more context.*

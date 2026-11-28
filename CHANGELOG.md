@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 88 — does the orchestration win generalise? · PR #85
+
+Five sectors, same measurement. No code changed; the result is a claim about what the
+code does.
+
+| set | single | orchestrated | context: single | context: orch |
+|---|---|---|---|---|
+| IT (wave 70's set) | **2/3** | **3/3** | 28,268 | **632** |
+| banks/insurance | 3/3 | 3/3 | 28,547 | **632** |
+| pharma | 3/3 | 3/3 | 27,972 | **632** |
+| cement/steel | 3/3 | 3/3 | 28,890 | **632** |
+| energy | 3/3 | 3/3 | 26,731 | **632** |
+
+**The context win is universal: ~28,000 characters become a 632-character brief — 45× —
+in every set.** The **fact-coverage** win is conditional: orchestration **never loses**
+(5/5), and the single agent lost a company **once in five**.
+
+So the honest claim is narrower than wave 70's: *orchestration guarantees the compare
+step sees every company at 1/45th of the context; the single agent usually matches it on
+facts and always costs 45× more context.*
+
+**Why the numbers differ from wave 70** (921 chars, 22,970): the corpus grew from 15 to
+38 articles in wave 69, and `evidence.render()` in wave 74 trims each line. Neither is a
+change in behaviour, and both are stated because **a number that moves without a code
+change is exactly what wave 73 taught to check**.
+
+---
+
 ## Wave 87 — a test for the deliberate no-op · PR #84
 
 - `tests/test_remote.py` — 6 more tests around `RemoteRegistry` and the adapters
