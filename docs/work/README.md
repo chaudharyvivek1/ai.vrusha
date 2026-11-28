@@ -34,7 +34,7 @@ Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` deliberately sk
 | 10 | PDF form fill | `[x]` | [part-10](part-10-pdf-form.md) — readable **and visible** |
 | 11 | OCR (optional extra) | `[x]` | [part-11](part-11-ocr.md) — detection free; **hint tested**, tesseract absent |
 | 12 | spreadsheet formulas as data | `[x]` | [part-12](part-12-formula.md) — 24 µs each; **never evaluated** |
-| 13 | redaction | `[ ]` |
+| 13 | redaction | `[x]` | [part-13](part-13-redact.md) — 22.4 ms; **leaked_in_pdf=0** |
 
 ### Phase 2 — reranking
 
