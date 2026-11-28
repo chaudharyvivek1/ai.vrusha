@@ -125,3 +125,69 @@ def test_summary_counts_what_the_merge_saved():
 def test_a_single_finding_needs_no_merge():
     counts = ev.summary(ev.merge([{"seq": 1, "text": "only"}]))
     assert counts["merged"] == 0 and counts["confirmed_twice_or_more"] == 0
+
+
+# ---------------------------------------------------------------------------
+# conflicts: the evidence disagreeing with itself
+# ---------------------------------------------------------------------------
+
+
+def test_different_numbers_for_one_subject_conflict():
+    merged = ev.merge([{"seq": 1, "text": "Infosys reported revenue of 100."},
+                       {"seq": 2, "text": "Infosys reported revenue of 200."}])
+    found = ev.conflicts(merged)
+    assert len(found) == 1
+    assert found[0].reason == "different numbers"
+    assert found[0].subject.startswith("infosys reported revenue")
+
+
+def test_a_negation_on_one_side_conflicts():
+    merged = ev.merge([{"seq": 1, "text": "Wipro is a subsidiary of Tata."},
+                       {"seq": 2, "text": "Wipro is not a subsidiary of Tata."}])
+    found = ev.conflicts(merged)
+    assert len(found) == 1
+    assert found[0].reason == "one side is negated"
+
+
+def test_the_same_number_does_not_conflict():
+    merged = ev.merge([{"seq": 1, "text": "Infosys reported revenue of 100."},
+                       {"seq": 2, "text": "Infosys reported revenue of 100 in 2020."}])
+    assert ev.conflicts(merged) == []
+
+
+def test_different_subjects_do_not_conflict():
+    merged = ev.merge([{"seq": 1, "text": "Infosys reported revenue of 100."},
+                       {"seq": 2, "text": "Wipro reported revenue of 200."}])
+    assert ev.conflicts(merged) == []
+
+
+def test_a_single_fact_cannot_conflict():
+    assert ev.conflicts(ev.merge([{"seq": 1, "text": "only one"}])) == []
+    assert ev.conflicts([]) == []
+
+
+def test_a_conflict_keeps_both_sources():
+    merged = ev.merge([{"seq": 1, "task": "a", "text": "X is 1 unit."},
+                       {"seq": 2, "task": "b", "text": "X is 2 unit."}])
+    found = ev.conflicts(merged)
+    assert {source["task"] for source in found[0].sources} == {"a", "b"}
+
+
+def test_a_conflict_is_reported_not_resolved():
+    """It reports; it does not choose. Both facts survive the merge."""
+    merged = ev.merge([{"seq": 1, "text": "X is 1 unit."},
+                       {"seq": 2, "text": "X is 2 unit."}])
+    assert len(merged) == 2, "a conflict must not drop a fact"
+    assert len(ev.conflicts(merged)) == 1
+
+
+def test_the_brief_warns_about_a_conflict():
+    merged = ev.merge([{"seq": 1, "text": "X is 1 unit."},
+                       {"seq": 2, "text": "X is 2 unit."}])
+    text = ev.brief(merged)
+    assert "conflicts (1)" in text and "different numbers" in text
+
+
+def test_the_brief_is_plain_when_evidence_agrees():
+    merged = ev.merge([{"seq": 1, "text": "a fact"}])
+    assert "conflicts" not in ev.brief(merged)
