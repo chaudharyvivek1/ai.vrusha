@@ -1188,6 +1188,32 @@ def bench_pdf_form() -> Dict[str, float]:
             "readable": readable, "visible": visible}
 
 
+def bench_scan() -> Dict[str, float]:
+    """Finding scanned pages must be free; reading one is not attempted here."""
+    import io as _io
+
+    from PIL import Image
+
+    from vrusha.docs import pdf, scan
+
+    buffer = _io.BytesIO()
+    Image.new("RGB", (800, 400), "white").save(buffer, format="PNG")
+    import fitz
+
+    path = tempfile.mktemp(suffix=".pdf")
+    document = fitz.open()
+    for _ in range(10):
+        page = document.new_page()
+        page.insert_image(fitz.Rect(50, 50, 550, 350), stream=buffer.getvalue())
+    document.save(path)
+    document.close()
+    detect = _timeit(lambda: scan.scanned_pages(path), repeats=5)
+    found = scan.scanned_pages(path)
+    os.unlink(path)
+    return {"detect_ms": detect["p50_ms"], "pages": 10.0,
+            "scanned": float(len(found)), "ocr_available": float(scan.available())}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1225,6 +1251,7 @@ BENCHMARKS: List[tuple] = [
     ("pptx", bench_pptx, "building a deck, and whether it opens"),
     ("pdf", bench_pdf, "writing a PDF, and whether it opens"),
     ("pdf_form", bench_pdf_form, "a fillable form: readable and visible"),
+    ("scan", bench_scan, "finding scanned pages, which must be free"),
 ]
 
 

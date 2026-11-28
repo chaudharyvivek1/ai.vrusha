@@ -8,6 +8,36 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 83 — Part 11: OCR on a scanned page · PR #80
+
+- `vrusha/docs/scan.py` — `inspect()`, `scanned_pages()`, `read_page()`,
+  `read_scanned()` and a tested `INSTALL_HINT`
+- `bench/registry.py` — `scan`; `docs/benchmarks/38-scan.md`
+- `tests/test_scan.py` — 10 tests
+
+**The acceptance clause is about the message.** *A scanned page yields text; without the
+extra installed, the command says what to install* — and the second half is the one
+testable here, because **Tesseract is not installed and cannot be**. The hint names
+`pip install vrusha[ocr]` **and** the `tesseract` binary, and that string is a test.
+
+**Two things, only one needs a binary:** *finding* a scan is free — a page with images
+and no extractable text — measured at **19.86 ms for 10 pages**. *Reading* one needs
+Tesseract, which is absent.
+
+**A page with images AND text is not a scan** — that is a normal page with a logo, and
+OCR'ing it would cost seconds to reproduce what the text layer already has. Tested in
+both directions.
+
+**Honest:** the reading path is tested with a fake engine. The wiring is real (render at
+200 DPI, hand the PNG to the engine); the OCR quality is **unknown**. Same position as
+Parts 16, 36 and 37 — three seams waiting for a binary, stated rather than papered over.
+
+**One error, in my own API:** `Page.chars` was used by a test and did not exist; the
+`scanned` property computed the length inline. Fixed by adding the property and using it
+in all three places, so "how much text" is defined once.
+
+---
+
 ## Wave 82 — Part 10: PDF form fill · PR #79
 
 - `vrusha/docs/pdf.py` — `Field`, `write_form()` and `read_fields()`: an AcroForm in
