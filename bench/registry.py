@@ -1254,6 +1254,24 @@ def bench_redact() -> Dict[str, float]:
             "leaked_in_pdf": leaked}
 
 
+def bench_media() -> Dict[str, float]:
+    """Storing images as chunks: how fast, and can they be found again?"""
+    from vrusha.store import media
+    from vrusha.store.db import Store
+
+    store = Store(tempfile.mktemp(suffix=".db"))
+    doc = store.add_document(url="https://a.test/m", title="m", text="body")
+    items = [media.describe(f"figures/f{index}.png", f"figure {index} about revenue",
+                            kind="chart") for index in range(50)]
+    write = _timeit(lambda: media.store_many(store, doc, items), repeats=5)
+    found = media.images_for(store, doc)
+    counts = media.summary(store)
+    store.close()
+    return {"images": float(len(found)), "write_ms": write["p50_ms"],
+            "per_image_us": write["p50_ms"] * 1000.0 / max(1, len(items)),
+            "captioned": float(counts["captioned"])}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1294,6 +1312,7 @@ BENCHMARKS: List[tuple] = [
     ("scan", bench_scan, "finding scanned pages, which must be free"),
     ("formula", bench_formula, "parsing formulas without computing them"),
     ("redact", bench_redact, "replacing named entities, and what leaks"),
+    ("media", bench_media, "storing images as chunks"),
 ]
 
 

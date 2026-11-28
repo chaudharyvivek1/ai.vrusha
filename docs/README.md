@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**22 design documents, 56 work logs, 40 benchmark
+**22 design documents, 57 work logs, 41 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 22 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 56 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 40 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 57 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 41 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -98,6 +98,7 @@ does **not** measure.
 | [38-scan.md](benchmarks/38-scan.md) | Finding scanned pages |
 | [39-formula.md](benchmarks/39-formula.md) | Parsing formulas |
 | [40-redact.md](benchmarks/40-redact.md) | Redaction |
+| [41-media.md](benchmarks/41-media.md) | Storing images as chunks |
 
 ## Work logs — the numbered parts
 
@@ -138,6 +139,7 @@ One per part of `PLAN-V3.md`: what was built, what was measured, what broke, wha
 | [part-34-remote-loop.md](work/part-34-remote-loop.md) | Part 34 — the loop over HTTP |
 | [part-35-compare.md](work/part-35-compare.md) | Part 35 — four levels against one agent, and Phase 6 closed |
 | [part-36-render.md](work/part-36-render.md) | Part 36 — JavaScript-rendered pages |
+| [part-37-media.md](work/part-37-media.md) | Part 37 — an image as a chunk with a caption and a source |
 | [part-37-ocr.md](work/part-37-ocr.md) | Part 37 — images: metadata measured, text a seam |
 | [part-38-beir.md](work/part-38-beir.md) | Part 38 — external datasets, and Phase 7 closed |
 | [part-39-safety.md](work/part-39-safety.md) | Part 39 — the injection surface |
