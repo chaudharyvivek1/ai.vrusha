@@ -8,6 +8,31 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 92 — a predicate set for technical prose · PR #90
+
+- `vrusha/store/edges.py` — eight technical predicates (`proposes`, `outperforms`,
+  `uses`, `extends`, `evaluates_on`, `addresses`, `compared_with`, `derived_from`) in a
+  **separate block**, so a caller can tell which vocabulary produced an edge
+- `tests/test_edges.py` — 4 more tests
+
+**The gap wave 91 named:** the graph returned **0 edges** on arXiv abstracts because the
+table was a business vocabulary. Academic prose states none of `acquired`, `supplies`,
+`works_for`.
+
+**Measured:** arXiv **0 → 8 edges** (3 predicates); companies **307 → 332** (12
+predicates) — the company corpus gained edges because technical predicates also fire on
+business prose (*"uses"*, *"compared with"*).
+
+**The precision cost is stated, not hidden:** the new predicates match looser phrases and
+expose `prose.py`'s run-boundary weakness — `While the AW M -> HAL Utility Helicopter-Marin`
+is a real edge the extractor produced. Useful for coverage, noisier in precision.
+
+**Two errors, both in my own tests:** `"Our method uses …"` has no entity on the left, and
+`"Acme acquired …"` starts with a one-word capital, which `prose.py` deliberately rejects.
+Both failures were the extractor's documented rules, not bugs.
+
+---
+
 ## Wave 91 — a corpus that is not Wikipedia · PR #89
 
 - `examples/corpora/arxiv-abstracts/` — **24 arXiv abstracts**, 35 KB, eight topics

@@ -75,6 +75,11 @@ work log now says so before they try.
 | whether academic relations could be extracted | would need a different predicate set, which is a different module |
 | whether the boost would help on a genre that has edges | it needs edges; this corpus has none |
 
+> **Fixed in wave 92.** Eight technical predicates were added in a separate block, and
+> the arXiv corpus now yields **8 edges** where it yielded 0. See
+> `docs/work/technical-predicates.md`. The precision of those edges is worse than the
+> business ones, and that is written down there too.
+
 ## Checklist
 
 - [x] a second genre, in the repo as a fixture (24 abstracts, 35 KB)
