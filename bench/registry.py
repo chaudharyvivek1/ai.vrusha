@@ -1230,6 +1230,30 @@ def bench_formula() -> Dict[str, float]:
                                     if item.function}))}
 
 
+def bench_redact() -> Dict[str, float]:
+    """Replacing named entities: how fast, and did anything survive?"""
+    from vrusha.docs import pdf, redact
+
+    names = [f"Company {index}" for index in range(20)]
+    paragraphs = [f"Company {index % 20} reported results in the period." for index in
+                  range(500)]
+    body = "\n".join(paragraphs)
+    run = _timeit(lambda: redact.redact(body, names), repeats=5)
+    _clean, report = redact.redact(body, names)
+    document = pdf.Document()
+    document.page().text(body[:3000])
+    redact.redact_pdf(document, names)
+    path = tempfile.mktemp(suffix=".pdf")
+    pdf.write(document, path)
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    leaked = float(sum(1 for name in names if name.encode() in raw))
+    os.unlink(path)
+    return {"names": float(len(names)), "mentions": float(len(paragraphs)),
+            "redact_ms": run["p50_ms"], "replaced": float(report.total),
+            "leaked_in_pdf": leaked}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1269,6 +1293,7 @@ BENCHMARKS: List[tuple] = [
     ("pdf_form", bench_pdf_form, "a fillable form: readable and visible"),
     ("scan", bench_scan, "finding scanned pages, which must be free"),
     ("formula", bench_formula, "parsing formulas without computing them"),
+    ("redact", bench_redact, "replacing named entities, and what leaks"),
 ]
 
 

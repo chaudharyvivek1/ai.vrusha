@@ -8,6 +8,33 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 85 — Part 13: redaction, and Phase 1 closed · PR #82
+
+- `vrusha/docs/redact.py` — `redact()`, `redact_many()`, `names_in()`, and redactors for
+  `docx`, `pdf` and `xlsx`, each returning a `Report`
+- `bench/registry.py` — `redact`, which records **`leaked_in_pdf`**
+- `tests/test_redact.py` — 16 tests
+
+**Three rules, and the first is what makes it redaction: longest name first.**
+Replacing `Tata` before `Tata Consultancy Services` leaves `[REDACTED] Consultancy
+Services` — which still identifies the company. Then word boundaries (`Tata` must not
+match inside `Tatasky`), then a per-name count.
+
+**The test that makes it redaction is the bytes.** Replacing text in a model is not
+redaction if the name survives in the file, so the test writes a PDF and a DOCX and
+asserts the name is absent from the raw bytes. The benchmark does the same:
+**`leaked_in_pdf=0`**.
+
+**A formula is not rewritten** — redacting a `.xlsx` touches string cells only, because
+rewriting `=LEN(A1)` because a name appeared in a neighbouring cell would break the
+sheet, and a formula's text is structure, not prose.
+
+**Phase 1 closed, 8 of 8, and every part added no dependency.** The whole phase is
+standard library, asserted by a test that reads `pdf.py`'s own source for `reportlab`,
+`fpdf`, `weasyprint` and `pymupdf`.
+
+---
+
 ## Wave 84 — Part 12: spreadsheet formulas as data · PR #81
 
 - `vrusha/docs/formula.py` — `parse()`, `parse_all()`, `functions_in()`, `depends_on()`,
