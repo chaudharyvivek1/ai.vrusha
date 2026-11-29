@@ -94,7 +94,8 @@ def _score(sentence: str, question_terms: Dict[str, int]) -> float:
 
 
 def _score_with_facts(sentence: str, question_terms: Dict[str, int],
-                      identifier_bonus: float, prose_bonus: float) -> float:
+                      identifier_bonus: float, prose_bonus: float,
+                      year_bonus: float = 0.0) -> float:
     """`_score` plus a bonus for naming something a reader could carry away.
 
     Two bonuses, because two corpora name different things: **documentation names settings**
@@ -110,6 +111,8 @@ def _score_with_facts(sentence: str, question_terms: Dict[str, int],
         total += identifier_bonus
     if prose_bonus and has_fact_like(sentence):
         total += prose_bonus
+    if year_bonus and has_year(sentence):
+        total += year_bonus
     return total
 
 
@@ -144,6 +147,21 @@ _QUANTITY = re.compile(r"\b\d[\d,.]{1,12}\b")
 _PROPER_NOUN = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][a-z]{2,}")
 
 
+#: A four-digit year. Wave 60 measured it at **49.9% of Wikipedia sentences** -- almost exactly
+#: the identifier signal's 45% on documentation, which worked -- and predicted this one would
+#: work too. **Wave 61 falsified that prediction: 0.100 -> 0.125, b=16, c=26, p=0.16.**
+#:
+#: **So density is necessary but not sufficient.** The identifier bonus works because the
+#: *questions* ask for a setting; a year bonus does not, because the questions do not ask for a
+#: year. **A signal must match what the question wants, and no density measurement can tell you
+#: that** -- it only tells you whether the signal can rank at all.
+_YEAR = re.compile(r"\b(?:1[89]|20)\d{2}\b")
+
+
+def has_year(text: str) -> bool:
+    return bool(_YEAR.search(text))
+
+
 def has_fact_like(text: str) -> bool:
     """Does this sentence name a quantity or a proper noun?"""
     return bool(_QUANTITY.search(text) or _PROPER_NOUN.search(text))
@@ -171,7 +189,7 @@ def _windows(sentences: List[str], size: int) -> List[str]:
 def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = None,
                    max_chars: int = 1200, embedder=None,
                    window: int = 1, identifier_bonus: float = 0.0,
-                   prose_bonus: float = 0.0) -> ComposedAnswer:
+                   prose_bonus: float = 0.0, year_bonus: float = 0.0) -> ComposedAnswer:
     """Compose an extractive answer from the retrieved hits.
 
     **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
@@ -223,7 +241,7 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
                 ranked.append((score, index, sentence, False))
                 continue
             score = _score_with_facts(sentence, question_terms, identifier_bonus,
-                                      prose_bonus)
+                                      prose_bonus, year_bonus)
             if score > 0:
                 ranked.append((score, index, sentence, False))
 
