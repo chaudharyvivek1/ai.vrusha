@@ -9,12 +9,26 @@ without an interval is not a target.
 |---|---|---|---|
 | **answer accuracy, 1,259 questions** | **0.149** | **[0.13, 0.17]** | **> 0.17 to be distinguishable** |
 | answer accuracy, 400 questions | 0.168 | [0.13, 0.20] | > 0.20 |
-| answer accuracy, 31 questions | 0.645 | [0.47, 0.79] | > 0.79 — **too wide to be a target** |
+| **answer accuracy, 69 questions** | **0.507** | **[0.392, 0.622]** | **> 0.62 to be distinguishable** |
 | retrieval recall@5, 40 questions | 0.725 | [0.57, 0.84] | > 0.84 |
 | retrieval recall@10, scifact | 0.694 | [0.65, 0.74] | > 0.74 — **the honest target** |
 
 **A model scoring 0.16 on 1,259 questions has not beaten 0.149.** The intervals overlap. **0.17 is
 the number that would count**, and `PLAN-TEST.md` computes how many questions a comparison needs.
+
+## **The number this file used to lead with was biased**
+
+| items | accuracy | why |
+|---|---|---|
+| 15 | 0.733 | the first items written — **the easiest ones** |
+| 31 | 0.645 | |
+| 45 | 0.578 | |
+| 57 | 0.509 | |
+| **69** | **0.507** | **converged** |
+
+**The items written first are the ones that come to mind, and those are the ones a person already knows
+the system answers.** Each addition came from the harder remainder until none was left. **Every step of
+the 0.226 fall came from adding items, not from changing code.**
 
 ## What has been measured, by subsystem
 
@@ -39,7 +53,7 @@ the number that would count**, and `PLAN-TEST.md` computes how many questions a 
 | accuracy, keyword check, 40 questions | 0.250 | [0.16, 0.43] | wave 49 |
 | the ceiling — answer present in a chunk | **0.675** | [0.47, 0.76] | wave 50 |
 | selection loss | **0.63** | — | wave 50 |
-| accuracy, verified facts, 31 items | **0.645** | [0.47, 0.79] | wave 71 |
+| accuracy, verified facts, **69 items** | **0.507** | **[0.392, 0.622]** | wave 171 (converged) |
 | accuracy, identifier set, 400 items | 0.168 | [0.13, 0.20] | wave 57 |
 | accuracy, prose set, 1,259 items | **0.149** | [0.13, 0.17] | wave 62 |
 | semantic selection | 0.250 → 0.250, p=0.72 | — | wave 51, 54 |

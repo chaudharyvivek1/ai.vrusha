@@ -8,6 +8,35 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 172 — every document corrected to the converged number · PR #170
+
+- `README.md`, `docs/ANSWER-SELECTION.md`, `docs/training/MEASUREMENTS.md`,
+  `docs/training/PLAN-TRAIN.md` — **corrected to 0.507 [0.392, 0.622]**
+- `tests/test_converged_number.py` — 4 tests
+
+**Four documents still quoted the biased samples after wave 171 converged the set.** The 0.733 that led
+the README for a hundred waves was **fifteen easy items**; 0.645 was a 31-item sample of the same
+kind; 0.667 was the 15-item set before that.
+
+**All four now lead with the converged number, and `MEASUREMENTS.md` carries the whole series so the
+mistake cannot be repeated quietly:**
+
+| items | accuracy |
+|---|---|
+| 15 | 0.733 |
+| 31 | 0.645 |
+| 45 | 0.578 |
+| 57 | 0.509 |
+| **69** | **0.507** |
+
+**And `PLAN-TRAIN.md` now says what a trained selector should be judged against: 0.507 on the verified
+fact set, not the 0.645 the plan was written with.**
+
+**Four tests hold the line** — the converged number present in every document, **0.733 allowed only on
+a line that explains what it was**, the full series recorded, and the reason for the fall stated.
+
+---
+
 ## Wave 171 — Part 79 (cont.): 69 items, and the number stops falling · PR #169
 
 - `vrusha/eval_sets/answers.py` — **57 → 69 items**

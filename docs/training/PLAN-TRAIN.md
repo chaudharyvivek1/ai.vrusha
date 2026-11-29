@@ -3,6 +3,10 @@
 **The target is written down before the training starts:** beat **0.149 [0.13, 0.17]** on 1,259
 questions. A model that scores 0.16 has beaten nothing.
 
+**And the verified-fact set converged at 0.507 on 69 items** (wave 171) — the 0.645 it used to quote
+was a 31-item sample of the easiest questions. **A trained selector should be judged against 0.507 on
+that set, not against the number this plan was written with.**
+
 ## What is already here, and what it can train
 
 | component | state | can it be trained? |
