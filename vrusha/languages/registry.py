@@ -124,18 +124,38 @@ class Registry:
                 self._by_ext[ext.lower()] = profile
 
     @classmethod
-    def load(cls, root: Optional[str] = None) -> "Registry":
+    def load(cls, root: Optional[str] = None,
+             extra: Optional[List[str]] = None) -> "Registry":
+        """Load every `*.json` profile under `root`, then under each of `extra`.
+
+        **The registry was already dynamic in one direction** -- it globs the directory, so adding
+        a file adds a language. What it could not do is **accept one from a user**, because the only
+        directory it read was the one inside the package.
+
+        `extra` directories are read **after** the built-in ones and **override** them by code, so
+        a user can replace a profile without editing an installed package. That is the difference
+        between "data-driven" and "extensible".
+        """
         root = root or PROFILE_DIR
         if not os.path.isdir(root):
             raise LanguageError(f"no profile directory at {root}")
+        directories = [root] + [path for path in (extra or []) if path and os.path.isdir(path)]
         profiles: List[LanguageProfile] = []
-        for path in sorted(glob.glob(os.path.join(root, "*.json"))):
+        seen_codes: dict = {}
+        for directory in directories:
+          for path in sorted(glob.glob(os.path.join(directory, "*.json"))):
             with open(path, "r", encoding="utf-8") as fh:
                 try:
                     raw = json.load(fh)
                 except json.JSONDecodeError as exc:
                     raise LanguageError(f"{path}: {exc}") from exc
-            profiles.append(_profile_from(raw, path))
+            profile = _profile_from(raw, path)
+            if profile.code in seen_codes:
+                # a later directory wins: that is what "override" means
+                profiles[seen_codes[profile.code]] = profile
+            else:
+                seen_codes[profile.code] = len(profiles)
+                profiles.append(profile)
         if not profiles:
             raise LanguageError(f"no profiles under {root}")
         return cls(profiles, root=root)
@@ -228,11 +248,31 @@ class Registry:
 _CACHE: Dict[str, Registry] = {}
 
 
-def load_registry(root: Optional[str] = None, use_cache: bool = True) -> Registry:
-    key = os.path.abspath(root or PROFILE_DIR)
+def user_profile_dir(cfg: Optional[dict] = None) -> str:
+    """Where a user's own language profiles live: `<root>/languages`.
+
+    **A profile dropped here is picked up on the next run**, and one with an existing code
+    **overrides** the built-in — so a user can correct a stopword list without editing an
+    installed package.
+    """
+    root = ""
+    if cfg:
+        root = ((cfg.get("paths") or {}).get("root") or "")
+    if not root:
+        root = os.environ.get("VRUSHA_ROOT") or os.path.expanduser("~/.vrusha")
+    return os.path.join(os.path.abspath(root), "languages")
+
+
+def load_registry(root: Optional[str] = None, use_cache: bool = True,
+                  extra: Optional[List[str]] = None) -> Registry:
+    # **the cache key includes the extra directories**, or a user profile added between two
+    # calls would be invisible to the second one -- a cache that hides a new file is worse
+    # than no cache.
+    key = "|".join([os.path.abspath(root or PROFILE_DIR)]
+                   + sorted(os.path.abspath(path) for path in (extra or [])))
     if use_cache and key in _CACHE:
         return _CACHE[key]
-    registry = Registry.load(root)
+    registry = Registry.load(root, extra=extra)
     _CACHE[key] = registry
     return registry
 

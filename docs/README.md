@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**27 design documents, 107 work logs, 55 benchmark
+**28 design documents, 108 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,8 +17,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 27 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 107 |
+| `docs/*.md` | **design** — what a subsystem is and why | 28 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 108 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -39,6 +39,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [BENCHMARK-LEDGER.md](BENCHMARK-LEDGER.md) | The benchmark ledger — every change, and what it did |
 | [BENCHMARKS.md](BENCHMARKS.md) | Benchmarks |
 | [BOARD.md](BOARD.md) | The blackboard |
+| [DRIVE-SYNC.md](DRIVE-SYNC.md) | The Drive folder — what it holds, and how to keep it current |
 | [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |
 | [EXTRACT.md](EXTRACT.md) | From raw pages to related records |
 | [MASTER-PLAN.md](MASTER-PLAN.md) | Master plan: where this project goes next |
@@ -182,6 +183,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [gap-1-not-a-gap.md](work/gap-1-not-a-gap.md) | Gap 1 was not a gap |
 | [hybrid-measured.md](work/hybrid-measured.md) | The hybrid, measured — and it does not pay |
 | [ingest-floor.md](work/ingest-floor.md) | The 120-word floor — harvest keeps it, an explicit ingest does not |
+| [languages-and-drive-export.md](work/languages-and-drive-export.md) | Seven more languages, a user profile directory, and the Drive export |
 | [multistep-second-corpus.md](work/multistep-second-corpus.md) | Does the orchestration win generalise? |
 | [name-fix-ampersand.md](work/name-fix-ampersand.md) | The `&` fix — 0.763 → 0.895 exact |
 | [option-1-real-corpus.md](work/option-1-real-corpus.md) | Option 1 — a corpus that is not documentation |

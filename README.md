@@ -411,6 +411,7 @@ tests/            1048 tests, including one per audit finding
 | [REVIEW-SCHEDULE.md](docs/REVIEW-SCHEDULE.md) | the file-by-file review, and the gaps it found |
 | [ANSWER-SELECTION.md](docs/ANSWER-SELECTION.md) | **which sentence gets quoted, and the three conditions a signal must meet** |
 | [BENCHMARK-LEDGER.md](docs/BENCHMARK-LEDGER.md) | **every change, and whether the benchmark went up, down, or nowhere** |
+| [DRIVE-SYNC.md](docs/DRIVE-SYNC.md) | the exported data folder, and how to refresh it |
 
 **The one line worth knowing:** a design document without a work log is a plan nobody ran;
 a work log without a benchmark is a claim nobody measured.

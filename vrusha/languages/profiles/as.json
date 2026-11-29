@@ -1,0 +1,40 @@
+{
+  "code": "as",
+  "name": "Assamese",
+  "kind": "natural",
+  "family_id": 2,
+  "script": "Beng",
+  "direction": "ltr",
+  "sentence_end": [
+    "।",
+    ".",
+    "!",
+    "?"
+  ],
+  "stopwords": [
+    "আৰু",
+    "এই",
+    "যে",
+    "ত",
+    "ৰ",
+    "এক",
+    "নাই",
+    "আছে",
+    "হিচাপে",
+    "সেই"
+  ],
+  "markers": [
+    "আৰু",
+    "আছে",
+    "যে",
+    "ত",
+    "ৰ",
+    "এই"
+  ],
+  "grammar": {
+    "word_order": "SOV",
+    "morphology": "agglutinative with postpositions",
+    "script_note": "Assamese uses the Bengali block plus ৰ and ৱ, which Bengali does not",
+    "notes": "The letters ৰ and ৱ are what separate Assamese from Bengali."
+  }
+}

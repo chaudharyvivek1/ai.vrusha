@@ -6,6 +6,7 @@ from .registry import (
     LanguageProfile,
     Registry,
     load_registry,
+    user_profile_dir,
     normalize,
 )
 

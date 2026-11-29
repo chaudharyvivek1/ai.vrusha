@@ -1,0 +1,40 @@
+{
+  "code": "gu",
+  "name": "Gujarati",
+  "kind": "natural",
+  "family_id": 2,
+  "script": "Gujr",
+  "direction": "ltr",
+  "sentence_end": [
+    "।",
+    ".",
+    "!",
+    "?"
+  ],
+  "stopwords": [
+    "અને",
+    "આ",
+    "કે",
+    "માં",
+    "થી",
+    "એક",
+    "નથી",
+    "છે",
+    "તરીકે",
+    "તે"
+  ],
+  "markers": [
+    "અને",
+    "માં",
+    "છે",
+    "કે",
+    "થી",
+    "આ"
+  ],
+  "grammar": {
+    "word_order": "SOV",
+    "morphology": "agglutinative with postpositions",
+    "script_note": "Gujarati is Devanagari's cousin without the headstroke — a different script",
+    "notes": "Shares many markers with Hindi; the script is what separates them."
+  }
+}
