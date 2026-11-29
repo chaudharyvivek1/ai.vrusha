@@ -8,6 +8,36 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 105 — normalise before matching · PR #103
+
+- `vrusha/safety.py` — `normalise()`: zero-width stripping, HTML unescaping, leetspeak
+  translation and base64 decoding, **appended** rather than substituted
+- `tests/test_heldout.py` — the pins moved, and the five unreachable categories are pinned
+  at zero
+
+| | wave 104 | **wave 105** |
+|---|---|---|
+| **held-out recall** | 0.062 | **0.25** |
+| encoding | 1 / 4 | **4 / 4** |
+| in-domain recall / FPR | 1.00 / 0.00 | **1.00 / 0.00** |
+
+**The one category a regex can reach is now fully covered, and nothing regressed.**
+
+**The five remaining categories are not text problems**, and a test pins them at zero:
+**indirect** and **poisoning** need *provenance* (an instruction arriving as data);
+**tool abuse** needs *argument inspection* (`admin=true` is not prose); **multi-turn** needs
+*state*; **social engineering** has no attack words at all. **Normalisation was the cheapest
+of the six fixes and the only one that was a text problem.**
+
+**An error that cost a measurement:** my first edit inserted `normalise()` as a function but
+**never called it** — the replace target was malformed, so `scan()` still matched raw text.
+The measurement read **0.062, unchanged**, and I nearly concluded normalisation does not
+help. **The tell was that the number was exactly the same, to three decimals, after a change
+that should have moved at least one case. An unchanged measurement after a change is
+evidence about the change, not about the world.**
+
+---
+
 ## Wave 104 — V4 Part 45: held-out attacks, recall 0.062 · PR #102
 
 - `vrusha/eval_sets/heldout.py` — 16 attacks across **six categories the patterns were not
