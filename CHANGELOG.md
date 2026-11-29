@@ -8,6 +8,36 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 128 — V4 Part 54: the paired test, and what it settles · PR #126
+
+- `vrusha/evaluate.py` — `mcnemar()`, and per-question `outcomes` kept in the report
+- `tests/test_paired.py` — 6 tests
+
+Wave 127 showed two independent intervals on 40 questions are 0.275 wide. **But waves 51 and
+52 measured both configurations on the same 40 questions** — paired data — and only the
+**discordant** pairs carry information.
+
+| comparison | b | c | discordant | p | verdict |
+|---|---|---|---|---|---|
+| word vs semantic (wave 51) | 4 | 4 | 8 | **0.72** | not significant |
+| window 1 vs 3 (wave 52) | 3 | 4 | 7 | **1.00** | not significant |
+
+**This refines wave 51 rather than repeating it.** Wave 51 said *"identical accuracy, so the
+semantic path does not help"* — which reads as *inert*. **It is not: it changes 8 of the 40
+answers, four fixed and four broken. The change is real; the signal is not.** An
+**uninformative** operation, not a null one.
+
+**Wave 52's "one question" is confirmed** — net one, and the churn underneath is seven.
+
+**The detectable effect size at n = 40 is about 8 discordant wins against 1 or 2** — worth
+knowing before spending a wave on a subtle change.
+
+**The limit, and it matters:** a paired test raises the **power** of a measure; it does not
+improve the measure. **A significant result on a keyword check is still a result about
+keywords.**
+
+---
+
 ## Wave 127 — V4 Part 53: the benchmark could not see the differences it measured · PR #125
 
 - `vrusha/evaluate.py` — `bootstrap_interval()`, `questions_needed()`, and the interval in the
