@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**29 design documents, 122 work logs, 55 benchmark
+**29 design documents, 123 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 29 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 122 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 123 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -255,4 +255,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [wave164-training-record.md](work/wave164-training-record.md) | Wave 164 — the training record, on one page |
 | [wave165-synthesis-updated.md](work/wave165-synthesis-updated.md) | Wave 165 — the synthesis now reflects the arc that tested it |
 | [wave167-seam-audit.md](work/wave167-seam-audit.md) | Wave 167 — re-testing the five blocked seams, and one wall moved |
+| [wave169-part79.md](work/wave169-part79.md) | Part 79 — the fact set grows to 45, and a guard that counted decimals as identifiers |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

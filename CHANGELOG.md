@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 169 — Part 79: the fact set grows to 45, and a guard that counted decimals · PR #167
+
+- `vrusha/eval_sets/answers.py` — **31 → 45 items**
+- `tests/test_answer_facts.py` — a real bug in the minority guard fixed
+
+| | items | accuracy | 95% interval | width |
+|---|---|---|---|---|
+| wave 71 | 15 | 0.733 | [0.48, 0.89] | 0.41 |
+| wave 146 | 31 | 0.645 | [0.47, 0.79] | 0.32 |
+| **wave 169** | **45** | **0.578** | **[0.433, 0.710]** | **0.277** |
+
+**The interval narrowed by 0.042.** Part 79 needs 86 items for ±0.10; this is 45.
+
+**The accuracy fell again (0.645 → 0.578)** — the new items are from harder documents. **This is the
+third time a bigger set produced a lower number** (waves 55, 146, 169), and the lesson is the same:
+**the first sample of any set is biased high, because the items written first are the ones that come to
+mind most easily — and those are the easiest.**
+
+**Two guards fired. One was right, one was wrong:**
+
+- **The fact-exists guard caught three items** whose facts are not in the document named — **the same
+  guard as wave 129**, still working.
+- **The minority guard counted decimals as identifiers.** Its rule was `"." in fact`, and `0.675` has a
+  dot. **A decimal is not an identifier**: `0.675` is a number, `ann.mode` is a setting, and the
+  difference is whether there is a letter after it.
+
+**The guard was right to fire — the set had genuinely drifted — but it was also over-counting, which
+made the drift look worse than it was.** Both were true at once.
+
+---
+
 ## Wave 168 — PLAN-V5 gets a register · PR #166
 
 - `docs/PLAN-V5.md` — **Part 6, the register**: nine parts, each with a status and a reason

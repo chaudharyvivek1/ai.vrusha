@@ -86,9 +86,16 @@ def test_the_identifier_facts_are_a_minority_of_the_set():
     """**The risk wave 71 named**: eight new facts are identifiers, and identifiers are what the
     identifier bonus prefers. If they became the majority, the set would be measuring the bonus
     rather than the system."""
-    identifier_like = [item for item in facts.ITEMS
-                       if "." in item.fact or item.fact.startswith("_")
-                       or item.fact.startswith("--") or item.fact.isupper()]
+    # **a decimal is not an identifier.** `0.675` contains a dot and is a number; `ann.mode`
+    # contains a dot and is a setting. The difference is whether there is a letter after it.
+    def _identifier_like(fact: str) -> bool:
+        if fact.startswith(("_", "--")):
+            return True
+        if fact.isupper():
+            return True
+        return any(ch.isalpha() for ch in fact) and "." in fact
+
+    identifier_like = [item for item in facts.ITEMS if _identifier_like(item.fact)]
     assert len(identifier_like) < len(facts.ITEMS) / 2, (
         f"{len(identifier_like)} of {len(facts.ITEMS)} items are identifier-like")
 
