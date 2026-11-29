@@ -8,6 +8,45 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 133 — V4 Part 59: the prose signal, and why it cannot rank · PR #131
+
+- `vrusha/eval_sets/prose_facts.py` — a fact set built from the Wikipedia corpus
+- `vrusha/generate/compose.py`, `vrusha/config.py` — `prose_bonus`, **0.0 by default**
+- `tests/test_prose_bonus.py` — 6 tests
+
+Wave 132 measured why the identifier bonus is inert on prose: 0.1% of Wikipedia sentences carry
+an identifier. **So build the prose-shaped equivalent** — a bonus for sentences with a quantity
+or a proper noun.
+
+| prose bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.100** | — | — | — |
+| 0.5 | 0.102 | 0 | 1 | **1.00** |
+
+**No effect.** `b = 0` again — it does no harm — and `p = 1.00` — it does no good.
+
+**The mechanism, and it is the principle both waves share:**
+
+| corpus | fact-like (this wave) | identifier (wave 130) |
+|---|---|---|
+| **wiki-companies** | **92.7%** | 0.1% |
+| docs | 57.3% | **45.0%** |
+
+**The prose signal fires on 92.7% of sentences.** A bonus added to almost every candidate moves
+them **all** by the same amount — and **a bonus that moves everything changes no ranking.** The
+identifier signal fires on **45%**, roughly half, and splits the field — which is why it works.
+
+> **A bonus helps when it fires on a minority of candidates. It does nothing when it fires on all
+> of them, and it does nothing when it fires on none.**
+
+**Wave 132 found the signal too rare; this wave found it too common. Neither can rank.**
+
+**The next attempt is specified as a measurement first:** find a signal that fires on a third to
+a half of a corpus, *measure the density before building it* — which is what the last three parts
+have taught.
+
+---
+
 ## Wave 132 — V4 Part 58: the scope of the identifier bonus, measured · PR #130
 
 - `vrusha/eval_sets/identifiers.py` — the builder falls back to the first line, so it can run

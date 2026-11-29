@@ -93,6 +93,26 @@ def _score(sentence: str, question_terms: Dict[str, int]) -> float:
     return overlap / math.sqrt(len(words))
 
 
+def _score_with_facts(sentence: str, question_terms: Dict[str, int],
+                      identifier_bonus: float, prose_bonus: float) -> float:
+    """`_score` plus a bonus for naming something a reader could carry away.
+
+    Two bonuses, because two corpora name different things: **documentation names settings**
+    (wave 130), **prose names quantities and proper nouns** (wave 133). Wave 132 measured the
+    first at 38.8% of documentation sentences and 0.1% of Wikipedia's, so the second exists
+    for the corpus the first cannot reach.
+    """
+    base = _score(sentence, question_terms)
+    if base <= 0:
+        return 0.0
+    total = base
+    if identifier_bonus and has_identifier(sentence):
+        total += identifier_bonus
+    if prose_bonus and has_fact_like(sentence):
+        total += prose_bonus
+    return total
+
+
 def _score_with_identifier(sentence: str, question_terms: Dict[str, int],
                            bonus: float) -> float:
     """`_score` plus a bonus for naming something concrete.
@@ -118,6 +138,17 @@ def has_identifier(text: str) -> bool:
     return bool(_IDENTIFIER.search(text))
 
 
+#: A quantity or a proper name -- what natural prose actually names. The identifier pattern
+#: (wave 130) fires on 0.1% of Wikipedia; **this one fires on most of it**.
+_QUANTITY = re.compile(r"\b\d[\d,.]{1,12}\b")
+_PROPER_NOUN = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][a-z]{2,}")
+
+
+def has_fact_like(text: str) -> bool:
+    """Does this sentence name a quantity or a proper noun?"""
+    return bool(_QUANTITY.search(text) or _PROPER_NOUN.search(text))
+
+
 def _windows(sentences: List[str], size: int) -> List[str]:
     """Consecutive groups of `size` sentences, overlapping by one.
 
@@ -139,7 +170,8 @@ def _windows(sentences: List[str], size: int) -> List[str]:
 
 def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = None,
                    max_chars: int = 1200, embedder=None,
-                   window: int = 1, identifier_bonus: float = 0.0) -> ComposedAnswer:
+                   window: int = 1, identifier_bonus: float = 0.0,
+                   prose_bonus: float = 0.0) -> ComposedAnswer:
     """Compose an extractive answer from the retrieved hits.
 
     **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
@@ -190,7 +222,8 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
                 score = float(embedder.encode_one(sentence) @ query_vector)
                 ranked.append((score, index, sentence, False))
                 continue
-            score = _score_with_identifier(sentence, question_terms, identifier_bonus)
+            score = _score_with_facts(sentence, question_terms, identifier_bonus,
+                                      prose_bonus)
             if score > 0:
                 ranked.append((score, index, sentence, False))
 
