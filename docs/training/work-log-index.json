@@ -1,5 +1,5 @@
 {
-  "count": 121,
+  "count": 122,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -480,6 +480,10 @@
     {
       "file": "wave165-synthesis-updated.md",
       "title": "Wave 165 \u2014 the synthesis now reflects the arc that tested it"
+    },
+    {
+      "file": "wave167-seam-audit.md",
+      "title": "Wave 167 \u2014 re-testing the five blocked seams, and one wall moved"
     },
     {
       "file": "work-register-generated.md",
