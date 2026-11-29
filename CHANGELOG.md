@@ -8,6 +8,44 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 127 — V4 Part 53: the benchmark could not see the differences it measured · PR #125
+
+- `vrusha/evaluate.py` — `bootstrap_interval()`, `questions_needed()`, and the interval in the
+  answers report
+- `tests/test_benchmark_noise.py` — 6 tests
+
+| accuracy | 95% interval | width |
+|---|---|---|
+| 0.250 | **[0.125, 0.400]** | **0.275** |
+| 0.275 | **[0.150, 0.425]** | **0.275** |
+
+**The interval is 0.275 wide. The differences being chased were 0.025 — eleven times smaller.**
+
+**Waves 51 and 52 measured noise.** 0.250 against 0.275 is **one question out of forty**, and
+the interval for either spans fifteen to seventeen questions. 0.200 against 0.250 is two
+questions and sits **inside** the same interval. **A "win" and a "loss" of this size are the
+same measurement.**
+
+**The honest conclusion is not that the levers failed — it is that the benchmark was never able
+to tell whether they worked.**
+
+**How many questions it would take** — an interval shrinks as the square root of the sample, so
+shrinking by `k` costs `k²` questions:
+
+| to resolve | needed | the set has |
+|---|---|---|
+| ± 10 points | **302** | 40 |
+| ± 5 points | **1,210** | 40 |
+
+**The set is off by a factor of 30** for the differences it was used to compare.
+
+**Four parts produced no improvement, and this one explains why the four could not have.** It
+also names the correct next instrument: **a paired test** — the same 40 questions under two
+configurations are paired data, and McNemar's test is sensitive to differences two separate
+bootstraps cannot see. **It costs nothing; the outcomes are already recorded per question.**
+
+---
+
 ## Wave 126 — V4 Part 52: the unit, not the scorer · PR #124
 
 - `vrusha/generate/compose.py` — `_windows()` and `compose_answer(..., window=)`

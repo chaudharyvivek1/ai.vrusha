@@ -113,6 +113,39 @@ retrieval ceiling of 0.675 may be the real limit; or **40 questions cannot resol
 
 **The recommendation is to enlarge the benchmark before tuning further.**
 
+## Wave 127: the benchmark could not see the differences it was measuring
+
+A **bootstrap over the 40 questions** gives the 95% interval:
+
+| accuracy | 95% interval | width |
+|---|---|---|
+| 0.250 | **[0.125, 0.400]** | **0.275** |
+| 0.275 | **[0.150, 0.425]** | **0.275** |
+
+**The interval is 0.275 wide. The differences being chased were 0.025 -- eleven times smaller.**
+
+**Waves 51 and 52 measured noise.** Not because the code was wrong, but because the instrument
+could not see the difference: 0.250 against 0.275 is **one question out of forty**, and the
+interval for either spans fifteen to seventeen questions.
+
+**The honest conclusion is not that the levers failed -- it is that the benchmark was never able
+to tell whether they worked.**
+
+## How many questions it would take
+
+An interval shrinks as the square root of the sample, so shrinking by `k` costs `k^2` questions:
+
+| to resolve | questions needed | the set has |
+|---|---|---|
+| **+- 10 points** | **302** | 40 |
+| **+- 5 points** | **1,210** | 40 |
+
+**The set is off by a factor of 30** for the differences it was used to compare.
+
+**The correct next instrument is a paired test** -- the same 40 questions under two
+configurations are paired data, and McNemar's test is sensitive to differences two separate
+bootstraps cannot see. **It costs nothing: the outcomes are already recorded per question.**
+
 ## What this does not measure
 
 Human-judged answers (needs labels) - why the wrong passage was chosen (a separate

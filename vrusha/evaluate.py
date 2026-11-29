@@ -520,6 +520,7 @@ def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
 
     chosen = [item for item in items] if not limit else list(items)[:limit]
     answered = correct = refused = cited_right = reachable = 0
+    outcomes: List[bool] = []          # per question: was the answer correct?
     misses: List[dict] = []
     for item in chosen:
         question = item.question if hasattr(item, "question") else item["question"]
@@ -537,6 +538,7 @@ def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
         result = ask(store, embedder, question, cfg, top_k=top_k)
         if result.refused:
             refused += 1
+            outcomes.append(False)
             misses.append({"question": question, "why": f"refused: {result.reason}"})
             continue
         answered += 1
@@ -552,12 +554,22 @@ def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
         wanted = [word.lower() for word in keywords]
         if wanted and all(word in body for word in wanted):
             correct += 1
+            outcomes.append(True)
+        elif wanted:
+            outcomes.append(False)
         elif wanted:
             missing = [word for word in wanted if word not in body]
             misses.append({"question": question, "why": f"missing {missing}"})
 
     count = max(1, len(chosen))
+    # **can this set see the difference?** Wave 53: the 40-question interval is 0.275 wide,
+    # eleven times the 0.025 that waves 51 and 52 were chasing.
+    interval = bootstrap_interval(outcomes) if outcomes else {}
     return {"questions": len(chosen),
+            "interval_low": interval.get("low", 0.0),
+            "interval_high": interval.get("high", 0.0),
+            "resolvable": interval.get("resolvable", 0.0),
+            "questions_for_5_points": interval.get("questions_for_5_points", 0),
             "answered": answered, "refused": refused, "correct": correct,
             "cited_right_document": cited_right,
             "answer_rate": round(answered / count, 3),
@@ -576,3 +588,59 @@ def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
             "ceiling": round(reachable / count, 3),
             "selection_loss": round(1 - (correct / reachable), 3) if reachable else 0.0,
             "misses": misses[:10]}
+
+
+# ---------------------------------------------------------------------------
+# Part 53: can this benchmark see the difference at all?
+# ---------------------------------------------------------------------------
+
+
+def bootstrap_interval(outcomes: Sequence[bool], *, resamples: int = 2000,
+                       confidence: float = 0.95, seed: int = 1234) -> dict:
+    """The range the accuracy would fall in on a different draw of questions.
+
+    **Waves 124-126 compared 0.250 with 0.275 and could not say whether the difference was
+    real.** With 40 questions, one question is 0.025 -- and a benchmark that cannot
+    distinguish a one-question change cannot be used to tune anything.
+
+    This is a **bootstrap over the questions**: resample them with replacement, recompute the
+    accuracy, and read the middle 95% of the results. It says how much of a difference the
+    set could resolve, which is the number every earlier comparison was missing.
+    """
+    import random
+
+    values = [1.0 if item else 0.0 for item in outcomes]
+    if not values:
+        return {"n": 0, "accuracy": 0.0, "low": 0.0, "high": 0.0, "width": 0.0,
+                "resolvable": 0.0}
+    random.Random(seed).shuffle(values)          # deterministic, and order-independent
+    generator = random.Random(seed)
+    count = len(values)
+    means = []
+    for _ in range(resamples):
+        total = 0.0
+        for _ in range(count):
+            total += values[generator.randrange(count)]
+        means.append(total / count)
+    means.sort()
+    low = means[int((1 - confidence) / 2 * resamples)]
+    high = means[int((1 + confidence) / 2 * resamples) - 1]
+    return {"n": count, "accuracy": round(sum(values) / count, 3),
+            "low": round(low, 3), "high": round(high, 3),
+            "width": round(high - low, 3),
+            # the smallest difference this set can distinguish, at this confidence
+            "resolvable": round(high - low, 3),
+            "questions_for_5_points": questions_needed(high - low, count, 0.05),
+            "questions_for_10_points": questions_needed(high - low, count, 0.10)}
+
+
+def questions_needed(width: float, count: int, target: float) -> int:
+    """How many questions would make an interval `target` wide?
+
+    **The interval shrinks as the square root of the sample size**, so shrinking it by a
+    factor `k` needs `k^2` times the questions. This is the number that turns "the
+    benchmark is too small" into "the benchmark needs N questions".
+    """
+    if width <= 0 or target <= 0 or count <= 0:
+        return 0
+    return int(round(count * (width / target) ** 2))
