@@ -8,6 +8,39 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 148 — V4 Part 73: every default, verified · PR #146
+
+- `tests/test_answer_facts.py` — 2 tests
+
+**Wave 72 closed with a gap it named itself:** *`year_bonus` is on by default and was measured on the
+prose set, not this one.* **This is that check — and the last default on this corpus.**
+
+| | items | `year_bonus` off | on | b | c | p |
+|---|---|---|---|---|---|---|
+| **answer_facts** | 31 | **0.613** | **0.613** | **0** | **0** | 1.00 |
+
+**Zero discordant pairs. The bonus changes nothing at all.**
+
+**Why inert is right:** wave 62 measured years on **1.1%** of documentation sentences. The bonus
+fires on almost nothing, so it cannot reorder anything in either direction. **Fourth confirmation of
+the density rule:**
+
+| corpus | density | effect |
+|---|---|---|
+| docs | 1.1% | **b=0, c=0 — inert** |
+| wiki | 49.9% | p < 0.0001 — works |
+| docs (identifier) | 45% | p < 0.0001 — works |
+| wiki (prose facts) | 92.7% | p = 1.00 — inert |
+
+**Every default, with its evidence, on one page:** two are on (`identifier_bonus` +2 of 31 with
+b=0; `year_bonus` inert with b=0) and four are rejected (`semantic_selection`, `answer_window`,
+`prose_bonus`, `proper_bonus`, `answer_scorer` — two of those by **significant regression**).
+
+**`year_bonus` is on because prose is where it pays and this is where it costs nothing — which is the
+only justification a default needs.**
+
+---
+
 ## Wave 147 — V4 Part 72: did the new facts inflate the bonus? No · PR #145
 
 - `tests/test_answer_facts.py` — 2 tests, and the measurement recorded

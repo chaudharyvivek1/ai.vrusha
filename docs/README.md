@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**27 design documents, 106 work logs, 55 benchmark
+**27 design documents, 107 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 27 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 106 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 107 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -237,4 +237,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-70-precise-headline.md](work/v4-part-70-precise-headline.md) | V4 Part 70 — the headline is the most precise number, not the highest |
 | [v4-part-71-more-items.md](work/v4-part-71-more-items.md) | V4 Part 71 — doubling the fact set, and the number that moved down |
 | [v4-part-72-bias-check.md](work/v4-part-72-bias-check.md) | V4 Part 72 — did the new facts inflate the bonus? |
+| [v4-part-73-defaults-verified.md](work/v4-part-73-defaults-verified.md) | V4 Part 73 — every default, verified on the fact set |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

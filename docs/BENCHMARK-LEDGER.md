@@ -12,9 +12,9 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | **DOWN** | **3** | it moved in the wrong direction |
 | flat | 7 | measured, and it did not move |
 | new | 12 | the change *added* a measurement rather than moving one |
-| — | 12 | no benchmark effect (a fix, a document, a guard) |
+| — | 13 | no benchmark effect (a fix, a document, a guard) |
 
-**41 changes.** Of the 17 that moved or could have moved a benchmark: **7 up, 3 down, 7 flat.**
+**42 changes.** Of the 17 that moved or could have moved a benchmark: **7 up, 3 down, 7 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -65,6 +65,7 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 145 | the headline is the most precise number | `—` | — | README ordered by precision, not by size | — | 0.733 on 15 questions led the page over 0.149 on 1,259 |
 | 146 | the fact set, doubled | `answer_facts` | 0.733 [0.48,0.89] | 0.645 [0.47,0.79] | flat | the number fell because the measurement improved: 0.645 was always inside the old interval |
 | 147 | did the new facts inflate the bonus? | `answer_facts` | c=1 of 15 | c=2 of 31 | — | the same 6.5% proportion: doubling the set doubled the fix, and b=0 again |
+| 148 | the last default, verified | `answer_facts` | 0.613 | 0.613 | — | year_bonus is b=0, c=0 on documentation: 1.1% density, inert as predicted |
 
 ---
 
