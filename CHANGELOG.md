@@ -8,6 +8,39 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 170 — Part 79 (cont.): 57 items, and the number that keeps falling · PR #168
+
+- `vrusha/eval_sets/answers.py` — **45 → 57 items**
+
+| | items | accuracy | 95% interval | width |
+|---|---|---|---|---|
+| wave 71 | 15 | **0.733** | [0.48, 0.89] | 0.41 |
+| wave 146 | 31 | 0.645 | [0.47, 0.79] | 0.32 |
+| wave 169 | 45 | 0.578 | [0.433, 0.710] | 0.277 |
+| **wave 170** | **57** | **0.509** | **[0.383, 0.634]** | **0.251** |
+
+**Four samples, four drops, no sign of levelling off:**
+
+```
+15 items   0.733
+31 items   0.645
+45 items   0.578
+57 items   0.509
+```
+
+**That is not noise — it is a systematic bias, and it has a name: the items written first are the
+easiest.** They are the ones that come to mind, which means the ones a person already knows the system
+answers. **Every item added afterwards is drawn from the harder remainder.**
+
+**`0.733` led the README for over a hundred waves.** It was the *first fifteen items*, measured before
+anyone had written a hard one. **The 0.733 was never wrong as a measurement of those fifteen items —
+it was wrong as a measurement of the system**, and the difference is exactly what an interval is for.
+
+**The honest limit: this wave cannot say where the number stops.** It can only say it has not stopped
+yet — 57 of the 86 Part 79 needs.
+
+---
+
 ## Wave 169 — Part 79: the fact set grows to 45, and a guard that counted decimals · PR #167
 
 - `vrusha/eval_sets/answers.py` — **31 → 45 items**

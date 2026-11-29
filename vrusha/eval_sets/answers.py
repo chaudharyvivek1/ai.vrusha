@@ -272,6 +272,68 @@ ITEMS: Tuple[AnswerItem, ...] = (
         "46",
         "the count is in the file and it is the number a reader checks"),
     AnswerItem(
+        "what module parses formulas without evaluating them",
+        "EXTRACT.md",
+        "ast.parse",
+        "the parser is named in the code and the name is how a reader finds it"),
+    AnswerItem(
+        "what must be passed before a stored script will run",
+        "EXTRACT.md",
+        "--allow-scripts",
+        "the flag is the safety gate and a reader needs its exact spelling"),
+    AnswerItem(
+        "which command re-checks stored data against the web",
+        "EXTRACT.md",
+        "vrusha verify",
+        "the command is what a reader types to re-check the store"),
+    AnswerItem(
+        "which flag makes verify fetch the page again",
+        "EXTRACT.md",
+        "--refetch",
+        "the flag is the difference between a local check and a real one"),
+    AnswerItem(
+        "which flag applies an extraction to the store",
+        "EXTRACT.md",
+        "--apply",
+        "the flag decides whether the result is written; describing it is not the same"),
+    AnswerItem(
+        "what vocabulary does schema inference use for tables",
+        "EXTRACT.md",
+        "schema.org",
+        "the vocabulary is the answer, and a reader needs its name"),
+    AnswerItem(
+        "which command searches the harvested text",
+        "EXTRACT.md",
+        "vrusha search",
+        "the command is what a reader types"),
+    AnswerItem(
+        "what module holds the formula evaluator",
+        "EXTRACT.md",
+        "vrusha/store/formula.py",
+        "the module path is the answer to a question about where code lives"),
+    AnswerItem(
+        "what module writes PDF files",
+        "EXTRACT.md",
+        "vrusha/store/pdf.py",
+        "the module path is the answer to a question about where code lives; a "
+        "description of the module would not tell a reader where to look"),
+    AnswerItem(
+        "what module holds relation extraction",
+        "EXTRACT.md",
+        "vrusha/store/relations.py",
+        "the module path is the answer to a question about where code lives"),
+    AnswerItem(
+        "what module runs a stored script in a sandbox",
+        "EXTRACT.md",
+        "vrusha/store/sandbox.py",
+        "the module path is the answer to a question about where code lives; a "
+        "description of the module would not tell a reader where to look"),
+    AnswerItem(
+        "what does the harness use to avoid eval on a stored formula",
+        "EXTRACT.md",
+        "ast",
+        "the tree walk is the mechanism, and the module name is the answer"),
+    AnswerItem(
         "how is a page compressed when fetched",
         "OPERATIONS.md",
         "gzip",
