@@ -105,9 +105,31 @@ def test_the_summary_counts_pages_and_tables():
     assert _document().summary() == {"pages": 2, "tables": 1}
 
 
-def test_no_dependency_is_imported_by_this_module():
-    """The rule for Phase 1: the core gains nothing."""
+def test_no_dependency_is_imported_at_module_level():
+    """The rule for Phase 1: **the core gains nothing.**
+
+    Checked with `ast`, not with a string search. The first version searched the
+    source text and failed on wave 82's `read_fields()`, which *lazy*-imports
+    PyMuPDF inside a function and mentions it in an error message -- the exact
+    pattern the project mandates ("lazy import, so `import vrusha` gains nothing").
+    **A test that forbids a word instead of an import forbids the documentation of
+    the rule it is enforcing.**
+    """
+    import ast
+
+    tree = ast.parse(open(pdf.__file__, encoding="utf-8").read())
+    top_level = set()
+    for node in tree.body:                       # module body only, not function bodies
+        if isinstance(node, ast.Import):
+            top_level.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            top_level.add(node.module.split(".")[0])
+    for forbidden in ("reportlab", "fpdf", "weasyprint", "pymupdf", "fitz"):
+        assert forbidden not in top_level, \
+            f"{forbidden} is imported at module level; lazy imports are allowed"
+
+
+def test_a_lazy_import_inside_a_function_is_allowed():
+    """The other half of the rule: `read_fields()` may import PyMuPDF when called."""
     source = open(pdf.__file__, encoding="utf-8").read()
-    for forbidden in ("reportlab", "fpdf", "weasyprint", "pymupdf"):
-        assert forbidden not in source.split('"""', 2)[2], \
-            f"{forbidden} is imported by the writer"
+    assert "import fitz" in source, "the lazy reader import disappeared"
