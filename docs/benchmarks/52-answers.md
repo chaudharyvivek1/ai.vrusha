@@ -49,6 +49,27 @@ lists every keyword in a wrong sentence.
 **The real number is not 0.250, and it is not knowable without human labels.** What is knowable
 is the shape: **0.65 -> 0.25 is a loss no paraphrase explains across 16 questions.**
 
+## Wave 124: where the answer is lost
+
+| metric | value |
+|---|---|
+| **ceiling** -- the answer present in a retrieved chunk | **0.675** (27/40) |
+| accuracy | 0.250 (10/40) |
+| **selection loss** | **0.63** |
+
+**Selection throws away 63% of the answers retrieval made available.** Without the ceiling, a
+selection failure and a retrieval failure are **indistinguishable** -- both show up as "the
+answer is wrong".
+
+**The mechanism:** `compose_answer` scores sentences by **term overlap with the question**, and
+the question and the answer rarely share terms. "How do I stop the crawler from hammering a
+site" expects *rate, limit*; the word **hammering** appears nowhere in the answer passage, so
+that sentence scores zero and is never selected.
+
+**This is wave 119's finding again, in a different layer** -- there the extractor could not see
+a name without capitalisation; here the selector cannot see an answer without a shared word.
+**Both are lexical matching standing in for meaning.**
+
 ## What this does not measure
 
 Human-judged answers (needs labels) - why the wrong passage was chosen (a separate

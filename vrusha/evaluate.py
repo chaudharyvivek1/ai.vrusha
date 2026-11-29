@@ -516,13 +516,24 @@ def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
     mentions the right thing, not that it is right.
     """
     from .answer import ask
+    from .store.query import retrieve
 
     chosen = [item for item in items] if not limit else list(items)[:limit]
-    answered = correct = refused = cited_right = 0
+    answered = correct = refused = cited_right = reachable = 0
     misses: List[dict] = []
     for item in chosen:
         question = item.question if hasattr(item, "question") else item["question"]
         keywords = (item.keywords if hasattr(item, "keywords") else item.get("keywords", ()))
+        wanted_early = tuple(keywords)
+        # **the ceiling**: is the answer even present in what retrieval returned?
+        # Without this, a selection failure and a retrieval failure look identical.
+        retrieved = retrieve(store, embedder, question, cfg, top_k=top_k)
+        chunk_text = " ".join(hit.text.lower() for hit in retrieved.hits)
+        available = bool(wanted_early) and all(word.lower() in chunk_text
+                                              for word in wanted_early)
+        if available:
+            reachable += 1
+
         result = ask(store, embedder, question, cfg, top_k=top_k)
         if result.refused:
             refused += 1
@@ -557,4 +568,11 @@ def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
             # is losing what retrieval delivered.
             "accuracy_given_evidence": round(correct / cited_right, 3)
             if cited_right else 0.0,
+            # **the ceiling and the loss.** `reachable` is how often the expected words
+            # were present in some retrieved chunk; `selection_loss` is how many of those
+            # the answer failed to use. A high ceiling with a low accuracy is a
+            # **selection** problem, not a retrieval one.
+            "reachable": reachable,
+            "ceiling": round(reachable / count, 3),
+            "selection_loss": round(1 - (correct / reachable), 3) if reachable else 0.0,
             "misses": misses[:10]}

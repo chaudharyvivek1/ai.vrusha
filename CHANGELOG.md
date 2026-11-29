@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 124 — V4 Part 50: where the answer is lost · PR #122
+
+- `vrusha/evaluate.py` — `ceiling` and `selection_loss` added to `answers()`
+- `bench/registry.py`, `tests/test_answer_eval.py`
+
+Part 49 found **accuracy 0.250** and asked where the answers went. This part answers it:
+
+| | |
+|---|---|
+| **the answer was present in a retrieved chunk** | **27 / 40 = 0.675** |
+| the answer came out | **10 / 40 = 0.250** |
+| **selection loss** | **0.63** |
+
+**Selection throws away 63% of the answers retrieval made available.**
+
+**Without this number, a selection failure and a retrieval failure are indistinguishable** —
+both show up as "the answer is wrong". **And it rules out the obvious fix:** improving
+retrieval would move the ceiling, not the accuracy.
+
+**The mechanism:** `compose_answer` scores sentences by **term overlap with the question**, and
+the question and the answer rarely share terms. *"How do I stop the crawler from hammering a
+site"* expects **rate, limit** — the word **hammering** appears nowhere in the answer passage,
+so that sentence scores zero and is never selected, while a sentence repeating "crawler" wins.
+
+**This is wave 119's finding again, in a different layer.** There the extractor could not see a
+name without capitalisation; here the selector cannot see an answer without a shared word.
+**Both are lexical matching standing in for meaning.**
+
+**The experiment that did not ship:** a rank prior (`score + weight / hit_index`) raised
+accuracy **0.125 → 0.225** in the harness. **It is not shipped**, because the harness scores
+0.125 where the real pipeline scores 0.250 — it lacks the dedup, the character budget and the
+citation pass. **A weight tuned against a harness that does not match the pipeline is a number,
+not an improvement.** Recorded because it is the cheapest next step.
+
+---
+
 ## Wave 123 — V4 Part 49: what `ask` says · PR #121
 
 - `vrusha/evaluate.py` — `answers()`: scores the answer, the citation, and the conditional
