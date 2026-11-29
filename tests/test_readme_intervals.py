@@ -39,7 +39,7 @@ def test_every_rate_in_the_table_has_an_interval():
 
 def test_the_widest_interval_is_labelled_as_such():
     body = _readme()
-    assert "±0.2 wide" in body or "+-0.2 wide" in body
+    assert "±0.16 wide" in body or "+-0.16 wide" in body or "±0.2 wide" in body
 
 
 def test_the_readme_says_why_the_order_is_what_it_is():

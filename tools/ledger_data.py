@@ -108,6 +108,9 @@ ROWS: List[Row] = [
     Row(145, "the headline is the most precise number", "—", "—",
         "README ordered by precision, not by size", "NONE",
         "0.733 on 15 questions led the page over 0.149 on 1,259"),
+    Row(146, "the fact set, doubled", "answer_facts", "0.733 [0.48,0.89]",
+        "0.645 [0.47,0.79]", "FLAT",
+        "the number fell because the measurement improved: 0.645 was always inside the old interval"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}

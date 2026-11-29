@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**27 design documents, 104 work logs, 55 benchmark
+**27 design documents, 105 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 27 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 104 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 105 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -235,4 +235,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-68-union.md](work/v4-part-68-union.md) | V4 Part 68 — the union hybrid, and the rule that covers both hybrids |
 | [v4-part-69-intervals.md](work/v4-part-69-intervals.md) | V4 Part 69 — no rate leaves the registry without its interval |
 | [v4-part-70-precise-headline.md](work/v4-part-70-precise-headline.md) | V4 Part 70 — the headline is the most precise number, not the highest |
+| [v4-part-71-more-items.md](work/v4-part-71-more-items.md) | V4 Part 71 — doubling the fact set, and the number that moved down |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |
