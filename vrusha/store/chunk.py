@@ -190,14 +190,14 @@ def _chunk_prose(text: str, max_chars: int, min_chars: int) -> List[Chunk]:
     for index, line in enumerate(lines, 1):
         heading = _HEADING.match(line.strip())
         if heading:
-            if any(l.strip() for l in buf):
+            if any(row.strip() for row in buf):
                 sections.append((title, buf, start))
             title = heading.group(2).strip()
             buf = []
             start = index
             continue
         buf.append(line)
-    if any(l.strip() for l in buf):
+    if any(row.strip() for row in buf):
         sections.append((title, buf, start))
     if not sections:
         sections = [("", lines, 1)]

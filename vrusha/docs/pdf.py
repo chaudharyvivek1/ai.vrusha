@@ -306,12 +306,15 @@ def write_form(document: "Document", path: str, *,
                     + ops + b"\nendstream")
 
     widget_ids, field_ids = [], []
-    for field in fields:
-        appearance_id = add(_appearance(field, font_ids["F1"]))
+    # `field` is a **dataclasses import at the top of this module**; reusing the name as a
+    # loop variable shadows it for every later line in the function. Found by `ruff F402`
+    # in wave 122. Renamed rather than left, because the shadow is invisible at a glance.
+    for form_field in fields:
+        appearance_id = add(_appearance(form_field, font_ids["F1"]))
         widget_ids.append(add(
-            (f"<< /Type /Annot /Subtype /Widget /FT /Tx /T ({_string(field.name)}) "
-             f"/V ({_string(field.value)}) /Rect [{' '.join(f'{v:.2f}' for v in field.rect)}] "
-             f"/F 4 /DA (/Helv {field.size} Tf 0 g) "
+            (f"<< /Type /Annot /Subtype /Widget /FT /Tx /T ({_string(form_field.name)}) "
+             f"/V ({_string(form_field.value)}) /Rect [{' '.join(f'{v:.2f}' for v in form_field.rect)}] "
+             f"/F 4 /DA (/Helv {form_field.size} Tf 0 g) "
              f"/AP << /N {appearance_id} 0 R >> >>").encode("cp1252", "replace")))
         field_ids.append(widget_ids[-1])
 

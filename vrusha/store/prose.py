@@ -91,7 +91,6 @@ def extract(text: str) -> List[Entity]:
     while index < len(tokens):
         token, start, end = tokens[index]
         word = _clean(token)
-        lower = word.lower().rstrip(".")
 
         if not _is_capitalised(token):
             index += 1
