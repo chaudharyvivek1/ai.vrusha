@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 86 work logs, 51 benchmark
+**25 design documents, 87 work logs, 51 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 86 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 87 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 51 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -211,4 +211,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-49-answers.md](work/v4-part-49-answers.md) | V4 Part 49 — what `ask` says, measured for the first time |
 | [v4-part-50-selection.md](work/v4-part-50-selection.md) | V4 Part 50 — where the answer is lost |
 | [v4-part-51-semantic.md](work/v4-part-51-semantic.md) | V4 Part 51 — semantic selection, measured, and it does not help |
+| [v4-part-52-window.md](work/v4-part-52-window.md) | V4 Part 52 — the unit, not the scorer |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

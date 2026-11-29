@@ -120,8 +120,10 @@ def ask(
     # **Off by default**: it costs an encode per candidate sentence, and wave 125 measured
     # the trade before making it a default.
     semantic = bool((cfg or {}).get("query", {}).get("semantic_selection", False))
+    window = int((cfg or {}).get("query", {}).get("answer_window", 1) or 1)
     composed: ComposedAnswer = compose_answer(
-        question, retrieval.hits, cfg, embedder=embedder if semantic else None)
+        question, retrieval.hits, cfg, embedder=embedder if semantic else None,
+        window=window)
     return Answer(
         question=question,
         text=composed.answer or "I do not have this in the store.",

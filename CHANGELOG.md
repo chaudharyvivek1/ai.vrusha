@@ -8,6 +8,39 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 126 — V4 Part 52: the unit, not the scorer · PR #124
+
+- `vrusha/generate/compose.py` — `_windows()` and `compose_answer(..., window=)`
+- `vrusha/answer.py`, `vrusha/config.py` — `query.answer_window`, **1 by default**
+- `tests/test_answer_window.py` — 5 tests
+
+**When two scorers fail identically (0.250 and 0.250), the problem is what is being scored.**
+So the unit was swept:
+
+| window | accuracy | correct / 40 | ms |
+|---|---|---|---|
+| **1** (default) | 0.250 | 10 | 17.4 |
+| 2 | 0.200 | 8 | 16.3 |
+| **3** | **0.275** | **11** | 15.8 |
+| 4 | 0.250 | 10 | 16.0 |
+
+**Window 3 gains exactly one question out of forty — that is not a finding.** On forty
+questions one question is inside the noise, and **a test asserts the size explicitly**
+(`best_correct - default_correct == 1`) so a later reader cannot mistake it for an improvement.
+**Window 2 is worse**, which is not the shape of a real effect.
+
+**Both obvious levers — the scorer and the unit — are now pulled and measured, and neither
+moves the number.**
+
+**Three explanations survive, and this wave does not distinguish them:** the keyword check may
+be **understating a working system** (a correct answer phrased "throttled per host" scores zero
+against *rate, limit*); the **0.675 retrieval ceiling** may be the real limit; or **40
+questions cannot resolve 0.025**. **The first would change the conclusion and cannot be tested
+without human labels. The third means the benchmark needs to be bigger before more tuning is
+worth doing** — and that is the recommendation.
+
+---
+
 ## Wave 125 — V4 Part 51: semantic selection, and it does not help · PR #123
 
 - `vrusha/generate/compose.py` — `compose_answer(..., embedder=)` scores sentences by cosine
