@@ -124,6 +124,11 @@ DEFAULTS: Dict[str, Any] = {
         # below this cosine a vector hit is noise, not a near miss
         "min_vector_similarity": 0.05,
         "refuse_below": 0.02,
+        #: score answer sentences by cosine against the question instead of by shared
+        #: words. Wave 124 measured the cost of the word path: **selection lost 63% of
+        #: the answers retrieval delivered**, because the question and the answer rarely
+        #: share a term. Wave 125 measured what this buys and what it costs.
+        "semantic_selection": False,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its

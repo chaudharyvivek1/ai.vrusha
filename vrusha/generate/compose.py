@@ -94,7 +94,20 @@ def _score(sentence: str, question_terms: Dict[str, int]) -> float:
 
 
 def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = None,
-                   max_chars: int = 1200) -> ComposedAnswer:
+                   max_chars: int = 1200, embedder=None) -> ComposedAnswer:
+    """Compose an extractive answer from the retrieved hits.
+
+    **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
+    problem: selection scores sentences by term overlap with the question, and the question
+    and the answer rarely share terms -- *"how do I stop the crawler from hammering a site"*
+    expects **rate, limit**, and the word *hammering* appears nowhere in the answer passage.
+    So the sentence holding the answer scored zero and was never selected, while a sentence
+    repeating "crawler" won. **Selection lost 63% of the answers retrieval delivered.**
+
+    With an embedder the sentences are scored by cosine against the question, which does not
+    need a shared word. **It costs latency** -- one encode of every candidate sentence per
+    question -- and wave 125 measured that cost.
+    """
     cfg = cfg or {}
     refuse_below = float(cfg.get("query", {}).get("refuse_below", 0.02))
     if not hits:
@@ -104,6 +117,13 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
         )
 
     question_terms = _terms(question)
+    # **the semantic path**: cosine against the question instead of shared words
+    query_vector = None
+    if embedder is not None:
+        try:
+            query_vector = embedder.encode_one(question)
+        except Exception:                     # noqa: BLE001 - an embedder is optional
+            query_vector = None
     ranked: List[tuple[float, int, str, bool]] = []
     for index, hit in enumerate(hits, start=1):
         if hit.kind in CODE_KINDS:
@@ -117,6 +137,13 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
             continue
         for sentence in _sentences(hit.text):
             if len(sentence) < 30:
+                continue
+            if query_vector is not None:
+                # no `> 0` filter: a cosine is a ranking, not a gate. The word path needs
+                # one because zero means "shares nothing"; a cosine is never zero by
+                # accident and gating it would drop the sentences nearest the question.
+                score = float(embedder.encode_one(sentence) @ query_vector)
+                ranked.append((score, index, sentence, False))
                 continue
             score = _score(sentence, question_terms)
             if score > 0:

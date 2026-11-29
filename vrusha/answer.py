@@ -116,7 +116,12 @@ def ask(
     else:
         note = ""
 
-    composed: ComposedAnswer = compose_answer(question, retrieval.hits, cfg)
+    # `query.semantic_selection` turns sentence selection from words to meaning.
+    # **Off by default**: it costs an encode per candidate sentence, and wave 125 measured
+    # the trade before making it a default.
+    semantic = bool((cfg or {}).get("query", {}).get("semantic_selection", False))
+    composed: ComposedAnswer = compose_answer(
+        question, retrieval.hits, cfg, embedder=embedder if semantic else None)
     return Answer(
         question=question,
         text=composed.answer or "I do not have this in the store.",
