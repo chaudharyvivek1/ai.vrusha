@@ -8,6 +8,33 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 96 — V3 audited before V4 starts · PR #94
+
+- `tests/test_pdf.py` — the dependency test now parses the module with `ast` instead of
+  searching its text
+- `docs/work/v3-audit.md` — what was checked, and what it found
+
+**V3 audited rather than trusted:** 40 of 40 rows present and `[x]`, 39 work logs for 40
+parts (27 and 28 share one), **1020 tests passing**, **40 benchmarks registered**, the docs
+index current.
+
+**One test was broken, and it was enforcing the wrong thing.** `test_no_dependency_is_imported_by_this_module`
+searched `pdf.py`'s **source text** for `pymupdf`, and wave 82's `read_fields()` mentions it
+in an error message while *lazy*-importing it inside the function — the exact pattern the
+project mandates. **A test that forbids a word instead of an import forbids the
+documentation of the rule it is enforcing.**
+
+Fixed with `ast`: the forbidden names must not appear in **module-level** imports. A second
+test asserts the lazy import still exists, so the rule is checked in both directions.
+
+**It survived fourteen waves** because nothing between wave 81 and wave 82 needed a
+dependency in that file — which is why it took a fresh audit rather than a failing build
+to find.
+
+**V3 is complete. V4 starts next.**
+
+---
+
 ## Wave 95 — Part 39 closed, the benchmark catalogue, and Plan V4 · PR #93
 
 - `tests/test_fuzz.py` — **10,000 mutated inputs**, deterministic, 0 unhandled exceptions
