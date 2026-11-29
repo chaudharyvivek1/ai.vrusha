@@ -85,7 +85,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 
 | # | gap | severity |
 |---|---|---|
-| 1 | **`vrusha.egg-info/` exists in the working tree** (not committed) — a `pip install -e .` artifact | cosmetic |
+| ~~1~~ | ~~`vrusha.egg-info/` in the working tree~~ — **was never a gap**: `.gitignore:20` already covers it, nothing is tracked, and the tree is clean after `pip install -e .`. Guarded by `tests/test_gitignore.py` | ❌ not a gap |
 | ~~2~~ | ~~`docs/work/README.md` is hand-maintained~~ — **closed in wave 118**: the status stays hand-written, the list of 79 logs is generated and tested | ✅ |
 | ~~3~~ | ~~no test runs the CLI end to end~~ — **closed in wave 115**: `tests/test_cli_e2e.py`, 10 tests | ✅ |
 | ~~4~~ | ~~the 120-word ingest floor refuses a one-line document~~ — **closed in wave 116**: harvest keeps 120, `ingest --dir` uses 5 | ✅ |

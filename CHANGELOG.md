@@ -8,6 +8,38 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 121 — gap 1 was not a gap · PR #119
+
+- `tests/test_gitignore.py` — 4 tests
+- `docs/work/gap-1-not-a-gap.md` — the correction
+
+**Wave 114's audit listed `vrusha.egg-info/` as a gap. It is not:**
+
+```
+.gitignore:20:*.egg-info/    vrusha.egg-info/SOURCES.txt
+tracked egg-info files: 0
+working tree after pip install -e .: clean
+```
+
+**The rule was already there, it already worked, and nothing was ever committed.** The
+directory's presence is what `pip install -e .` does.
+
+**A false gap is not harmless.** It spends attention on nothing and teaches the reader that
+the audit list is noise, so the *real* gaps get skimmed. Six of the eight were real; this one
+was me reading a directory listing and calling it a defect.
+
+**The audit's own lesson, inverted:** every other wave here found a bug by checking a claim.
+This one found that a claim *in my own audit* was wrong — and the check was `git check-ignore`
+rather than a memory of what `.gitignore` probably said.
+
+**What replaced it:** four tests, including **no database is tracked** — `data/` holds the
+SQLite store, and **a committed database is a committed corpus**.
+
+**Final gap list:** six real gaps closed, one false, **one still open** (a real PowerPoint
+file, which this sandbox cannot produce).
+
+---
+
 ## Wave 120 — `&` segmentation · PR #118
 
 - `vrusha/store/prose.py` — **`&` joins only a one-word left side**
