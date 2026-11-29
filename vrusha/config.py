@@ -169,6 +169,18 @@ DEFAULTS: Dict[str, Any] = {
         #: (checked, not hoped), and it cannot compete with the identifier bonus (it is switched
         #: off for questions that do not ask for a quantity).
         "quantity_bonus": 0.0,
+        #: `none` or `cross-encoder`. **Off by default, and it must stay off.**
+        #:
+        #: Wave 142 measured it on the verified fact set:
+        #:
+        #:     none            accuracy 0.733    90 ms/answer
+        #:     cross-encoder   accuracy 0.333  4563 ms/answer   b=6  c=0  p=0.041
+        #:
+        #: **A significant regression at 50x the latency.** The model is
+        #: `ms-marco-MiniLM-L-6-v2`, trained on web search passages; on technical documentation
+        #: about this project it has no signal, while the identifier bonus knows that a question
+        #: about a setting wants `http.rate_per_host`.
+        "answer_scorer": "none",
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its

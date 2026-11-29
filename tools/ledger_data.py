@@ -98,6 +98,8 @@ ROWS: List[Row] = [
     Row(141, "the shape of a right answer", "—", "—",
         "cites 3-6 chunks; 982 vs 1024 chars", "NEW",
         "two hypotheses eliminated: not single-chunk, not dilution"),
+    Row(142, "the cross-encoder for selection", "answer_facts", "0.733", "0.333", "DOWN",
+        "b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
