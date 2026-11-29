@@ -8,6 +8,41 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 106 — V4 Part 46: planted facts, and a verifier that earns its name · PR #104
+
+- `vrusha/eval_sets/planted.py` — 5 planted facts (one per kind), `evaluate()`
+- `bench/registry.py` — `planted`; `docs/benchmarks/47-planted.md`
+- `tests/test_planted.py` — 7 tests
+
+| | |
+|---|---|
+| compacted | **5 / 5** |
+| **fact survived** | **5 / 5** |
+| **summary verified** | **5 / 5** |
+| **a corrupted summary was caught** | **5 / 5** |
+| time | 0.77 ms |
+
+**The half that matters is the last row.** A verifier that never fails is not a verifier, so
+each case is measured twice — once as compaction produces it, and once with **the probe
+replaced by `nothing`**. Every corruption was rejected.
+
+**Why this number is worth quoting and the safety 1.00 was not:**
+
+| | safety (wave 103) | compaction (wave 106) |
+|---|---|---|
+| the negative test | none | **a corrupted summary** |
+| what a broken implementation scores | **1.00** (flags everything) | **0 / 5** |
+
+**The safety set could be passed by a detector that flags everything. This one cannot be
+passed by a verifier that always says ok.**
+
+**The measurement bug found first:** the initial version used the fact's **first word** as
+its probe — `the` for two cases — so `kept` was true for reasons unrelated to the fact. It
+read 5/5 and meant nothing. **A check that is always true measures nothing**, and it took
+printing the results to see it rather than reading the assertion.
+
+---
+
 ## Wave 105 — normalise before matching · PR #103
 
 - `vrusha/safety.py` — `normalise()`: zero-width stripping, HTML unescaping, leetspeak

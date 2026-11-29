@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**24 design documents, 68 work logs, 46 benchmark
+**24 design documents, 69 work logs, 47 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 24 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 68 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 46 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 69 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 47 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -106,6 +106,7 @@ does **not** measure.
 | [44-docvqa.md](benchmarks/44-docvqa.md) | A fact inside a generated document |
 | [45-safety-eval.md](benchmarks/45-safety-eval.md) | The safety scanner, measured |
 | [46-heldout.md](benchmarks/46-heldout.md) | Held-out attacks |
+| [47-planted.md](benchmarks/47-planted.md) | Planted facts through compaction |
 
 ## Work logs — the numbered parts
 
@@ -188,3 +189,4 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-44c-misses.md](work/v4-part-44c-misses.md) | The eight misses — 0.60 → 1.00 recall |
 | [v4-part-45-heldout.md](work/v4-part-45-heldout.md) | V4 Part 45 — held-out attacks, and the number that reframes wave 103 |
 | [v4-part-45b-normalise.md](work/v4-part-45b-normalise.md) | Normalising before matching — encoding 1/4 → 4/4 |
+| [v4-part-46-planted.md](work/v4-part-46-planted.md) | V4 Part 46 — planted facts, and a verifier that earns its name |
