@@ -8,6 +8,48 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 163 — Stage 6: where the errors live, and why gating cannot find them · PR #161
+
+- `docs/work/stage6-confidence.md`
+
+**Wave 162 closed with the last open question: a signal that fires where cosine is *confident*.**
+Before building one, this wave measured whether confidence predicts correctness at all.
+
+**256 questions, split into thirds by cosine margin:**
+
+| cosine confidence band | n | accuracy |
+|---|---|---|
+| **low** (bottom third) | 85 | **0.376** |
+| **middle third** | 84 | **0.274** |
+| **high** (top third) | 87 | **0.460** |
+
+**Mean margin: 0.0650 when correct, 0.0594 when wrong — a 9% difference.**
+
+**Confidence is weakly predictive and not monotonic.** High beats low, as expected — **but the middle
+band is the worst (0.274), and the low band is still 0.376.** Errors are spread across all three bands:
+**62%, 73% and 54% wrong.**
+
+**So gating cannot work:**
+
+> **A signal gated on low confidence would touch 85 questions where cosine is already right 38% of the
+> time. Confidence does not isolate the errors, so no gate can put a second signal where they are.**
+
+**The three gating strategies, all now measured:**
+
+| strategy | result |
+|---|---|
+| rerank everywhere (161) | +0.074, **b = 42** — a trade, rejected |
+| rerank near-ties (162) | b = 5, **+0.00** — safe and useless |
+| rerank by confidence (163) | **cannot work** — errors in every band |
+
+**The real conclusion of the training arc: gating fails because the errors are diffuse. A model that
+scores every candidate does not need a gate.**
+
+**And a real unexplained result is recorded rather than smoothed: the middle band being worst is not
+something this wave accounts for.**
+
+---
+
 ## Wave 162 — Stage 5: the tiebreak, and the conclusion it forces · PR #160
 
 - `docs/work/stage5-tiebreak.md`
