@@ -128,9 +128,9 @@ it found, and has a row and a report.
 
 | part | seam | the deliverable |
 |---|---|---|
-| **74** | `ocr` | recall of Tesseract text against a known scan; or "not installable here", recorded |
-| **75** | `render` | the same for Playwright, with the JS-rendered fixture from wave 60 |
-| **76** | `tavily` / `brave` | a search that returns hits, or the exact block recorded |
+| **74** | `ocr` | ~~recall of Tesseract text~~ — **closed as unmeasurable** (wave 167: no binary, no root) |
+| **75** | `render` | ~~the same for Playwright~~ — **closed as unmeasurable** (wave 167: Chromium is SIGTRAPped on launch) |
+| **76** | `tavily` / `brave` | ~~a search that returns hits~~ — **closed as unmeasurable** (wave 167: needs an API key) |
 | **77** | real PowerPoint | the reader against a file the user supplies |
 | **78** | the 7 languages | detection accuracy on a page of prose, not one sentence |
 

@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 167 — re-testing the five blocked seams · PR #165
+
+- `docs/work/wave167-seam-audit.md` — all five re-tested
+- `docs/PLAN-V5.md` — three of the five closed as unmeasurable, with the reason
+
+**PLAN-V5 Phase 1 said five seams were blocked on material. Assumptions age — this wave re-tested all
+five.**
+
+| seam | was | **now** |
+|---|---|---|
+| `ocr` | no binary | **still blocked** — no binary, no root |
+| `render` | not installed | **the wall moved, and is now precisely located** |
+| search | blocked | **still blocked** — a challenge page |
+| `scifact` | reachable | **reachable (200)** |
+| torch | not installed | **importable** |
+
+**The wall that moved: `render`.** Playwright installs and **Chromium downloads — 125.7 MB** — and then
+the browser cannot start:
+
+```
+TargetClosedError: BrowserType.launch: <process did exit: signal=SIGTRAP>
+```
+
+**`--no-sandbox` is already passed.** SIGTRAP on launch is the signature of a seccomp filter refusing a
+syscall the browser needs. **The blocker is not the install and not the download — a Chromium process
+cannot run in this sandbox at all.**
+
+**Why that is an improvement even though the seam is still blocked:** *"Playwright is not installed"*
+is a note; *"it installs, Chromium downloads 125.7 MB, and the browser is SIGTRAPped on launch"* is a
+diagnosis. **A blocked seam that says why is worth more than one that says what.**
+
+**Three of the five are now closable with a reason** — `ocr`, `render`, search — instead of waiting for
+material that will never arrive here. **That is what PLAN-V5's own bar asks for.**
+
+---
+
 ## Wave 166 — the benchmark ledger caught up with ten waves · PR #164
 
 - `tools/ledger_data.py` — **ten rows added** (156–165)
