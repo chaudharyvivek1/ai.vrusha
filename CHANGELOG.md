@@ -8,6 +8,35 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 171 — Part 79 (cont.): 69 items, and the number stops falling · PR #169
+
+- `vrusha/eval_sets/answers.py` — **57 → 69 items**
+
+| | items | accuracy | 95% interval | width | change |
+|---|---|---|---|---|---|
+| wave 71 | 15 | **0.733** | [0.48, 0.89] | 0.41 | — |
+| wave 146 | 31 | 0.645 | [0.47, 0.79] | 0.32 | −0.088 |
+| wave 169 | 45 | 0.578 | [0.433, 0.710] | 0.277 | −0.067 |
+| wave 170 | 57 | 0.509 | [0.383, 0.634] | 0.251 | −0.069 |
+| **wave 171** | **69** | **0.507** | **[0.392, 0.622]** | **0.230** | **−0.002** |
+
+**Four drops, then a flat.**
+
+**Wave 170's own limit was: *"this wave cannot say where the number stops."* Now it has.**
+**0.509 → 0.507 is a change of one half of one question** — 35 correct of 69 against 29 of 57. **The
+series has levelled off at approximately 0.51.**
+
+**The headline, corrected: the README carried 0.733 for over a hundred waves. The converged number is
+0.507 [0.39, 0.62] — a fall of 0.226, and every step of it came from adding items, not from changing
+code.** No regression caused it. **The set was measuring itself.**
+
+**The curve's shape is explained by the bias:** steep while easy items remained, flat once they ran out.
+
+**And the deepest limit, stated: a set written by one author from one corpus, about a system that
+author built, will converge — on that author's blind spot as much as on the truth.**
+
+---
+
 ## Wave 170 — Part 79 (cont.): 57 items, and the number that keeps falling · PR #168
 
 - `vrusha/eval_sets/answers.py` — **45 → 57 items**

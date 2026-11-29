@@ -1,5 +1,5 @@
 {
-  "count": 124,
+  "count": 125,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -492,6 +492,10 @@
     {
       "file": "wave170-part79b.md",
       "title": "Part 79 (cont.) \u2014 57 items, and the number that keeps falling"
+    },
+    {
+      "file": "wave171-convergence.md",
+      "title": "Part 79 (cont.) \u2014 69 items, and the number stops falling"
     },
     {
       "file": "work-register-generated.md",
