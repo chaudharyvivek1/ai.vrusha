@@ -10,11 +10,11 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 |---|---|---|
 | **UP** | **7** | the measured number moved in the right direction |
 | **DOWN** | **3** | it moved in the wrong direction |
-| flat | 7 | measured, and it did not move |
-| new | 14 | the change *added* a measurement rather than moving one |
-| — | 14 | no benchmark effect (a fix, a document, a guard) |
+| flat | 8 | measured, and it did not move |
+| new | 15 | the change *added* a measurement rather than moving one |
+| — | 15 | no benchmark effect (a fix, a document, a guard) |
 
-**45 changes.** Of the 17 that moved or could have moved a benchmark: **7 up, 3 down, 7 flat.**
+**48 changes.** Of the 18 that moved or could have moved a benchmark: **7 up, 3 down, 8 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -69,6 +69,9 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 149 | seven more language profiles | `—` | 20 profiles | 27 profiles | new | added from linguistic knowledge, and wave 151 validated them |
 | 150 | the export builds the database | `—` | two procedures | one command | — | a refresh that needs two procedures gets half done |
 | 151 | the new profiles, validated | `—` | untested hypothesis | 8 of 8 detected | new | hi/mr and bn/as separate, which is the claim that matters |
+| 153 | the rerankers, measured | `retrieval` | 0.700 | 0.725 | flat | b=1, c=2, p=1.00 at 2.1x the latency; none stays the default |
+| 154 | blocked vs empty search | `—` | one message | two messages | — | DDG returns a challenge page: 67 anomaly markers, zero result links |
+| 155 | the audit and PLAN-V5 | `—` | no plan | 210-line plan | new | V3 40/40 verified; 5 blocked on material, 3 on effort, 2 on a decision, 0 bugs |
 
 ---
 

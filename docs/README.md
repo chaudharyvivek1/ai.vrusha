@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**28 design documents, 111 work logs, 55 benchmark
+**29 design documents, 111 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,7 +17,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 28 |
+| `docs/*.md` | **design** — what a subsystem is and why | 29 |
 | `docs/work/` | **evidence** — what a wave built, what broke, what is next | 111 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
@@ -49,6 +49,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [PASSES.md](PASSES.md) | The passes |
 | [PLAN-V3.md](PLAN-V3.md) | Plan V3: the review, the repo, and a deeper plan than either |
 | [PLAN-V4.md](PLAN-V4.md) | Plan V4 — from "we built it" to "we can prove it" |
+| [PLAN-V5.md](PLAN-V5.md) | PLAN-V5 — the state, and what comes next |
 | [PROGRAM.md](PROGRAM.md) | The program, in parts |
 | [RESEARCH.md](RESEARCH.md) | Research: a question, an answer, and every source that made it |
 | [REVIEW-SCHEDULE.md](REVIEW-SCHEDULE.md) | The review schedule — file by file, in order |

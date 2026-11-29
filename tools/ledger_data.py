@@ -122,6 +122,12 @@ ROWS: List[Row] = [
         "a refresh that needs two procedures gets half done"),
     Row(151, "the new profiles, validated", "—", "untested hypothesis", "8 of 8 detected", "NEW",
         "hi/mr and bn/as separate, which is the claim that matters"),
+    Row(153, "the rerankers, measured", "retrieval", "0.700", "0.725", "FLAT",
+        "b=1, c=2, p=1.00 at 2.1x the latency; none stays the default"),
+    Row(154, "blocked vs empty search", "—", "one message", "two messages", "NONE",
+        "DDG returns a challenge page: 67 anomaly markers, zero result links"),
+    Row(155, "the audit and PLAN-V5", "—", "no plan", "210-line plan", "NEW",
+        "V3 40/40 verified; 5 blocked on material, 3 on effort, 2 on a decision, 0 bugs"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
