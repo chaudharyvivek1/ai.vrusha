@@ -29,7 +29,7 @@ def test_the_fake_result_is_named_as_fake():
 
 def test_the_leakage_tell_is_recorded():
     """The weight pattern is how a future run catches the same mistake."""
-    assert "4.177" in body
+    assert "4.177" in _body()
 
 
 def test_the_three_gating_strategies_are_all_present():
