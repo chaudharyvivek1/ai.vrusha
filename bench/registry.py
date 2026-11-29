@@ -1432,6 +1432,43 @@ def bench_names() -> Dict[str, float]:
     return numbers
 
 
+def bench_baseline() -> Dict[str, float]:
+    """Vector retrieval against SQLite FTS5 + BM25, on the 40 questions."""
+    import os as _os
+
+    from vrusha import evaluate as _eval
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.eval_sets import baseline
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    folder = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                           "docs")
+    documents = [Document(url=f"docs/{name}", title=name, status=200,
+                          text=open(_os.path.join(folder, name), encoding="utf-8").read())
+                 for name in sorted(_os.listdir(folder)) if name.endswith(".md")]
+    embedder = get_embedder(cfg)
+    ingest_documents(documents, store, cfg, load_rules(), load_registry(), embedder,
+                     licence="MIT", verbose=False)
+    report = baseline.compare(store, embedder, cfg, _eval.load_set("docs"), k=5)
+    store.close()
+    return {"questions": float(report["questions"]),
+            "vector_recall": report["vector_recall"],
+            "baseline_recall": report["baseline_recall"],
+            "vector_ms": report["vector_ms"],
+            "baseline_ms": report["baseline_ms"]}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1480,6 +1517,7 @@ BENCHMARKS: List[tuple] = [
     ("heldout", bench_heldout, "attacks the patterns were not written for"),
     ("planted", bench_planted, "a decision through compaction, and a caught loss"),
     ("names", bench_names, "who the extractor finds, by name shape"),
+    ("baseline", bench_baseline, "vector retrieval against SQLite FTS5 + BM25"),
 ]
 
 
