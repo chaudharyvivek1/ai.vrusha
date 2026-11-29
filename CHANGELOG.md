@@ -8,6 +8,35 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 146 — V4 Part 71: doubling the fact set, and the number that moved down · PR #144
+
+- `vrusha/eval_sets/answers.py` — **15 → 31 items**, eight from `ADDRESS.md` and eight from
+  `ARCHITECTURE.md`, every fact verified in its own document
+
+| | items | accuracy | 95% interval | width |
+|---|---|---|---|---|
+| before | 15 | **0.733** | [0.48, 0.89] | 0.41 |
+| **after** | **31** | **0.645** | **[0.47, 0.79]** | **0.32** |
+
+**The accuracy went DOWN by 0.09, and that is the useful part.**
+
+**0.645 sits inside the old interval [0.48, 0.89].** The fifteen-item number was never 0.733 — it
+was *somewhere between 0.48 and 0.89*, and the sample landed high. **Doubling the items did not make
+the system worse. It made the estimate honest.**
+
+**This is the third time a number moved because the measurement improved rather than the code**
+(waves 55 and 62 were the others) — and **the first time the improvement was predicted by an
+interval before it happened.**
+
+**Still ±0.16, not ±0.05.** To reach ±5 points the set needs about **340 items**; ±10 points needs
+**86**. **31 is progress, not arrival.**
+
+**The set's new bias, named:** eight new facts are identifiers from `ARCHITECTURE.md`, and
+identifiers are exactly what the identifier bonus prefers. **A later wave should check whether the
+new items changed the measured effect of the bonuses** — this one did not.
+
+---
+
 ## Wave 145 — V4 Part 70: the headline is the most precise number · PR #143
 
 - `README.md` — every rate carries its interval, and the rows are ordered by **precision**

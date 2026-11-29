@@ -119,6 +119,88 @@ ITEMS: Tuple[AnswerItem, ...] = (
         "same mechanism as the collision question, asked differently -- a correct system "
         "should answer both"),
     AnswerItem(
+        "what formula gives the distance between two addresses",
+        "ADDRESS.md",
+        "1/(1+d)",
+        "the distance is a closed-form expression and the formula is the answer; "
+        "'a number between zero and one' does not let a reader compute it"),
+    AnswerItem(
+        "what is the largest segment value an address can hold",
+        "ADDRESS.md",
+        "MAX_SEGMENT",
+        "the cap has a name in the code and the documentation uses it"),
+    AnswerItem(
+        "what does the address module expose for measuring distance",
+        "ADDRESS.md",
+        "Address.distance",
+        "the method is named, and a reader needs the name to call it"),
+    AnswerItem(
+        "where does the address code live",
+        "ADDRESS.md",
+        "vrusha/store/address.py",
+        "the path is the answer to a question about where code lives"),
+    AnswerItem(
+        "how do you browse the address tree from the command line",
+        "ADDRESS.md",
+        "vrusha address 2.1.3",
+        "the command is the answer; describing it is not"),
+    AnswerItem(
+        "how do you restrict a query to one part of the address tree",
+        "ADDRESS.md",
+        "--address 2.1",
+        "the flag is what a reader types"),
+    AnswerItem(
+        "how do you train a tokenizer on one region of the tree",
+        "ADDRESS.md",
+        "vrusha tokenize --address",
+        "the command and flag together are the answer"),
+    AnswerItem(
+        "what happens to an address past nine levels",
+        "ADDRESS.md",
+        "2.3.1.4.100",
+        "the example shows the behaviour, and the number is the evidence"),
+    AnswerItem(
+        "what address does the metadata service live at, which the crawler must refuse",
+        "ARCHITECTURE.md",
+        "169.254.169.254",
+        "the link-local metadata address is the concrete thing a redirect must never reach"),
+    AnswerItem(
+        "what class stops a redirect to a private address",
+        "ARCHITECTURE.md",
+        "NoRedirectHandler",
+        "the guard has a name, and a reader auditing the code needs it"),
+    AnswerItem(
+        "what function checks a destination before a request",
+        "ARCHITECTURE.md",
+        "_check_destination",
+        "the check is a named function, and the name is how you find it"),
+    AnswerItem(
+        "what is pinned so a second connection cannot be swapped in",
+        "ARCHITECTURE.md",
+        "PinnedHTTPConnection",
+        "the defence against DNS rebinding is a named class"),
+    AnswerItem(
+        "how is a compressed response inflated without unbounded growth",
+        "ARCHITECTURE.md",
+        "zlib.decompressobj",
+        "the streaming decompressor is what bounds the output"),
+    AnswerItem(
+        "where are ingest manifests written",
+        "ARCHITECTURE.md",
+        "manifests/",
+        "the directory is the answer to a question about where"),
+    AnswerItem(
+        "which module owns harvest network safety",
+        "ARCHITECTURE.md",
+        "harvest/net.py",
+        "the module path is the answer to a question about where code lives; a "
+        "description of the module would not tell a reader where to look"),
+    AnswerItem(
+        "what file holds the trained tokenizer",
+        "ARCHITECTURE.md",
+        "tokenizer.json",
+        "the artefact has a name, and that is what a reader looks for"),
+    AnswerItem(
         "how is a page compressed when fetched",
         "OPERATIONS.md",
         "gzip",
