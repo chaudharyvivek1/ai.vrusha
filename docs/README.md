@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**28 design documents, 110 work logs, 55 benchmark
+**28 design documents, 111 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 28 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 110 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 111 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -176,6 +176,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [bug-hunt-wave122.md](work/bug-hunt-wave122.md) | The bug hunt — 426 lint findings, and the one that mattered |
 | [ci-extras.md](work/ci-extras.md) | Two CI workflows, and why the pair is the check |
 | [conflict-detection.md](work/conflict-detection.md) | Conflict detection — reporting, not resolving |
+| [ddg-blocked.md](work/ddg-blocked.md) | "No results" and "blocked" are different failures |
 | [docs-index.md](work/docs-index.md) | The documentation index, generated |
 | [evidence-aggregator.md](work/evidence-aggregator.md) | A cross-stage evidence aggregator |
 | [formula-sheet-qualifier.md](work/formula-sheet-qualifier.md) | The sheet qualifier on a range |

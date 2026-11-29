@@ -154,7 +154,16 @@ class DuckDuckGoBackend(Backend):
             if len(hits) >= limit:
                 break
         if not hits:
-            raise BackendError("duckduckgo: no results parsed (endpoint may be throttling)")
+            # **"no results parsed" and "blocked" are different failures**, and only one of them
+            # is worth retrying. Wave 154 fetched the endpoint directly: a throttled response
+            # carries `anomaly` and `challenge` markers and **zero** result links, so the parser
+            # is fine and the IP is refused.
+            if "anomaly" in html.lower() or "challenge" in html.lower():
+                raise BackendError(
+                    "duckduckgo: blocked by a challenge page, not a parse failure — this IP is "
+                    "refused. Retrying will not help; use a configured backend (tavily, brave) "
+                    "or harvest a known URL with --url")
+            raise BackendError("duckduckgo: the page had no result links (layout changed?)")
         return hits
 
 
