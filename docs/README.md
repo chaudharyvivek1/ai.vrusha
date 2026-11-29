@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 79 work logs, 49 benchmark
+**25 design documents, 80 work logs, 50 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 79 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 49 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 80 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 50 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -110,6 +110,7 @@ does **not** measure.
 | [47-planted.md](benchmarks/47-planted.md) | Planted facts through compaction |
 | [48-names.md](benchmarks/48-names.md) | Who the extractor finds, by name shape |
 | [49-baseline.md](benchmarks/49-baseline.md) | Vector retrieval against SQLite FTS5 + BM25 |
+| [51-news-corpus.md](benchmarks/51-news-corpus.md) | A third genre: news |
 
 ## Work logs — the numbered parts
 
@@ -190,6 +191,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [remote-registry-test.md](work/remote-registry-test.md) | A test for the deliberate no-op |
 | [second-corpus-arxiv.md](work/second-corpus-arxiv.md) | A corpus that is not Wikipedia |
 | [technical-predicates.md](work/technical-predicates.md) | A predicate set for technical prose |
+| [third-corpus-news.md](work/third-corpus-news.md) | A third corpus: news, and the limit it found |
 | [v3-audit.md](work/v3-audit.md) | V3, audited before V4 starts |
 | [v4-part-41-beir.md](work/v4-part-41-beir.md) | V4 Part 41 — BEIR on a real dataset |
 | [v4-part-42-embedders.md](work/v4-part-42-embedders.md) | V4 Part 42 — the embedder comparison |

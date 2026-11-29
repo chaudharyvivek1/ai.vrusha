@@ -1476,6 +1476,39 @@ def bench_baseline() -> Dict[str, float]:
             "hybrid_ms": report["hybrid_ms"]}
 
 
+def bench_news_corpus() -> Dict[str, float]:
+    """A third genre: news. What the graph finds in it, and what it cannot.
+
+    The finding this benchmark exists for: **`prose.py` is a capitalisation-based
+    extractor.** The BBC News dataset ships lowercased text, and it yields **zero
+    entities** -- not because news has no names, but because the extractor needs case to
+    see one.
+    """
+    import os as _os
+    import re as _re
+
+    from vrusha.store import edges as _edges
+    from vrusha.store import prose
+
+    folder = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                           "examples", "corpora", "bbc-news")
+    if not _os.path.isdir(folder):
+        return {"articles": 0.0, "entities_lower": 0.0, "entities_cased": 0.0,
+                "edges": 0.0, "present": 0.0}
+    text = "\n\n".join(open(_os.path.join(folder, name), encoding="utf-8").read()
+                        for name in sorted(_os.listdir(folder)) if name.endswith(".txt"))
+    lower_entities = len(prose.extract(text))
+    cased = _re.sub(r"(^|[.!?]\s+)([a-z])",
+                    lambda match: match.group(1) + match.group(2).upper(), text)
+    cased_entities = len(prose.extract(cased))
+    relations = _edges.extract(cased)
+    return {"articles": float(len([n for n in _os.listdir(folder)
+                                   if n.endswith(".txt")])),
+            "entities_lower": float(lower_entities),
+            "entities_cased": float(cased_entities),
+            "edges": float(len(relations)), "present": 1.0}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1525,6 +1558,7 @@ BENCHMARKS: List[tuple] = [
     ("planted", bench_planted, "a decision through compaction, and a caught loss"),
     ("names", bench_names, "who the extractor finds, by name shape"),
     ("baseline", bench_baseline, "vector retrieval against SQLite FTS5 + BM25"),
+    ("news_corpus", bench_news_corpus, "a third genre: what the graph finds in news"),
 ]
 
 

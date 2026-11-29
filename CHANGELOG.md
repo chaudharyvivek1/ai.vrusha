@@ -8,6 +8,38 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 119 — a third corpus: news, and the limit it found · PR #117
+
+- `examples/corpora/bbc-news/` — **15 BBC News articles** (54 KB), business, politics, tech
+- `bench/registry.py` — `news_corpus`; `docs/benchmarks/51-news-corpus.md`
+- `tests/test_news_corpus.py` — 4 tests
+
+**Three genres now:** encyclopedic (Wikipedia companies), academic (arXiv abstracts),
+journalistic (BBC news).
+
+**The finding, and it is the biggest one in the graph work:**
+
+```
+lowercase text      entities = 0
+sentence-cased      entities = 9      edges = 0
+```
+
+**`prose.py` is a capitalisation-based extractor.** The BBC News dataset ships its text **all
+lowercase**, and the extractor finds **nothing at all** — not because news has no names, but
+because it needs case to see one. **The same text, sentence-cased, yields 9 entities**: the
+words did not change, only their capitalisation.
+
+**Wave 91 said the graph is "a feature of the business corpus, not the pipeline". This wave
+makes it sharper: the graph is a feature of *capitalised business prose*.** Two conditions,
+both required — case, and a predicate the table knows.
+
+**Three fixes exist and none was guessed at:** a gazetteer (a list, and a bias of its own), a
+statistical NER model (a dependency this project deliberately does not require), or asking the
+user to case the text (a workaround, not a fix). **Each changes what the project is**, so the
+honest move is to state the limit where a caller will hit it.
+
+---
+
 ## Wave 118 — the work register: status by hand, list generated · PR #116
 
 - `tools/docs_index.py` — `build_work()` and `write_work()`, writing an appendix between
