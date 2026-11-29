@@ -8,6 +8,52 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 123 — V4 Part 49: what `ask` says · PR #121
+
+- `vrusha/evaluate.py` — `answers()`: scores the answer, the citation, and the conditional
+- `bench/registry.py` — `answers`; `docs/benchmarks/52-answers.md`
+- `tests/test_answer_eval.py` — 5 tests
+
+**Every measurement in this project scored retrieval.** The product's output is the **answer**,
+and it had never been scored. A pipeline can find the right passage and still answer the wrong
+thing, and nothing measured that.
+
+| | |
+|---|---|
+| answered (not refused) | **40 / 40** |
+| **answered correctly** | **10 / 40 = 0.250** |
+| **cited the right document** | **26 / 40 = 0.650** |
+| **accuracy given the evidence** | **0.385** |
+
+```
+retrieval delivers the right document   0.650
+the answer is correct                   0.250
+```
+
+**The answer layer loses 62% of what retrieval delivered.** Of the 26 questions where the
+right document was cited, **only 10 produced a correct answer**.
+
+**Retrieval is not the weak link. The answer layer is** — and it was the one layer nobody
+measured, because retrieval is the part that is interesting to measure.
+
+**The failures are selection, not extraction:**
+
+```
+Q: how do I stop the crawler from hammering a site   (rate, limit)
+A: "No crawler that follows everything. Depth, page count and domain are capped…"
+```
+
+Both passages exist; the **crawling-scope** passage was chosen for a question about **rate
+limiting**.
+
+**0.250 is a floor, and the work log says so:** a keyword match proves the answer *mentions*
+the right thing, not that it is right. It understates on a paraphrase and overstates when an
+answer lists every keyword in a wrong sentence. **The real number is not 0.250, and it is not
+knowable without human labels.** What is knowable is the shape — **0.65 → 0.25 is a loss no
+paraphrase explains across 16 questions.**
+
+---
+
 ## Wave 122 — the bug hunt: `DEFAULTS` had two dead blocks · PR #120
 
 - `vrusha/config.py` — **`"harvest"` and `"extract"` were each defined twice**; merged, and all

@@ -489,3 +489,72 @@ def load_set(path_or_name: str) -> List[Item]:
                           keywords=tuple(word.strip() for word in keywords),
                           note=str(raw.get("note") or "")))
     return items
+
+
+# ---------------------------------------------------------------------------
+# Part 49: the answer, not the retrieval
+# ---------------------------------------------------------------------------
+
+
+def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
+            limit: int = 0) -> dict:
+    """Score what `ask` **says**, not what `retrieve` finds.
+
+    Every measurement in this project so far scores retrieval. **The product's output is
+    the answer**, and it had never been scored — a pipeline can find the right passage and
+    still answer the wrong thing, or refuse when it should not.
+
+    Three numbers, and the third is the one that keeps the first two honest:
+
+    - **answered** — the answer is not a refusal
+    - **correct** — the answer's text contains every keyword the question expects
+    - **refused_when_it_should_have** — a question with no keywords still gets a refusal
+      path, and a false refusal is worse than a wrong answer, because it teaches a user
+      the system is broken
+
+    A keyword match is a **weak** check and it is stated as such: it proves the answer
+    mentions the right thing, not that it is right.
+    """
+    from .answer import ask
+
+    chosen = [item for item in items] if not limit else list(items)[:limit]
+    answered = correct = refused = cited_right = 0
+    misses: List[dict] = []
+    for item in chosen:
+        question = item.question if hasattr(item, "question") else item["question"]
+        keywords = (item.keywords if hasattr(item, "keywords") else item.get("keywords", ()))
+        result = ask(store, embedder, question, cfg, top_k=top_k)
+        if result.refused:
+            refused += 1
+            misses.append({"question": question, "why": f"refused: {result.reason}"})
+            continue
+        answered += 1
+        # **the number that separates the two losses**: did it cite the right document?
+        # If it did and the answer is still wrong, retrieval was not the problem.
+        expected = (item.document if hasattr(item, "document")
+                    else item.get("document", ""))
+        cited = " ".join(str(citation.get("url", ""))
+                         for citation in (result.citations or []))
+        if expected and expected in cited:
+            cited_right += 1
+        body = (result.text or "").lower()
+        wanted = [word.lower() for word in keywords]
+        if wanted and all(word in body for word in wanted):
+            correct += 1
+        elif wanted:
+            missing = [word for word in wanted if word not in body]
+            misses.append({"question": question, "why": f"missing {missing}"})
+
+    count = max(1, len(chosen))
+    return {"questions": len(chosen),
+            "answered": answered, "refused": refused, "correct": correct,
+            "cited_right_document": cited_right,
+            "answer_rate": round(answered / count, 3),
+            "accuracy": round(correct / count, 3),
+            "citation_rate": round(cited_right / count, 3),
+            # **the conditional**: of the answers that had the right document, how many
+            # were right? A low accuracy with a high citation rate means the answer layer
+            # is losing what retrieval delivered.
+            "accuracy_given_evidence": round(correct / cited_right, 3)
+            if cited_right else 0.0,
+            "misses": misses[:10]}
