@@ -8,6 +8,33 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 100 — a static check for optional dependencies · PR #98
+
+- `tests/test_optional_deps.py` — an AST check over `tests/` and `vrusha/`: an optional
+  import must be `importorskip`-guarded in a test and lazy in the package
+- five real problems fixed: two unguarded PyMuPDF/Pillow imports in tests, and the
+  `vrusha/generate/*` exemption documented **and guarded**
+
+**Four waves paid for one mistake.** Pillow broke CI in waves 61 and 94, PyMuPDF in wave 99.
+Each time the lesson was written into a work log, and **writing it down did not stop it
+happening** — because a note is not a check.
+
+**The check found five real problems on its first run**, including **two latent CI failures
+that had not fired yet**: `test_pptx.py` guards LibreOffice with `skipif` and then imports
+PyMuPDF inside, and `test_scan.py` guards PyMuPDF at module level and imports Pillow inside.
+**Two optional dependencies in one test, one guard** — twice.
+
+**The exemption is honest and guarded:** `vrusha/generate/*` cannot exist without torch
+(`model.py` defines `nn.Module` subclasses), so it is exempt — and a test asserts the
+package root never imports it. That is the difference between an exception and a hole.
+
+**The error in my own check, and it is a repeat:** the guard test searched
+`vrusha/__init__.py`'s **text** for `generate` and failed on the docstring. **The same
+mistake as wave 96** — a test that forbids a word instead of an import, in the code that
+exists to catch that class of error.
+
+---
+
 ## Wave 99 — V4 Part 43: DocVQA-shaped, Phase A closed · PR #97
 
 - `vrusha/docs/read.py` — `read_file()`, `read_folder()`, `summary()`: **the bridge from

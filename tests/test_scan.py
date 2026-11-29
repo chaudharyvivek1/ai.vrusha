@@ -22,8 +22,8 @@ def _scanned_pdf(tmp_path, name="scan.pdf"):
     """A page with an image and no text layer -- what a scanner produces."""
     import io
 
-    from PIL import Image
-
+    # Pillow is an optional extra; this file's module-level skip is for PyMuPDF.
+    Image = pytest.importorskip("PIL.Image")
     buffer = io.BytesIO()
     Image.new("RGB", (600, 200), "white").save(buffer, format="PNG")
     path = str(tmp_path / name)
@@ -52,8 +52,8 @@ def test_a_page_with_images_and_text_is_not_a_scan(tmp_path):
     """A logo on a normal page must not trigger OCR -- that would cost seconds."""
     import io
 
-    from PIL import Image
-
+    # Pillow is an optional extra; this file's module-level skip is for PyMuPDF.
+    Image = pytest.importorskip("PIL.Image")
     buffer = io.BytesIO()
     Image.new("RGB", (40, 40), "white").save(buffer, format="PNG")
     path = str(tmp_path / "mixed.pdf")
