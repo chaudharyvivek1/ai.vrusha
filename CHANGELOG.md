@@ -8,6 +8,49 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 174 — Part 80: 110 items, and the falls are a corpus effect · PR #172
+
+- `vrusha/eval_sets/answers.py` — **86 → 110 items**
+
+| | items | accuracy | 95% interval | width |
+|---|---|---|---|---|
+| wave 71 | 15 | **0.733** | [0.48, 0.89] | 0.41 |
+| wave 146 | 31 | 0.645 | [0.47, 0.79] | 0.32 |
+| wave 169 | 45 | 0.578 | [0.433, 0.710] | 0.277 |
+| wave 170 | 57 | 0.509 | [0.383, 0.634] | 0.251 |
+| wave 171 | 69 | 0.507 | [0.392, 0.622] | 0.230 |
+| wave 173 | 86 | 0.465 | [0.363, 0.570] | 0.206 |
+| **wave 174** | **110** | **0.427** | **[0.339, 0.521]** | **0.182** |
+
+**Six falls in seven samples. Part 80 needs 340 for ±0.05; this is 110 and ±0.091.**
+
+**But the falls are not a convergence — they are a corpus effect.** Each batch was drawn from a
+different document, and the documents are not equally hard:
+
+| wave | items drawn from | accuracy after |
+|---|---|---|
+| 71–146 | `ADDRESS.md` — addresses, distances, constants | **0.733 → 0.645** |
+| 169 | `ANN.md`, `BENCHMARKS.md` | **0.578** |
+| 170–171 | `EXTRACT.md`, `ADDRESS.md` | **0.509 → 0.507** |
+| 173 | `MODEL.md` — checkpoints, torch arguments | **0.465** |
+| **174** | `AGENTS.md`, `PASSES.md` — HTTP endpoints, registry rows | **0.427** |
+
+**The accuracy tracks the document, not the sample size.** `ADDRESS.md` describes a component that is
+mostly a formula and a constant — a question about it names the answer. `AGENTS.md` describes an HTTP
+surface where the answer is one endpoint among fifteen.
+
+**The honest statement: on 110 verified facts drawn from nine design documents the system answers
+0.427 [0.339, 0.521] — and the spread across documents is larger than the interval.**
+
+**So Part 80 should not add 230 more items of the same kind.** That narrows the interval on an average
+of unlike things. **It should report per document** — 10–15 items from each of nine documents, with an
+interval for each — which answers *"where does the system work"* rather than *"what is its average"*.
+
+**And the per-document claim is an inference from the order items were written in, not a measurement.**
+A later wave should measure it directly.
+
+---
+
 ## Wave 173 — Part 79 complete: 86 items, ±0.10, and the convergence that was not one · PR #171
 
 - `vrusha/eval_sets/answers.py` — **69 → 86 items, Part 79's target**

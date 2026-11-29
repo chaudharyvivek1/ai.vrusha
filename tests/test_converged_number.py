@@ -24,7 +24,7 @@ def test_the_current_number_is_present_in_every_document():
     **This test pins whatever the current number is**, because a test that pins a superseded one
     fails for the right reason at the wrong time."""
     for name in DOCS:
-        assert "0.465" in _body(name), name
+        assert "0.427" in _body(name), name
 
 
 def test_no_document_leads_with_the_fifteen_item_sample():
@@ -44,7 +44,7 @@ def test_no_document_leads_with_the_fifteen_item_sample():
 def test_the_measurements_file_records_the_whole_series():
     """A single number without its history invites the same mistake again."""
     body = _body("docs/training/MEASUREMENTS.md")
-    for value in ("0.733", "0.645", "0.578", "0.509", "0.507", "0.465"):
+    for value in ("0.733", "0.645", "0.578", "0.509", "0.507", "0.465", "0.427"):
         assert value in body, value
 
 

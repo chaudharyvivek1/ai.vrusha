@@ -479,6 +479,126 @@ ITEMS: Tuple[AnswerItem, ...] = (
         "allow_pickle=True",
         "the loading argument is what decides whether arbitrary objects are accepted"),
     AnswerItem(
+        "which flag lists the available passes",
+        "PASSES.md",
+        "--list",
+        "the flag is what a reader types to see the passes"),
+    AnswerItem(
+        "which configuration key sets the pass order",
+        "PASSES.md",
+        "passes.order",
+        "the key is the answer to a question about configuration"),
+    AnswerItem(
+        "which configuration key sets the pass seed",
+        "PASSES.md",
+        "passes.seed",
+        "the seed key is what makes a run reproducible"),
+    AnswerItem(
+        "what column value marks a row as not deleted",
+        "PASSES.md",
+        "active = 0",
+        "the predicate is the answer; describing soft deletion is not"),
+    AnswerItem(
+        "what pass records the language mix of a document",
+        "PASSES.md",
+        "analyse.language_mix",
+        "the pass name is how a reader finds it in the registry"),
+    AnswerItem(
+        "which command runs the passes",
+        "PASSES.md",
+        "vrusha passes",
+        "the command is what a reader types"),
+    AnswerItem(
+        "which configuration key decides what a pass filters",
+        "PASSES.md",
+        "filter.policy",
+        "the key is the answer to a question about configuration"),
+    AnswerItem(
+        "what is the shape of a pass registry row",
+        "PASSES.md",
+        "pass_(id, level, description",
+        "the row shape is what a reader needs to write a new pass"),
+    AnswerItem(
+        "which HTTP method claims an agent task",
+        "AGENTS.md",
+        "POST /claim",
+        "the endpoint and verb are the answer; describing the claim is not"),
+    AnswerItem(
+        "which endpoint lists the registered agents",
+        "AGENTS.md",
+        "GET /agents",
+        "the endpoint is what a client calls"),
+    AnswerItem(
+        "which endpoint reports a run",
+        "AGENTS.md",
+        "GET /run/<id>",
+        "the path pattern is the answer and the placeholder matters"),
+    AnswerItem(
+        "which command starts the JSON transport server",
+        "AGENTS.md",
+        "vrusha serve",
+        "the command is what a reader types to start the transport"),
+    AnswerItem(
+        "what file defines a harvested skill",
+        "AGENTS.md",
+        "SKILL.md",
+        "the filename is the convention and a reader needs its exact spelling"),
+    AnswerItem(
+        "what status marks an agent task as set aside",
+        "AGENTS.md",
+        "quarantined",
+        "the status value is what a reader filters on"),
+    AnswerItem(
+        "what query parameter asks for entries after a sequence",
+        "AGENTS.md",
+        "since=seq",
+        "the parameter form is the answer to a question about the blackboard"),
+    AnswerItem(
+        "what sequence number starts a blackboard read",
+        "AGENTS.md",
+        "since=417",
+        "the example value is the form a caller passes"),
+    AnswerItem(
+        "what domain is used in the blackboard example",
+        "AGENTS.md",
+        "example.test",
+        "the example value is what a reader copying the call needs"),
+    AnswerItem(
+        "what document records the open questions",
+        "AGENTS.md",
+        "docs/MODEL.md",
+        "the path is the answer to a question about where a record lives"),
+    AnswerItem(
+        "what document records what the design refuses",
+        "AGENTS.md",
+        "docs/SURVEY.md",
+        "the path is the answer and the word 'refuses' is what makes it findable"),
+    AnswerItem(
+        "what module computes the address distance",
+        "ADDRESS.md",
+        "Address.distance",
+        "the attribute is the call a reader makes"),
+    AnswerItem(
+        "what does the address design say about 99 as a segment",
+        "ADDRESS.md",
+        "2.3.1.4.100",
+        "the example value is the answer to a question about the limit"),
+    AnswerItem(
+        "what is the maximum address segment",
+        "ADDRESS.md",
+        "MAX_SEGMENT",
+        "the constant name is how a reader finds the limit"),
+    AnswerItem(
+        "what address prefixes are folders",
+        "ADDRESS.md",
+        "vrusha address 2.1.3",
+        "the command form is what a reader types to see the mapping"),
+    AnswerItem(
+        "which flag restricts tokenization to a subtree",
+        "ADDRESS.md",
+        "vrusha tokenize --address 2",
+        "the command and flag are the answer"),
+    AnswerItem(
         "how is a page compressed when fetched",
         "OPERATIONS.md",
         "gzip",

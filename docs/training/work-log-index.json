@@ -1,5 +1,5 @@
 {
-  "count": 126,
+  "count": 127,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -500,6 +500,10 @@
     {
       "file": "wave173-part79-done.md",
       "title": "Part 79 complete \u2014 86 items, \u00b10.10, and the convergence that was not one"
+    },
+    {
+      "file": "wave174-part80.md",
+      "title": "Part 80 \u2014 110 items, and the falls are a corpus effect"
     },
     {
       "file": "work-register-generated.md",

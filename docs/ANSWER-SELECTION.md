@@ -13,7 +13,7 @@ the answer quote the right sentence?*
 | | value | source |
 |---|---|---|
 | the answer is in a retrieved chunk | **0.675** | [50](work/v4-part-50-selection.md) |
-| the answer comes out, on a verified fact set | **0.465** | [55](work/v4-part-55-facts.md), [173](work/wave173-part79-done.md) |
+| the answer comes out, on a verified fact set | **0.427** | [55](work/v4-part-55-facts.md), [174](work/wave174-part80.md) |
 | the answer comes out, 400-item identifier set | **0.195** | [57](work/v4-part-57-bigger-set.md) |
 | the answer comes out, 1,259-item prose set | **0.149** | [62](work/v4-part-62-settled.md) |
 
@@ -143,7 +143,7 @@ still correct, and the arc added a fourth condition it did not have:**
 
 | | |
 |---|---|
-| **the answer layer** | **0.465** on 86 verified facts — **selection loses 63% of what retrieval delivers** |
+| **the answer layer** | **0.427** on 110 verified facts — **selection loses 63% of what retrieval delivers** |
 | **prose answers** | 0.149 on 1,259 items — the year bonus helps and the system is still weak |
 | **paraphrase** | a fact is a string; "per-host throttling" still fails it |
 | **the graph** | a feature of *capitalised business prose* ([119](../docs/work/third-corpus-news.md)) |
