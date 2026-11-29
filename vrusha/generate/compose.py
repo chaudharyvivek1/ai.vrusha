@@ -95,7 +95,8 @@ def _score(sentence: str, question_terms: Dict[str, int]) -> float:
 
 def _score_with_facts(sentence: str, question_terms: Dict[str, int],
                       identifier_bonus: float, prose_bonus: float,
-                      year_bonus: float = 0.0, proper_bonus: float = 0.0) -> float:
+                      year_bonus: float = 0.0, proper_bonus: float = 0.0,
+                      quantity_bonus: float = 0.0) -> float:
     """`_score` plus a bonus for naming something a reader could carry away.
 
     Two bonuses, because two corpora name different things: **documentation names settings**
@@ -115,6 +116,8 @@ def _score_with_facts(sentence: str, question_terms: Dict[str, int],
         total += year_bonus
     if proper_bonus and has_proper_noun(sentence):
         total += proper_bonus
+    if quantity_bonus and _QUANTITY.search(sentence):
+        total += quantity_bonus
     return total
 
 
@@ -183,6 +186,23 @@ def has_proper_noun(text: str) -> bool:
     return bool(_PROPER.search(text))
 
 
+#: Markers that make a question ask for a number. **The signal fires only where the question
+#: asks**, which satisfies condition 2 by construction, and it cannot compete with the identifier
+#: bonus because it is switched off for questions that do not ask -- condition 3 by construction.
+#:
+#: **Wave 65 measured it: 0.220 -> 0.225, b = 0, c = 3, p = 0.25.** It never hurts and it does not
+#: help, because **condition 1 fails: numbers are on 63.4% of Wikipedia sentences.**
+#:
+#: **Conditions 2 and 3 can be engineered. Condition 1 cannot be engineered -- it is a property of
+#: the corpus, and it can only be measured.**
+_ASKS_QUANTITY = ("how many", "how much", "what percentage", "what share", "what year")
+
+
+def asks_for_quantity(question: str) -> bool:
+    lowered = question.lower()
+    return any(marker in lowered for marker in _ASKS_QUANTITY)
+
+
 def has_fact_like(text: str) -> bool:
     """Does this sentence name a quantity or a proper noun?"""
     return bool(_QUANTITY.search(text) or _PROPER_NOUN.search(text))
@@ -211,7 +231,7 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
                    max_chars: int = 1200, embedder=None,
                    window: int = 1, identifier_bonus: float = 0.0,
                    prose_bonus: float = 0.0, year_bonus: float = 0.0,
-                   proper_bonus: float = 0.0) -> ComposedAnswer:
+                   proper_bonus: float = 0.0, quantity_bonus: float = 0.0) -> ComposedAnswer:
     """Compose an extractive answer from the retrieved hits.
 
     **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
@@ -263,7 +283,8 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
                 ranked.append((score, index, sentence, False))
                 continue
             score = _score_with_facts(sentence, question_terms, identifier_bonus,
-                                      prose_bonus, year_bonus, proper_bonus)
+                                      prose_bonus, year_bonus, proper_bonus,
+                                      quantity_bonus)
             if score > 0:
                 ranked.append((score, index, sentence, False))
 

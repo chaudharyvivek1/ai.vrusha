@@ -1691,6 +1691,56 @@ def bench_density() -> Dict[str, float]:
     return numbers
 
 
+def bench_quantity() -> Dict[str, float]:
+    """V4 Part 65: a question-dependent signal, and how often it fires."""
+    import os as _os
+
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.eval_sets import quantity
+    from vrusha.generate.compose import _QUANTITY
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    folder = _os.path.join(root, "examples", "corpora", "wiki-companies")
+    if not _os.path.isdir(folder):
+        return {"present": 0.0}
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    documents = [Document(url=f"wiki/{name}", title=name, status=200,
+                          text=open(_os.path.join(folder, name), encoding="utf-8").read())
+                 for name in sorted(_os.listdir(folder)) if name.endswith(".txt")]
+    embedder = get_embedder(cfg)
+    ingest_documents(documents, store, cfg, load_rules(), load_registry(), embedder,
+                     licence="MIT", verbose=False)
+    report = quantity.evaluate(store, embedder, cfg, folder)
+    store.close()
+    from vrusha.eval_sets.identifiers import _SENTENCE
+
+    total = fired = 0
+    for name in sorted(_os.listdir(folder)):
+        if not name.endswith(".txt"):
+            continue
+        with open(_os.path.join(folder, name), encoding="utf-8") as handle:
+            for sentence in _SENTENCE.split(handle.read()):
+                if len(sentence) >= 30:
+                    total += 1
+                    fired += 1 if _QUANTITY.search(sentence) else 0
+    return {"questions": float(report["questions"]),
+            "correct": float(report["correct"]),
+            "accuracy": report["accuracy"],
+            "signal_fires": round(fired / max(1, total), 3),
+            "present": 1.0}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1746,6 +1796,7 @@ BENCHMARKS: List[tuple] = [
     ("identifier_set", bench_identifier_set, "400 items built from the corpus"),
     ("prose_facts", bench_prose_facts, "the prose signal on Wikipedia, and how often it fires"),
     ("density", bench_density, "how often each candidate signal fires"),
+    ("quantity", bench_quantity, "a question-dependent signal, and its density"),
 ]
 
 

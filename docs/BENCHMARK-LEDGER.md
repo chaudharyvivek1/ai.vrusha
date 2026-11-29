@@ -10,11 +10,11 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 |---|---|---|
 | **UP** | **7** | the measured number moved in the right direction |
 | **DOWN** | **1** | it moved in the wrong direction |
-| flat | 5 | measured, and it did not move |
-| new | 9 | the change *added* a measurement rather than moving one |
+| flat | 6 | measured, and it did not move |
+| new | 10 | the change *added* a measurement rather than moving one |
 | — | 10 | no benchmark effect (a fix, a document, a guard) |
 
-**32 changes.** Of the 13 that moved or could have moved a benchmark: **7 up, 1 down, 5 flat.**
+**34 changes.** Of the 14 that moved or could have moved a benchmark: **7 up, 1 down, 6 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -56,6 +56,8 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 136 | the year bonus at 1,259 items | `prose_facts` | 0.110 | 0.149 | **UP** | b=40, c=89, p<0.0001; inert on docs at b=0, c=0 |
 | 137 | the proper-noun bonus | `identifier_set` | 0.193 | 0.138 | **DOWN** | b=32, c=10, p=0.0012: the one change that actively hurts |
 | 138 | the synthesis | `—` | — | — | — | the three-condition rule, and every limit on one page |
+| 139 | the benchmark ledger | `—` | — | 32 changes, 7 up / 1 down / 5 flat | new | found tools/data/ was git-ignored, so the file was never committed |
+| 140 | a question-dependent signal | `quantity` | 0.220 | 0.225 | flat | b=0, c=3, p=0.25; condition 3 solved by design, condition 1 fails at 63.4% density |
 
 ---
 
