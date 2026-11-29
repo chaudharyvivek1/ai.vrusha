@@ -1,5 +1,5 @@
 {
-  "count": 115,
+  "count": 116,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -300,6 +300,10 @@
     {
       "file": "stage3b-leakage.md",
       "title": "Stage 3b \u2014 the leakage I nearly shipped, and the feature that beat the model"
+    },
+    {
+      "file": "stage4-gates.md",
+      "title": "Stage 4 \u2014 the five gates, and the candidate they reject"
     },
     {
       "file": "technical-predicates.md",

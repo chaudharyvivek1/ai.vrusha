@@ -8,6 +8,43 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 161 — Stage 4: the five gates, and the candidate they reject · PR #159
+
+- `docs/work/stage4-gates.md`
+
+**Wave 160 found IDF-weighted overlap beats raw overlap — +13 of 200 — and said plainly that
+significance was not claimed. This wave ran the gates.**
+
+**257 questions where the positive is inside retrieval's top 20:**
+
+| gate | requirement | result | verdict |
+|---|---|---|---|
+| **1. paired test** | p < 0.05 | **p = 0.076** | **FAIL** |
+| **2. intervals** | non-overlapping | cosine [0.311,0.428] · idf **[0.385,0.506]** | **FAIL** |
+| **3. regressions** | b = 0 | **b = 42** | **FAIL** |
+| **4. cost** | recorded | one extra pass over terms | **PASS** |
+| **5. scope** | stated | 257 questions, `docs/` only | **PASS** |
+
+| ranker | recall@5 | 95% interval |
+|---|---|---|
+| cosine | **0.370** | [0.311, 0.428] |
+| **IDF overlap** | **0.444** | **[0.385, 0.506]** |
+
+**+0.074 — 19 questions of 257. Fixed 61, broke 42. Three of five gates fail; the candidate is
+rejected.**
+
+**Gate 3 is the one that matters here:** 61 fixed against 42 broken is a trade, not an improvement,
+unless the net is real — and p = 0.076 says it is not established.
+
+**What would change the verdict: more questions (1,496 for ±5 points), or a design change — apply
+IDF only on near-ties, so `b` can reach 0.** Gate 3 exists to force that: **a change that only fires
+on near-ties cannot break a clear win.**
+
+**The honest reading: a rejection at n = 257, not a refutation.** Wave 62 learned that lesson the hard
+way — a rule was declared false at 400 items and held at 1,259.
+
+---
+
 ## Wave 160 — Stage 3b: the leakage I nearly shipped · PR #158
 
 - `docs/work/stage3b-leakage.md`
