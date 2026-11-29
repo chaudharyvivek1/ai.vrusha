@@ -1850,14 +1850,78 @@ def run_all() -> List[dict]:
     return rows
 
 
+#: Metric names that are a **proportion** -- a count divided by a count. Only these get an
+#: interval; `ms` and `edges` are not proportions and an interval would be meaningless.
+RATE_KEYS = ("accuracy", "recall", "precision", "rate", "loss", "ceiling", "exact_rate",
+             "citation_rate", "selection_loss", "share", "f1", "resolvable")
+
+#: The keys a benchmark may use to report **how many observations** a rate was computed over.
+COUNT_KEYS = ("questions", "n", "items", "documents", "files", "cases", "articles",
+              "companies", "sentences")
+
+
+def wilson(successes: float, count: float, z: float = 1.96) -> Dict[str, float]:
+    """The Wilson score interval for a proportion.
+
+    **Wave 144: every rate in the registry now carries one.** Wave 53 showed that a bare
+    proportion is not a measurement -- a 0.250 on 40 questions has a 95% interval 0.275 wide, and
+    three waves compared numbers that were inside it.
+
+    Wilson rather than the normal approximation because it behaves at 0 and 1, which is exactly
+    where a recall of 1.00 sits.
+    """
+    if count <= 0:
+        return {}
+    p = max(0.0, min(1.0, successes / count))
+    denominator = 1 + z * z / count
+    centre = (p + z * z / (2 * count)) / denominator
+    spread = z * ((p * (1 - p) / count + z * z / (4 * count * count)) ** 0.5) / denominator
+    return {"low": round(max(0.0, centre - spread), 3),
+            "high": round(min(1.0, centre + spread), 3),
+            "width": round(min(1.0, centre + spread) - max(0.0, centre - spread), 3)}
+
+
+def with_intervals(numbers: Dict[str, float]) -> Dict[str, Dict[str, float]]:
+    """Attach a Wilson interval to every proportion, using the benchmark's own count.
+
+    **A rate with no count gets no interval, and that is reported rather than guessed** -- a
+    number whose denominator is unknown cannot be quoted with an error bar.
+    """
+    count = 0.0
+    for key in COUNT_KEYS:
+        if isinstance(numbers.get(key), (int, float)) and numbers[key]:
+            count = float(numbers[key])
+            break
+    out: Dict[str, Dict[str, float]] = {}
+    if count <= 0:
+        return out
+    for key, value in numbers.items():
+        if not isinstance(value, (int, float)):
+            continue
+        if not any(marker in key for marker in RATE_KEYS):
+            continue
+        if 0.0 <= float(value) <= 1.0:
+            interval = wilson(float(value) * count, count)
+            if interval:
+                out[key] = interval
+    return out
+
+
 def main() -> int:
     rows = run_all()
     print(f"{'benchmark':<12}{'seconds':>9}  numbers")
     print("-" * 78)
     for row in rows:
-        numbers = ", ".join(f"{key}={value:.2f}" if isinstance(value, float)
-                            else f"{key}={value}"
-                            for key, value in row["numbers"].items())
+        intervals = with_intervals(row["numbers"]) if not row["error"] else {}
+        parts = []
+        for key, value in row["numbers"].items():
+            text = f"{key}={value:.2f}" if isinstance(value, float) else f"{key}={value}"
+            interval = intervals.get(key)
+            if interval:
+                # **a rate never travels alone**: the interval sits next to it
+                text += f" [{interval['low']:.2f},{interval['high']:.2f}]"
+            parts.append(text)
+        numbers = ", ".join(parts)
         print(f"{row['name']:<12}{row['seconds']:>9.2f}  {numbers or row['error']}")
     return 0 if all(not row["error"] for row in rows) else 1
 

@@ -102,6 +102,9 @@ ROWS: List[Row] = [
         "b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge"),
     Row(143, "the union hybrid for retrieval", "baseline", "0.700", "0.650", "DOWN",
         "8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates"),
+    Row(144, "intervals on every rate", "—", "—",
+        "answer_facts 0.73 [0.48,0.89]; identifier_set 0.17 [0.13,0.20]", "NEW",
+        "the 15-question number has a 0.41-wide interval and was quoted as precise"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
