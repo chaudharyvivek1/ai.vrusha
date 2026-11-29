@@ -8,6 +8,32 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 150 — the export builds the database too · PR #148
+
+- `tools/drive_export.py` — `build_database()`, `--with-database`, and `--check` covers all three
+  zips
+- `docs/DRIVE-SYNC.md` — the one-command refresh
+- `tests/test_drive_export.py` — 3 more tests
+
+**Wave 149's doc admitted the gap itself:** *"the database zip is rebuilt separately (it needs an
+ingest run)"*. **A refresh that needs two procedures is a refresh that gets half done.**
+
+```bash
+python tools/drive_export.py --build --with-database   # all three zips
+python tools/drive_export.py --check                   # any of the three stale → exit 1
+```
+
+**`--with-database` is opt-in**, because building a 5 MB database on every run is a refresh nobody
+would run.
+
+**The database build vacuums the file before zipping** — a vacuumed database compresses to about
+half, which is the difference between fitting an upload limit and not.
+
+**`--check` now covers `1-database.zip` too** — otherwise the zip that matters most could go stale
+silently, which is exactly the failure wave 149 built `--check` to prevent.
+
+---
+
 ## Wave 149 — seven more language profiles, a user profile directory, and the Drive export · PR #147
 
 - `vrusha/languages/profiles/` — **+7 natural languages**: Telugu, Kannada, Malayalam, Gujarati,

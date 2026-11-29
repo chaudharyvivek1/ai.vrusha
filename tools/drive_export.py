@@ -40,7 +40,81 @@ def _newest_source() -> float:
     return newest
 
 
-def build() -> int:
+def build_database() -> str:
+    """Ingest the repository's own content into a fresh store and zip it.
+
+    **This was a documented gap**: `--build` rebuilt the docs and code zips, and the database was
+    "rebuilt separately (it needs an ingest run)". A refresh that needs two procedures is a refresh
+    that gets half done.
+
+    The store is written under `drive-export/`, which is git-ignored, so **the database is built,
+    not committed** -- the same rule `.gitignore`'s `data/` enforces for the normal path.
+    """
+    import shutil
+    import sqlite3
+
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    store_root = os.path.join(OUT, "vrusha-store")
+    if os.path.isdir(store_root):
+        shutil.rmtree(store_root)
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = store_root
+    ensure_dirs(cfg)
+
+    documents = []
+    for sub in ("docs", "docs/work", "docs/benchmarks"):
+        folder = os.path.join(ROOT, sub)
+        if not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
+            if name.endswith(".md"):
+                documents.append(Document(url=f"{sub}/{name}", title=name, status=200,
+                                          text=open(os.path.join(folder, name),
+                                                    encoding="utf-8").read()))
+    corpora = os.path.join(ROOT, "examples", "corpora")
+    if os.path.isdir(corpora):
+        for sub in sorted(os.listdir(corpora)):
+            folder = os.path.join(corpora, sub)
+            if not os.path.isdir(folder):
+                continue
+            for name in sorted(os.listdir(folder)):
+                if name.endswith((".txt", ".md")):
+                    documents.append(Document(
+                        url=f"examples/corpora/{sub}/{name}", title=name, status=200,
+                        text=open(os.path.join(folder, name), encoding="utf-8").read()))
+
+    store = Store(resolve(cfg, "db"))
+    report = ingest_documents(documents, store, cfg, load_rules(), load_registry(),
+                              get_embedder(cfg), licence="MIT", verbose=False)
+    store.close()
+    # a vacuumed file compresses to about half, which is the difference between fitting an upload
+    # limit and not
+    connection = sqlite3.connect(resolve(cfg, "db"))
+    connection.execute("VACUUM")
+    connection.close()
+
+    target = os.path.join(OUT, "1-database.zip")
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for directory, _sub, files in os.walk(store_root):
+            for name in files:
+                path = os.path.join(directory, name)
+                archive.write(path, os.path.relpath(path, OUT))
+    shutil.rmtree(store_root)
+    print(f"wrote {target} ({os.path.getsize(target) / 1e6:.2f} MB) — "
+          f"{report.stored} documents, {report.chunks} chunks")
+    return target
+
+
+def build(with_database: bool = False) -> int:
     os.makedirs(OUT, exist_ok=True)
     for name, paths in PARTS:
         target = os.path.join(OUT, name)
@@ -57,7 +131,11 @@ def build() -> int:
                         path = os.path.join(directory, filename)
                         archive.write(path, os.path.relpath(path, ROOT))
         print(f"wrote {target} ({os.path.getsize(target) / 1e6:.2f} MB)")
-    print("The database is NOT in these zips: it is built, not committed. See docs/DRIVE-SYNC.md.")
+    if with_database:
+        build_database()
+    else:
+        print("The database is NOT in these zips: it is built, not committed. "
+              "Pass --with-database to build it too. See docs/DRIVE-SYNC.md.")
     return 0
 
 
@@ -65,7 +143,7 @@ def check() -> int:
     """Exit 1 when an export is older than the source it was built from."""
     newest = _newest_source()
     stale = []
-    for name, _paths in PARTS:
+    for name, _paths in PARTS + [("1-database.zip", [])]:
         target = os.path.join(OUT, name)
         if not os.path.exists(target):
             stale.append(f"{name}: missing")
@@ -84,7 +162,7 @@ def check() -> int:
 def main(argv) -> int:
     if "--check" in argv:
         return check()
-    return build()
+    return build(with_database="--with-database" in argv)
 
 
 if __name__ == "__main__":
