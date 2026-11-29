@@ -318,7 +318,7 @@ not. `python -m bench.registry` prints the interval beside every number.
 |---|---|---|---|
 | **answer, 1,259 questions** | **0.149** | **[0.13, 0.17]** | the most precise number here |
 | **answer, 400 questions** | **0.168** | **[0.13, 0.20]** | |
-| answer, **69 questions** | **0.507** | **[0.392, 0.622]** | **converged** — the 0.733 this page used to lead with was the first fifteen items |
+| answer, **69 questions** | **0.507** | **[0.392, 0.622]** | **±0.12 wide, converged** — the 0.733 this page used to lead with was the first fifteen items |
 | retrieval, 40 questions | **0.725** | [0.57, 0.84] | model2vec; the hash fallback is 0.52 |
 | retrieval, **scifact** (outside labels) | recall@10 **0.694** | [0.65, 0.74] | hash embedder — the weak one |
 | the same, model2vec | nDCG@10 **0.604** | *not a proportion* | within 0.06 of published BM25 |
