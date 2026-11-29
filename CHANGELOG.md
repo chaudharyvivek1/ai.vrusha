@@ -8,6 +8,41 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 109 — the `&` fix: exact rate 0.763 → 0.895 · PR #107
+
+- `vrusha/store/prose.py` — `&` is a token; `_clean()` keeps it; a `(` ends a run
+- `vrusha/eval_sets/names.py` — the matcher prefers an exact entity over a first match
+- `tests/test_names.py` — the two pins flipped to the fixed state
+
+| | wave 107 | **wave 109** |
+|---|---|---|
+| **ampersand names, exact** | **0.00** | **1.00** |
+| long names, exact | 0.68 | **0.82** |
+| **overall exact rate** | **0.763** | **0.895** |
+| recall | 0.921 | 0.921 |
+
+**Wave 107's diagnosis was wrong in its mechanism and right in its finding.** It said *"`&`
+is a connector, so the run continues past it and the connector is dropped"*. The run did
+continue — but **`&` was never a token to drop**: the tokenizer's word pattern does not
+include it, so the character was invisible to the whole extractor. **The measurement was
+right; the explanation was a guess**, and the fix only worked because the guess was
+re-checked against the tokenizer.
+
+**The second fix was invisible until the first landed:** the run continued past `Limited`
+into `(M&M)` and kept the first `M`. Before fix 1, the name was mangled earlier and the
+parenthetical was never reached — **one bug hiding another**, which is why the second fix
+only appeared after the first measurement moved.
+
+**The measurement bug found while fixing:** `names.evaluate()` broke at the **first** entity
+containing all the tokens, and `Mahindra Holdings Limited` came before
+`Mahindra & Mahindra Limited`. **The third time in this programme that a measurement broke at
+its first match** — waves 106 and 107 were the other two.
+
+**What it does not fix:** `Tata Steel & Wipro reported` still becomes one run. Only the
+**mangling** had a measured cost; the **segmentation** question is still open.
+
+---
+
 ## Wave 108 — V4 Part 48: the baseline table, and V4 closed · PR #106
 
 - `vrusha/eval_sets/baseline.py` — SQLite **FTS5 + BM25** over the same chunks, and

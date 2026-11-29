@@ -40,7 +40,12 @@ PLACE_PREPS = frozenset("in at near from to across throughout".split())
 #: Lowercase words that belong inside a name: `Reserve Bank of India`.
 CONNECTORS = frozenset("of the and & de van von da bin".split())
 
-_WORD = re.compile(r"[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F'’\-]*")
+#: `&` is a token in its own right. Without it, `Mahindra & Mahindra` tokenises as
+#: `Mahindra Mahindra` and the name is silently mangled -- measured in wave 107 at an
+#: **exact rate of 0.00** for ampersand names against 1.00 for every other shape.
+#: `&` is the standard form for Indian joint ventures and family firms, so the mangling
+#: under-represented exactly those companies.
+_WORD = re.compile(r"&|[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F'’\-]*")
 _SENTENCE = re.compile(r"[.!?;:]\s")
 
 
@@ -63,6 +68,9 @@ def _is_capitalised(token: str) -> bool:
 
 
 def _clean(token: str) -> str:
+    # `&` survives the strip: it is part of a name, not punctuation around one
+    if token == "&":
+        return "&"
     return token.strip(".,;:()[]\"'’")
 
 
@@ -99,6 +107,11 @@ def extract(text: str) -> List[Entity]:
             # not one -- found by running it, because the period sat inside the
             # previous token and the whitespace check could not see it
             if _sentence_start(text, nxt_start):
+                break
+            # an opening parenthesis ends a name: `Mahindra & Mahindra Limited (M&M)`
+            # was absorbed as `… Limited M`, so the parenthetical acronym became part of
+            # the company name. Measured in wave 109.
+            if "(" in text[run_end:nxt_start]:
                 break
             if _is_capitalised(nxt):
                 run.append(_clean(nxt))

@@ -29,13 +29,16 @@ def test_the_exact_rate_is_reported():
         "exact and containment are the same number -- the check is not measuring both"
 
 
-def test_ampersand_names_are_never_exact():
-    """The finding: `&` is a connector, so it is dropped from the run and the name is
-    mangled. Two-word and single-word names are unaffected."""
+def test_ampersand_names_are_now_exact():
+    """Wave 107 measured **0.00**; wave 109 made `&` a token, and it is **1.00**.
+
+    The test keeps the number honest in both directions: it failed when the bug was
+    fixed, which is what a pin is for.
+    """
     report = names.evaluate()
     bucket = report["by_shape"].get("ampersand")
     assert bucket is not None, "no ampersand names in the corpus"
-    assert bucket["exact"] == 0, bucket
+    assert bucket["exact_rate"] == 1.0, bucket
 
 
 def test_single_word_and_two_word_names_are_exact():
@@ -54,8 +57,14 @@ def test_the_shapes_are_classified():
     assert names.shape("Bharat Heavy Electricals Limited") == "long"
 
 
-def test_a_mangled_name_is_named_in_the_report():
+def test_an_ampersand_name_is_not_mangled():
+    """The regression this pair of tests exists for."""
     report = names.evaluate()
     mangled = [item for item in report["results"] if item["found"] and not item["exact"]]
-    assert mangled, "no mangled names: the exact check is not running"
-    assert any("&" in item["company"] for item in mangled)
+    assert not any("&" in item["company"] for item in mangled), mangled
+
+
+def test_the_exact_rate_improved_and_is_pinned():
+    """0.763 before the fix, 0.895 after. A drop below 0.85 is a regression."""
+    report = names.evaluate()
+    assert report["exact_rate"] >= 0.85, report["by_shape"]
