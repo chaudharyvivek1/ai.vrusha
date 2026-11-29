@@ -1,5 +1,5 @@
 {
-  "count": 114,
+  "count": 115,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -296,6 +296,10 @@
     {
       "file": "stage3-trained-reranker.md",
       "title": "Stage 3 \u2014 a trained reranker, and the weights that explain the null"
+    },
+    {
+      "file": "stage3b-leakage.md",
+      "title": "Stage 3b \u2014 the leakage I nearly shipped, and the feature that beat the model"
     },
     {
       "file": "technical-predicates.md",
