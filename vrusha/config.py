@@ -133,10 +133,17 @@ DEFAULTS: Dict[str, Any] = {
         #: default**; waves 124-125 showed that two different scorers fail identically at
         #: 0.250, so wave 126 tested the unit instead of the scorer.
         "answer_window": 1,
-        #: added to a sentence's score when it names a setting, a flag or a literal. **Off
-        #: by default**; wave 129 found every miss was an identifier (`http.rate_per_host`,
-        #: `allow-scripts`) and wave 130 measured whether preferring them helps.
-        "identifier_bonus": 0.0,
+        #: added to a sentence's score when it names a setting, a flag or a literal.
+        #: **On by default since wave 131, and this is the first default in this series that
+        #: was earned by evidence.** On a 400-item set built from the corpus:
+        #:
+        #:     0.0  accuracy 0.117
+        #:     0.5  accuracy 0.195    b=3  c=34  p<0.0001
+        #:
+        #: 34 questions fixed, 3 broken, on paired data. Wave 130 could not confirm it on 15
+        #: items; wave 53 said the set was too small to see anything; **this is what the
+        #: bigger set bought.**
+        "identifier_bonus": 0.5,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its

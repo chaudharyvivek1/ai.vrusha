@@ -32,8 +32,11 @@ def test_plain_prose_is_not_an_identifier():
     assert not has_identifier("The crawler paces itself so a site is never hammered.")
 
 
-def test_the_bonus_is_off_by_default():
-    assert DEFAULTS["query"]["identifier_bonus"] == 0.0
+def test_the_bonus_is_on_by_default_since_wave_131():
+    """**The first default in this series earned by evidence.** On the 400-item set built
+    from the corpus: 0.117 -> 0.195, b=3, c=34, p<0.0001. Wave 130 could not confirm it on
+    15 items; the bigger set is what made the difference visible."""
+    assert DEFAULTS["query"]["identifier_bonus"] > 0.0
 
 
 def test_the_bonus_never_changes_a_zero_score():
