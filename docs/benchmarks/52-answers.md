@@ -146,6 +146,30 @@ An interval shrinks as the square root of the sample, so shrinking by `k` costs 
 configurations are paired data, and McNemar's test is sensitive to differences two separate
 bootstraps cannot see. **It costs nothing: the outcomes are already recorded per question.**
 
+## Wave 128: the paired test, and what it settles
+
+Two independent intervals on 40 questions are 0.275 wide -- **but both configurations were
+measured on the same 40 questions**, which is paired data. McNemar tests only the discordant
+pairs:
+
+| comparison | b | c | discordant | p | verdict |
+|---|---|---|---|---|---|
+| word vs semantic (wave 51) | 4 | 4 | 8 | **0.72** | not significant |
+| window 1 vs 3 (wave 52) | 3 | 4 | 7 | **1.00** | not significant |
+
+**This refines wave 51 rather than repeating it.** Wave 51 said "identical accuracy, so the
+semantic path does not help" -- which reads as *inert*. **It is not: it changes 8 of the 40
+answers, four fixed and four broken. The change is real; the signal is not.** An
+**uninformative** operation, not a null one.
+
+**Wave 52's "one question" is confirmed**: net one, and the churn underneath is seven.
+
+**The detectable effect size at n = 40: about 8 discordant wins against 1 or 2.** Worth knowing
+before spending a wave on a subtle change.
+
+**The limit:** a paired test raises the **power** of a measure; it does not improve the measure.
+**A significant result on a keyword check is still a result about keywords.**
+
 ## What this does not measure
 
 Human-judged answers (needs labels) - why the wrong passage was chosen (a separate

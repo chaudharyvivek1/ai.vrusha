@@ -587,6 +587,9 @@ def answers(store, embedder, cfg: dict, items: Sequence, *, top_k: int = 8,
             "reachable": reachable,
             "ceiling": round(reachable / count, 3),
             "selection_loss": round(1 - (correct / reachable), 3) if reachable else 0.0,
+            # **the per-question outcomes**, so two runs can be compared as paired data
+            # with `mcnemar()`. A summary number throws the pairing away.
+            "outcomes": outcomes,
             "misses": misses[:10]}
 
 
@@ -644,3 +647,56 @@ def questions_needed(width: float, count: int, target: float) -> int:
     if width <= 0 or target <= 0 or count <= 0:
         return 0
     return int(round(count * (width / target) ** 2))
+
+
+# ---------------------------------------------------------------------------
+# Part 54: the paired test
+# ---------------------------------------------------------------------------
+
+
+def mcnemar(baseline: Sequence[bool], candidate: Sequence[bool]) -> dict:
+    """Compare two configurations **on the same questions**.
+
+    Wave 127 showed that two independent intervals on 40 questions are 0.275 wide and
+    cannot separate a one-question difference. **But the two configurations were measured on
+    the same 40 questions**, which is paired data — and the pairing is what makes a small
+    difference visible.
+
+    Only the **discordant** pairs matter: questions where one configuration is right and the
+    other wrong. Questions both get right, or both get wrong, carry no information about
+    which is better.
+
+        b = baseline right, candidate wrong
+        c = baseline wrong, candidate right
+
+    Under the null hypothesis the two are equally likely, so `b` is binomial with
+    `p = 0.5` over `b + c` trials. The statistic below is McNemar's, with the continuity
+    correction that keeps it from overstating a small sample.
+
+    **This is the instrument waves 51 and 52 needed and did not have.**
+    """
+    import math
+
+    if len(baseline) != len(candidate):
+        raise ValueError(f"paired data must be the same length: "
+                         f"{len(baseline)} and {len(candidate)}")
+    b = sum(1 for before, after in zip(baseline, candidate) if before and not after)
+    c = sum(1 for before, after in zip(baseline, candidate) if not before and after)
+    both_right = sum(1 for before, after in zip(baseline, candidate) if before and after)
+    both_wrong = sum(1 for before, after in zip(baseline, candidate) if not before and not after)
+    discordant = b + c
+    if discordant == 0:
+        # the two configurations never disagree: there is nothing to test
+        return {"n": len(baseline), "b": 0, "c": 0, "discordant": 0,
+                "statistic": 0.0, "p_value": 1.0, "significant": False,
+                "both_right": both_right, "both_wrong": both_wrong,
+                "verdict": "identical: the configurations never disagree"}
+    statistic = (abs(b - c) - 1) ** 2 / discordant
+    # chi-square with one degree of freedom, survival function
+    p_value = math.erfc(math.sqrt(statistic / 2.0))
+    return {"n": len(baseline), "b": b, "c": c, "discordant": discordant,
+            "statistic": round(statistic, 3), "p_value": round(p_value, 4),
+            "significant": p_value < 0.05,
+            "both_right": both_right, "both_wrong": both_wrong,
+            "verdict": (f"{'candidate' if c > b else 'baseline'} is better on "
+                        f"{max(b, c)} of {discordant} discordant questions")}
