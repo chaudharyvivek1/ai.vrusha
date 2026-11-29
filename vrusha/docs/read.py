@@ -79,6 +79,22 @@ def _read_xlsx(path: str) -> Reading:
                    dropped=list(workbook.dropped))
 
 
+def _read_pptx(path: str) -> Reading:
+    from . import pptx
+
+    deck = pptx.read(path)
+    lines: List[str] = []
+    tables = 0
+    for slide in deck.slides:
+        if slide.title:
+            lines.append(slide.title)
+        lines.extend(slide.bullets)
+        for row in slide.table or []:
+            lines.append(" | ".join(row))
+            tables += 1
+    return Reading(path=path, text="\n".join(lines), kind="pptx", tables=tables)
+
+
 def _read_pdf(path: str) -> Reading:
     from . import pdf
 
@@ -103,6 +119,7 @@ def _read_text(path: str) -> Reading:
 _READERS: Dict[str, Callable[[str], Reading]] = {
     ".docx": _read_docx,
     ".xlsx": _read_xlsx,
+    ".pptx": _read_pptx,
     ".pdf": _read_pdf,
     ".md": _read_text,
     ".txt": _read_text,

@@ -12,6 +12,8 @@ the exact failure a self-round-trip would hide.
 """
 from __future__ import annotations
 
+import re
+
 import zipfile
 from dataclasses import dataclass, field
 from typing import List, Optional, Sequence
@@ -43,7 +45,7 @@ class Deck:
     def add(self, title: str = "", bullets: Sequence[str] = (),
             table: Sequence[Sequence[str]] = ()) -> Slide:
         slide = Slide(title=title, bullets=list(bullets),
-                      table=[list(row) for row in table])
+                      table=[list(row) for row in (table or [])])
         self.slides.append(slide)
         return slide
 
@@ -280,3 +282,58 @@ def write(deck: Deck, path: str) -> str:
             archive.writestr(f"ppt/slides/slide{index}.xml", _slide_xml(slide, index))
             archive.writestr(f"ppt/slides/_rels/slide{index}.xml.rels", _SLIDE_RELS)
     return path
+
+
+# ---------------------------------------------------------------------------
+# Reading a .pptx back
+# ---------------------------------------------------------------------------
+
+_A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+#: **The shape is in the *presentation* namespace; only its text runs are in
+#: *drawingml*.** Iterating `a:sp` found nothing, so every title and bullet was missed and
+#: only the tables came back -- a reader that silently returns a third of the file.
+_P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+_SLIDE = re.compile(r"ppt/slides/slide(\d+)\.xml$")
+
+
+def read(path: str) -> "Deck":
+    """Read a `.pptx` into the same `Deck` this module writes.
+
+    **The writer shipped in wave 80 without a reader**, so a `.pptx` in a folder was
+    invisible to `docs/read.py` — which listed the suffix and then reported "not a
+    format this project reads". Wave 112 closes that.
+
+    What comes back: each slide's title, its bullet text and its table rows. **What
+    does not: formatting, images, speaker notes and animations** -- the same parts the
+    writer cannot produce.
+    """
+    import zipfile
+    from xml.etree import ElementTree
+
+    deck = Deck()
+    with zipfile.ZipFile(path) as archive:
+        names = [name for name in archive.namelist() if _SLIDE.match(name)]
+        names.sort(key=lambda name: int(_SLIDE.match(name).group(1)))
+        for name in names:
+            root = ElementTree.fromstring(archive.read(name))
+            bullets: List[str] = []
+            table: List[List[str]] = []
+            for shape in root.iter(f"{_P}sp"):
+                for paragraph in shape.iter(f"{_A}p"):
+                    text = "".join(run.text or "" for run in paragraph.iter(f"{_A}t"))
+                    # the writer prefixes a bullet with `• ` for the slide; that is
+                    # presentation, not content, so the reader takes it off
+                    text = text.strip().lstrip("•").strip()
+                    if text:
+                        bullets.append(text)
+            for block in root.iter(f"{_A}tbl"):
+                for row in block.iter(f"{_A}tr"):
+                    cells = []
+                    for cell in row.iter(f"{_A}tc"):
+                        cells.append("".join(
+                            run.text or "" for run in cell.iter(f"{_A}t")).strip())
+                    if cells:
+                        table.append(cells)
+            title = bullets[0] if bullets else ""
+            deck.add(title, bullets[1:] if len(bullets) > 1 else [], table)
+    return deck

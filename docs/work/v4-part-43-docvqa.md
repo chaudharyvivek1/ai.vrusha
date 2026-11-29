@@ -76,7 +76,7 @@ installed, and that is worth more than a fourth note.
 | limitation | why |
 |---|---|
 | a real DocVQA dataset | needs images of documents; this is text-layer only |
-| `.pptx` in the folder | the writer exists, the reader does not (Part 8 was write-only) |
+| `.pptx` in the folder | **fixed in wave 112** — a reader now exists; see `docs/work/pptx-reader.md` |
 | the 120-word floor | a policy decision, pinned by a test rather than changed |
 | OCR'd scans | `scan.py` finds them; the engine declines |
 | tables as structure | a table becomes `a \| b` text, not rows |
