@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 151 — the seven new profiles, validated · PR #149
+
+- `tests/test_new_profiles.py` — 13 tests
+
+**Wave 149 shipped seven hypotheses** — *"a profile that has never seen a sentence is a hypothesis"* —
+and this wave tested them.
+
+**All seven detected correctly**, and so did the four profiles they could be confused with:
+
+| pair | script | detected |
+|---|---|---|
+| Hindi | Devanagari | **hi** (0.52) |
+| Marathi | Devanagari | **mr** (0.55) |
+| Bengali | Bengali block | **bn** (0.50) |
+| Assamese | Bengali block + ৰ ৱ | **as** (0.50) |
+
+**A profile that detects Telugu is easy** — the script is unique. **One that separates Assamese from
+Bengali is the actual claim**, and it holds: the marker sets differ, and a test asserts they do.
+
+**What this proves and what it does not, stated in the test's own docstring:** the markers
+**discriminate** on a real sentence; it does **not** prove detection is accurate on real text. **One
+sentence per language is not a corpus.**
+
+**A hypothesis that passes is still a hypothesis that was tested** — and that difference is the whole
+point of this programme.
+
+---
+
 ## Wave 150 — the export builds the database too · PR #148
 
 - `tools/drive_export.py` — `build_database()`, `--with-database`, and `--check` covers all three
