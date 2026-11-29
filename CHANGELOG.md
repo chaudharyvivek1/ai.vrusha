@@ -8,6 +8,50 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 175 — per document: the spread is in retrieval, and it is enormous · PR #173
+
+- `docs/work/wave175-per-document.md` — measurement only, no code change
+
+**Wave 174 inferred a corpus effect from the order items were written in. This wave measures it.**
+
+**But the first attempt measured the wrong thing, and the difference matters:**
+
+| quantity | what it asks | pooled |
+|---|---|---|
+| **retrieval ceiling** | is the fact in *any* top-20 passage? | **0.800** |
+| **answer accuracy** | does the *composed answer* contain it? | **0.427** |
+
+**This wave measured the ceiling — not the answer accuracy. 0.800 against 0.427 is the same gap wave 50
+called selection loss.**
+
+**The ceiling, by document:**
+
+| document | n | ceiling |
+|---|---|---|
+| `PASSES.md` | 8 | **1.000** |
+| `OPERATIONS.md` | 9 | **1.000** |
+| `ADDRESS.md` | 27 | **0.926** |
+| `ANN.md` | 9 | 0.778 |
+| `MODEL.md` | 17 | 0.765 |
+| `EXTRACT.md` | 13 | 0.615 |
+| `AGENTS.md` | 12 | **0.500** |
+
+**The spread is 1.000 to 0.500 — larger than wave 174 guessed.** It inferred the accuracy tracked the
+document; the *ceiling* tracks it far more sharply.
+
+**The two worst documents share a property:** `AGENTS.md` describes twelve HTTP endpoints in one line
+each, so a question about one retrieves all twelve; `EXTRACT.md` describes flags that share vocabulary
+(`--apply`, `--refetch`). **`ADDRESS.md` at 0.926 has a distinct formula or constant per fact.**
+
+**So 0.427 [0.339, 0.521] is an average of two different systems** — retrieval that works (0.93–1.00) and
+retrieval that struggles (0.50–0.62). **A per-document table says where to work; the pooled number says
+only that the average is mediocre.**
+
+**The gap this leaves: the ceiling is 0.800 and the answer accuracy 0.427, so composition loses 47% of
+what retrieval delivers — per document unknown.**
+
+---
+
 ## Wave 174 — Part 80: 110 items, and the falls are a corpus effect · PR #172
 
 - `vrusha/eval_sets/answers.py` — **86 → 110 items**
