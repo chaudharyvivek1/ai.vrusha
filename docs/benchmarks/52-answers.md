@@ -70,6 +70,27 @@ that sentence scores zero and is never selected.
 a name without capitalisation; here the selector cannot see an answer without a shared word.
 **Both are lexical matching standing in for meaning.**
 
+## Wave 125: semantic selection, and it does not help
+
+The obvious fix for the 0.63 selection loss is to score sentences by cosine instead of by
+shared words. **Measured in the real pipeline:**
+
+| | accuracy | ms per answer |
+|---|---|---|
+| **word path** (default) | **0.250** | **16.1** |
+| **semantic path** | **0.250** | 20.5 |
+
+**Identical accuracy, +27% latency.** Verified to run -- **49 `encode_one` calls** per answer
+(1 question + 48 sentences) -- so the null result is about the method, not dead code.
+
+**Why:** model2vec is the same embedder that scores 0.725 recall@5 on chunks. Asked to rank 48
+sentences *within* those chunks, it works at a finer grain with the same discrimination.
+**A weak ranker applied twice is not a strong ranker.**
+
+**Two paths fail identically, which means the failure is not in the scoring -- it is in what is
+being scored.** The composer picks *sentences*; for these questions the answer is often not a
+sentence. **The next hypothesis is a different unit, not a better scorer.**
+
 ## What this does not measure
 
 Human-judged answers (needs labels) - why the wrong passage was chosen (a separate

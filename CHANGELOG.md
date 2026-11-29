@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 125 — V4 Part 51: semantic selection, and it does not help · PR #123
+
+- `vrusha/generate/compose.py` — `compose_answer(..., embedder=)` scores sentences by cosine
+- `vrusha/answer.py`, `vrusha/config.py` — `query.semantic_selection`, **off by default**
+- `tests/test_semantic_selection.py` — 4 tests
+
+Wave 124 named the mechanism: *selection scores sentences by term overlap with the question,
+and the question and the answer rarely share terms.* **The obvious fix** is a cosine instead.
+
+| | accuracy | ceiling | ms per answer |
+|---|---|---|---|
+| **word path** (default) | **0.250** | 0.675 | **16.1** |
+| **semantic path** | **0.250** | 0.675 | 20.5 |
+
+**Identical accuracy, +27% latency.**
+
+**The check that makes the null result mean something:** wave 105's lesson is that an unchanged
+measurement after a change is evidence about the change, not the world. So the path was
+instrumented — **49 `encode_one` calls** per answer (1 question + 48 sentences). **The semantic
+path runs.** The null result is about the method, not dead code, and a test pins both directions.
+
+**Why it fails:** model2vec is the same embedder that scores **0.725 recall@5** on chunks.
+Asked to rank 48 *sentences within* those chunks, it works at a finer grain with the same
+discrimination. **A weak ranker applied twice is not a strong ranker.**
+
+**What this rules out:** "the word path is the bug" — the semantic path has the same accuracy,
+so word matching is not what is losing the answers. And it is **strictly dominated**: same
+accuracy, 27% slower, so the knob stays off.
+
+**What is left is a different problem.** Two paths fail identically, which means the failure is
+not in the *scoring* but in **what is being scored**. The composer picks sentences; for these
+questions the answer is often not a sentence. **The next hypothesis is a different unit, not a
+better scorer** — stated as a hypothesis, because wave 125 just showed the obvious one was wrong.
+
+---
+
 ## Wave 124 — V4 Part 50: where the answer is lost · PR #122
 
 - `vrusha/evaluate.py` — `ceiling` and `selection_loss` added to `answers()`
