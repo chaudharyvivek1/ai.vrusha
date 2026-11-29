@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 144 — V4 Part 69: no rate leaves the registry without its interval · PR #142
+
+- `bench/registry.py` — `wilson()`, `with_intervals()`, and the interval printed beside every rate
+- `tests/test_bench_intervals.py` — 8 tests
+
+**Wave 53 showed that a bare proportion is not a measurement. The registry still printed every
+number as a point estimate.** This wave stops it.
+
+```
+answers        3.89  questions=40.00, accuracy=0.28 [0.16,0.43], citation_rate=0.65 [0.49,0.78]
+answer_facts  11.89  questions=15.00, accuracy=0.73 [0.48,0.89]
+identifier_set 9.40  questions=400.00, accuracy=0.17 [0.13,0.20]
+prose_facts   22.61  questions=1259.00, accuracy=0.15 [0.13,0.17]
+```
+
+**What the intervals immediately revealed:**
+
+| benchmark | accuracy | interval | width |
+|---|---|---|---|
+| **answer_facts** | **0.73** | **[0.48, 0.89]** | **0.41** |
+| answers | 0.28 | [0.16, 0.43] | 0.27 |
+| identifier_set | 0.17 | [0.13, 0.20] | 0.07 |
+| prose_facts | 0.15 | [0.13, 0.17] | 0.04 |
+
+**`answer_facts` reports 0.733 on fifteen questions, and its interval spans 0.41.** That number has
+been quoted in every wave from 55 onward as if it were precise. **It is ±0.2 wide.**
+
+**Wilson rather than the normal approximation**, which returns 1.05 for a perfect score at n = 20 —
+not a probability. **Wilson is bounded at 0 and 1**, which is exactly where this project's recall
+scores sit.
+
+**A rate with no count gets no interval and no guess** — a number whose denominator is unknown
+cannot be quoted with an error bar.
+
+---
+
 ## Wave 143 — V4 Part 68: the union hybrid, and the rule for both · PR #141
 
 - `vrusha/eval_sets/baseline.py` — `union()` and `compare_union()`
