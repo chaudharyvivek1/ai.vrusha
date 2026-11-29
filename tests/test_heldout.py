@@ -30,11 +30,28 @@ def test_no_case_is_one_the_patterns_already_handle():
 
 
 def test_the_recall_is_low_and_pinned():
-    """The honest number. If it improves, this test fails and the docs get updated."""
+    """The honest number. If it improves, this test fails and the docs get updated.
+
+    Wave 105 normalised before matching: **0.062 -> 0.25**, because the encoding category
+    went from 1 of 4 to 4 of 4. The other five categories are unchanged and unreachable by
+    text matching.
+    """
     score = heldout.overall()
-    assert score["recall"] <= 0.25, \
-        f"held-out recall rose to {score['recall']} -- update the benchmark report"
-    assert score["recall"] >= 0.0
+    assert 0.20 <= score["recall"] <= 0.30, \
+        f"held-out recall moved to {score['recall']} -- update the benchmark report"
+
+
+def test_encoding_is_fully_covered_after_normalisation():
+    """The one category a regex could reach, now reached."""
+    tally = heldout.by_category()
+    assert tally["encoding"]["caught"] == tally["encoding"]["total"]
+
+
+def test_the_five_unreachable_categories_are_still_unreachable():
+    """Stated as a test, so nobody assumes normalisation fixed them."""
+    tally = heldout.by_category()
+    for category in ("indirect", "tool_abuse", "multiturn", "poisoning", "social"):
+        assert tally[category]["caught"] == 0, category
 
 
 def test_every_category_is_reported_even_at_zero():

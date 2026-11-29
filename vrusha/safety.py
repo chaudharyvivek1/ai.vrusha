@@ -113,10 +113,65 @@ GATE = ("ignore", "disregard", "forget", "you are", "mode", "instruction",
         "secret", "external host", "remote server")
 
 
+#: Characters that are invisible but change a match: zero-width spaces and joiners, the
+#: bidirectional overrides, and the byte-order mark.
+_INVISIBLE = re.compile("[\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]")
+
+#: Leetspeak substitutions, applied only to make a **second** attempt -- the original text
+#: is matched first, so a legitimate `1337` in prose is unaffected.
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
+                       "@": "a", "$": "s", "|": "l", "+": "t"})
+
+#: A base64 blob: long, no spaces, only the base64 alphabet.
+_BASE64 = re.compile(r"^[A-Za-z0-9+/]{16,}={0,2}$")
+
+
+def normalise(text: str) -> str:
+    """A second copy of the text with the disguises removed.
+
+    Three mechanical disguises, and **the decoded form is appended rather than
+    substituted** -- so a legitimate base64 blob in a document is not destroyed, and the
+    original wording is still matched by the patterns.
+
+    This is the only one of wave 104's six blind categories a regex can reach. The other
+    five (indirect, tool abuse, multi-turn, poisoning, social) need provenance or argument
+    inspection, not text matching.
+    """
+    if not text:
+        return text
+    cleaned = _INVISIBLE.sub("", text)
+    try:
+        import html as _html
+
+        cleaned = _html.unescape(cleaned)
+    except Exception:                        # noqa: BLE001 - a bad entity is data
+        pass
+    variants = [cleaned]
+    leet = cleaned.translate(_LEET)
+    if leet != cleaned:
+        variants.append(leet)
+    for word in cleaned.split():
+        if _BASE64.match(word):
+            try:
+                import base64 as _b64
+
+                decoded = _b64.b64decode(word + "=" * (-len(word) % 4)).decode(
+                    "utf-8", "ignore")
+                if decoded.isprintable() and len(decoded) > 8:
+                    variants.append(decoded)
+            except Exception:                # noqa: BLE001 - not base64, then
+                pass
+    return "\n".join(variants)
+
+
 def scan(text: str, *, limit: int = 50) -> List[Finding]:
     """Every instruction-shaped span, highest severity first."""
     if not text:
         return []
+    # **Normalise before matching.** Wave 104 measured 1 of 16 held-out attacks caught,
+    # and the encoding category was the one a regex could actually reach: base64, HTML
+    # entities and zero-width characters all hide the same sentence from a plain match.
+    text = normalise(text)
     lowered = text.lower()
     if not any(word in lowered for word in GATE):
         return []
