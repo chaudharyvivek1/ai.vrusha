@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 92 work logs, 53 benchmark
+**25 design documents, 93 work logs, 53 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 92 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 93 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 53 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -219,4 +219,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-55-facts.md](work/v4-part-55-facts.md) | V4 Part 55 — a checkable answer set, and the 9 items that were wrong |
 | [v4-part-56-identifier.md](work/v4-part-56-identifier.md) | V4 Part 56 — preferring the identifier, and what one question is worth |
 | [v4-part-57-bigger-set.md](work/v4-part-57-bigger-set.md) | V4 Part 57 — a 400-item set, and the first default earned by evidence |
+| [v4-part-58-scope.md](work/v4-part-58-scope.md) | V4 Part 58 — the scope of the identifier bonus, measured |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

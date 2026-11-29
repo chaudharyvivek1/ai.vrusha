@@ -8,6 +8,41 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 132 — V4 Part 58: the scope of the identifier bonus, measured · PR #130
+
+- `vrusha/eval_sets/identifiers.py` — the builder falls back to the first line, so it can run
+  on plain text
+- `tests/test_identifier_set.py` — 4 more tests
+
+**Wave 131 proved the bonus works — on a set built from this project's own documentation — and
+closed with: *a second corpus would be the test.*** This wave ran it.
+
+```
+docs                              items: 400
+examples/corpora/wiki-companies   items: 0
+examples/corpora/bbc-news         items: 0
+```
+
+| corpus | sentences | with an identifier | share |
+|---|---|---|---|
+| **docs (documentation)** | 1,251 | 486 | **38.8%** |
+| wiki-companies | 2,657 | **2** | **0.1%** |
+| bbc-news | 289 | **2** | 0.7% |
+| arxiv-abstracts | 194 | **1** | 0.5% |
+
+**The five natural-prose matches are domain names** — `nearbuy.com`, `fbi.gov`, `github.com` —
+not settings. **The pattern works; the prose has no settings in it.**
+
+**So wave 131's claim is re-stated with its boundary.** It is not *"the identifier bonus improves
+answers"*; it is **"the identifier bonus improves answers when the corpus names settings, flags
+and literals"** — documentation does (38.8%), Wikipedia does not (0.1%), and where it does not
+the bonus is **inert, neither helpful nor harmful**.
+
+**A benchmark's result is only as wide as its corpus.** This wave drew the edge of that width
+rather than leaving it to be assumed.
+
+---
+
 ## Wave 131 — V4 Part 57: a 400-item set, and the first significant result · PR #129
 
 - `vrusha/eval_sets/identifiers.py` — **400 items, every fact cut from the text**
