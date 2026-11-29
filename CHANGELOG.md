@@ -8,6 +8,49 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 160 — Stage 3b: the leakage I nearly shipped · PR #158
+
+- `docs/work/stage3b-leakage.md`
+
+**Stage 3 said its four features carried no signal, and that this ruled out *those features*, not the
+idea of learning.** So this wave added two better ones — IDF-weighted overlap, and "does the passage
+contain the fact".
+
+**The result looked spectacular: 0.225 → 0.620, +0.395.**
+
+**It was leakage.** `has_fact` is `fact in text` — **which is exactly the label.** The model had been
+handed the answer.
+
+**The tell, visible in the weights before anyone checks the accuracy:**
+
+```
+weights [cos, raw_overlap, idf_overlap, has_fact, length]
+        [0.004, -0.012, -0.009, 4.177, 0.052]
+```
+
+**A weight of 4.177 on one feature and ~0.01 on every other. A real signal spreads; a leaked one
+dominates and the rest go to zero.**
+
+**The clean result:**
+
+| ranker | recall@5 | vs cosine |
+|---|---|---|
+| **cosine only** | **0.225** | — |
+| **IDF overlap alone** | **0.290** | **+0.065** |
+| learned (4 clean features) | 0.260 | +0.035 |
+
+**IDF-weighted overlap alone beats cosine by 13 questions of 200 — and beats the learned
+combination.** Raw overlap failed because it measures frequency (`the` counts as much as
+`http.rate_per_host`); IDF measures rarity, which is the signal.
+
+**And the learned model is worse than its best feature** because `length` gets the largest weight
+(0.493) — a spurious correlation fitted on 200 training questions.
+
+**The actionable change: prefer IDF-weighted overlap over raw overlap in the answer selector.**
+Significance is **not** claimed — 13 of 200 has not been through McNemar.
+
+---
+
 ## Wave 159 — Stage 3: a trained reranker, and the weights that explain the null · PR #157
 
 - `docs/work/stage3-trained-reranker.md`, `tests/test_stage3_reranker.py` — 4 tests
