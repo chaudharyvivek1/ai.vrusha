@@ -8,6 +8,41 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 135 — V4 Part 61: the prediction failed · PR #133
+
+- `vrusha/generate/compose.py` — `has_year()` and `year_bonus`
+- `vrusha/answer.py`, `vrusha/config.py` — `query.year_bonus`, **0.0 by default**
+- `tests/test_year_bonus.py` — 5 tests
+
+**Wave 60 predicted, in writing: a year bonus at 49.9% density should produce a significant
+effect, and if it does not, the rule is wrong.**
+
+| year bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.100** | — | — | — |
+| 0.5 | 0.125 | 16 | 26 | **0.16** |
+| 1.0 | 0.128 | 18 | 29 | 0.14 |
+| 2.0 | 0.130 | 18 | 30 | 0.11 |
+
+**Not significant at any weight. Wave 59's rule is falsified as stated.**
+
+**What actually distinguishes the two signals:** the identifier set's questions **ask for a
+setting**, and the bonus surfaces exactly that. The prose set's questions **do not ask for a
+year** — the facts are a mix of numbers and proper nouns, and a year is one arbitrary slice.
+
+> **The corrected rule: density is necessary but not sufficient. A signal must fire on a minority
+> of candidates AND be the thing the question asks for.**
+
+**The first half is measurable before building** — wave 60's table does it in one pass. **The
+second half is not**: it depends on the questions, and the only way to know is to test. **That is
+why wave 60's prediction was worth making and worth losing.**
+
+**"No effect" is not the same as "no evidence":** 30 fixed against 18 broken is a trend in the
+right direction, and p = 0.16 is absence of evidence at this sample size. **A 2,000-item set could
+settle it**, and wave 53's arithmetic says what that costs.
+
+---
+
 ## Wave 134 — V4 Part 60: measure the density before building the signal · PR #132
 
 - `vrusha/eval_sets/density.py` — seven candidate signals measured on three corpora

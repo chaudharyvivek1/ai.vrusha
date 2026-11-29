@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 95 work logs, 55 benchmark
+**25 design documents, 96 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 95 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 96 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -224,4 +224,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-58-scope.md](work/v4-part-58-scope.md) | V4 Part 58 — the scope of the identifier bonus, measured |
 | [v4-part-59-prose-signal.md](work/v4-part-59-prose-signal.md) | V4 Part 59 — the prose signal, and why a bonus that fires on everything ranks nothing |
 | [v4-part-60-density.md](work/v4-part-60-density.md) | V4 Part 60 — measure the density before building the signal |
+| [v4-part-61-falsified.md](work/v4-part-61-falsified.md) | V4 Part 61 — the prediction failed, and that is the result |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

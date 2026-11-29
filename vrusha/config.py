@@ -148,6 +148,10 @@ DEFAULTS: Dict[str, Any] = {
         #: names. Wave 132 measured the identifier bonus at 0.1% of Wikipedia sentences, so
         #: it is inert there; wave 133 measured this one.
         "prose_bonus": 0.0,
+        #: added when a sentence contains a four-digit year. Wave 60 measured it at **49.9%** of
+        #: Wikipedia sentences, inside the band wave 59's rule allows, and predicted it would
+        #: work. **Wave 61 is the test of that prediction.**
+        "year_bonus": 0.0,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its
