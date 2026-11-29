@@ -1,5 +1,5 @@
 {
-  "count": 116,
+  "count": 117,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -304,6 +304,10 @@
     {
       "file": "stage4-gates.md",
       "title": "Stage 4 \u2014 the five gates, and the candidate they reject"
+    },
+    {
+      "file": "stage5-tiebreak.md",
+      "title": "Stage 5 \u2014 the tiebreak, and the conclusion it forces"
     },
     {
       "file": "technical-predicates.md",

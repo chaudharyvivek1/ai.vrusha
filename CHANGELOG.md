@@ -8,6 +8,39 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 162 — Stage 5: the tiebreak, and the conclusion it forces · PR #160
+
+- `docs/work/stage5-tiebreak.md`
+
+**Gate 3 rejected IDF overlap with b = 42, and named the fix: apply IDF only on near-ties, so `b`
+can reach 0.** This wave built it — cosine orders the passages, and within any group whose cosine is
+within 5% of the group's best, IDF reorders.
+
+| ranker | recall@5 | b | c | p |
+|---|---|---|---|---|
+| cosine | **0.370** | — | — | — |
+| **IDF full rerank** (wave 161) | 0.444 | **42** | 61 | 0.076 |
+| **IDF tiebreak** | **0.366** | **5** | 4 | 1.00 |
+
+**The design worked exactly as intended — b fell from 42 to 5 — and the gain fell with it.**
+**+0.074 became −0.004.**
+
+**The sharpest result of this arc:**
+
+> **Restricting IDF to near-ties removed 88% of the damage and 100% of the benefit.** IDF's signal is
+> in the questions where it *disagrees* with cosine — and those are the same questions where it is
+> wrong as often as right.
+
+**Where cosine is uncertain, IDF is also uncertain. The two signals do not complement each other;
+they fail on the same questions.**
+
+**A signal can be made safe by restricting where it fires. It cannot be made useful that way.**
+
+**The next question this points at: a signal that fires where cosine is *confident* — the opposite of
+a tiebreak. Nobody has tested whether one exists.**
+
+---
+
 ## Wave 161 — Stage 4: the five gates, and the candidate they reject · PR #159
 
 - `docs/work/stage4-gates.md`
