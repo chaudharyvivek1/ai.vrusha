@@ -142,3 +142,68 @@ def score(ranked: Sequence[str], relevant: Dict[str, int], k: int) -> dict:
     ideal = sum(1.0 / math.log2(index + 2) for index in range(min(len(relevant), k)))
     return {"recall": recall, "precision": precision, "mrr": reciprocal,
             "ndcg": (dcg / ideal) if ideal else 0.0}
+
+
+# ---------------------------------------------------------------------------
+# Part 41: running a real BEIR set
+# ---------------------------------------------------------------------------
+
+
+def evaluate(store, embedder, cfg: dict, dataset: "BeirSet", *,
+             k: int = 10, limit: int = 0) -> dict:
+    """Ingest a BEIR corpus and score retrieval against its judgements.
+
+    **The one evaluation in this project that does not grade its own homework.**
+    The corpus, the queries and the relevance judgements all come from outside; this
+    function only measures what the retriever does with them.
+
+    `limit` caps the number of judged queries, so a benchmark run can stay inside a
+    time budget while a full run uses all of them.
+    """
+    from ..harvest.fetch import Document
+    from ..ingest import ingest_documents
+    from ..languages import load_registry
+    from ..rules import load_rules
+    from ..store.query import retrieve
+
+    by_id = {row["_id"]: row for row in dataset.corpus}
+    documents = []
+    for row in dataset.corpus:
+        text = ((row.get("title") or "") + "\n\n" + (row.get("text") or "")).strip()
+        documents.append(Document(url=f"beir://{row['_id']}",
+                                  title=row.get("title") or row["_id"],
+                                  status=200, text=text))
+    ingest_documents(documents, store, cfg, load_rules(), load_registry(),
+                     embedder, licence="BEIR", verbose=False)
+
+    # chunk -> the BEIR document it came from
+    chunk_doc = {int(row["chunk_id"]): str(row["url"]).removeprefix("beir://")
+                 for row in store.conn.execute(
+                     "SELECT c.chunk_id, d.url FROM chunks c "
+                     "JOIN documents d ON d.doc_id = c.doc_id WHERE c.active = 1")}
+
+    judged = [query for query in dataset.queries
+              if query["_id"] in dataset.qrels]
+    if limit:
+        judged = judged[:limit]
+
+    totals = {"recall": 0.0, "precision": 0.0, "mrr": 0.0, "ndcg": 0.0}
+    for query in judged:
+        found = retrieve(store, embedder, query["text"], cfg, top_k=k)
+        ranked, seen = [], set()
+        for hit in found.hits:
+            document = chunk_doc.get(hit.chunk_id)
+            if document and document not in seen:      # a document counts once
+                seen.add(document)
+                ranked.append(document)
+        scored = score(ranked, dataset.qrels[query["_id"]], k)
+        for key in totals:
+            totals[key] += scored[key]
+
+    count = max(1, len(judged))
+    return {"dataset": dataset.name, "documents": dataset.documents,
+            "queries_judged": len(judged), "k": k,
+            "recall": totals["recall"] / count,
+            "precision": totals["precision"] / count,
+            "mrr": totals["mrr"] / count,
+            "ndcg": totals["ndcg"] / count}

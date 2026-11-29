@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**24 design documents, 59 work logs, 41 benchmark
+**24 design documents, 60 work logs, 42 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 24 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 59 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 41 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 60 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 42 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -101,6 +101,7 @@ does **not** measure.
 | [39-formula.md](benchmarks/39-formula.md) | Parsing formulas |
 | [40-redact.md](benchmarks/40-redact.md) | Redaction |
 | [41-media.md](benchmarks/41-media.md) | Storing images as chunks |
+| [42-beir-scifact.md](benchmarks/42-beir-scifact.md) | scifact, a real BEIR set |
 
 ## Work logs — the numbered parts
 
@@ -174,3 +175,4 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [second-corpus-arxiv.md](work/second-corpus-arxiv.md) | A corpus that is not Wikipedia |
 | [technical-predicates.md](work/technical-predicates.md) | A predicate set for technical prose |
 | [v3-audit.md](work/v3-audit.md) | V3, audited before V4 starts |
+| [v4-part-41-beir.md](work/v4-part-41-beir.md) | V4 Part 41 — BEIR on a real dataset |
