@@ -13,7 +13,7 @@ the answer quote the right sentence?*
 | | value | source |
 |---|---|---|
 | the answer is in a retrieved chunk | **0.675** | [50](work/v4-part-50-selection.md) |
-| the answer comes out, on a verified fact set | **0.507** | [171](work/wave171-convergence.md) |
+| the answer comes out, on a verified fact set | **0.507** | [55](work/v4-part-55-facts.md), [171](work/wave171-convergence.md) |
 | the answer comes out, 400-item identifier set | **0.195** | [57](work/v4-part-57-bigger-set.md) |
 | the answer comes out, 1,259-item prose set | **0.149** | [62](work/v4-part-62-settled.md) |
 

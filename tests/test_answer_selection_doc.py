@@ -53,8 +53,10 @@ def test_the_page_states_the_measurement_limits():
 
 
 def test_the_page_names_what_is_weak():
+    """Wave 172: the number moved from 0.667 (15 items) to 0.507 (69 items, converged).
+    **The test pins the current number, not the one the page was written with.**"""
     body = _page()
-    assert "0.667" in body
+    assert "0.507" in body
     assert "loses 63%" in body or "0.63" in body
 
 
