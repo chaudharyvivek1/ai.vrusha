@@ -1,5 +1,5 @@
 {
-  "count": 118,
+  "count": 121,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -468,6 +468,18 @@
     {
       "file": "v4-part-73-defaults-verified.md",
       "title": "V4 Part 73 \u2014 every default, verified on the fact set"
+    },
+    {
+      "file": "wave156-training-folder.md",
+      "title": "Wave 156 \u2014 the training folder"
+    },
+    {
+      "file": "wave164-training-record.md",
+      "title": "Wave 164 \u2014 the training record, on one page"
+    },
+    {
+      "file": "wave165-synthesis-updated.md",
+      "title": "Wave 165 \u2014 the synthesis now reflects the arc that tested it"
     },
     {
       "file": "work-register-generated.md",

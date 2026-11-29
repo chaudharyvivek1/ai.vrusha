@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**29 design documents, 118 work logs, 55 benchmark
+**29 design documents, 121 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 29 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 118 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 121 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -251,4 +251,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-71-more-items.md](work/v4-part-71-more-items.md) | V4 Part 71 — doubling the fact set, and the number that moved down |
 | [v4-part-72-bias-check.md](work/v4-part-72-bias-check.md) | V4 Part 72 — did the new facts inflate the bonus? |
 | [v4-part-73-defaults-verified.md](work/v4-part-73-defaults-verified.md) | V4 Part 73 — every default, verified on the fact set |
+| [wave156-training-folder.md](work/wave156-training-folder.md) | Wave 156 — the training folder |
+| [wave164-training-record.md](work/wave164-training-record.md) | Wave 164 — the training record, on one page |
+| [wave165-synthesis-updated.md](work/wave165-synthesis-updated.md) | Wave 165 — the synthesis now reflects the arc that tested it |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |
