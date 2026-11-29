@@ -126,10 +126,19 @@ def ask(
     prose_bonus = float((cfg or {}).get("query", {}).get("prose_bonus", 0.0) or 0.0)
     year_bonus = float((cfg or {}).get("query", {}).get("year_bonus", 0.0) or 0.0)
     proper_bonus = float((cfg or {}).get("query", {}).get("proper_bonus", 0.0) or 0.0)
+    # **question-dependent**: the bonus applies only when the question asks for a number, so it
+    # cannot compete with the identifier bonus on a question that does not.
+    quantity_bonus = float(
+        (cfg or {}).get("query", {}).get("quantity_bonus", 0.0) or 0.0)
+    if quantity_bonus:
+        from .generate.compose import asks_for_quantity
+        if not asks_for_quantity(question):
+            quantity_bonus = 0.0
     composed: ComposedAnswer = compose_answer(
         question, retrieval.hits, cfg, embedder=embedder if semantic else None,
         window=window, identifier_bonus=identifier_bonus, prose_bonus=prose_bonus,
-        year_bonus=year_bonus, proper_bonus=proper_bonus)
+        year_bonus=year_bonus, proper_bonus=proper_bonus,
+        quantity_bonus=quantity_bonus)
     return Answer(
         question=question,
         text=composed.answer or "I do not have this in the store.",

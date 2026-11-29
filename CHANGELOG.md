@@ -8,6 +8,48 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 140 — V4 Part 65: a question-dependent signal · PR #138
+
+- `vrusha/eval_sets/quantity.py` — 600 questions that **ask for a number**, built from the corpus
+- `vrusha/generate/compose.py` — `asks_for_quantity()` and `quantity_bonus`
+- `vrusha/answer.py`, `vrusha/config.py` — `query.quantity_bonus`, **0.0 by default**
+- `tests/test_quantity_signal.py` — 7 tests
+
+**Conditions 2 and 3 of the three-condition rule are about the *pair* (question, signal), so they
+can be engineered.** A bonus that applies **only when the question asks for a number** satisfies
+both by construction — it is **switched off**, not diluted.
+
+| quantity bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.220** | — | — | — |
+| 0.5 | 0.225 | **0** | 3 | 0.25 |
+| 2.0 | 0.227 | 0 | 4 | 0.13 |
+
+**`b = 0` at every weight: it never made an answer worse.**
+
+**Condition 3 verified rather than argued:** on a set whose questions do not ask for a quantity,
+**b = 0, c = 0** — *no difference at all*, because the bonus is switched off before it can act.
+**The first time in this series that a condition was satisfied by construction and the
+construction was verified.**
+
+**Condition 1 still fails, and it is the one that matters:** numbers are on **63.4%** of Wikipedia
+sentences — near the top of the band, so the signal barely reorders anything.
+
+**The lesson:**
+
+| condition | can it be engineered? |
+|---|---|
+| 2. be what the question asks for | **yes** — check the question first |
+| 3. not compete with a better signal | **yes** — switch it off rather than dilute it |
+| **1. fire on a minority** | **no** — a property of the corpus, **it can only be measured** |
+
+**Two of the three are design problems. The third is a measurement problem, and no amount of design
+solves it.**
+
+**And the honest headline: the 0.63 selection loss has not moved since wave 50.**
+
+---
+
 ## Wave 139 — the benchmark ledger: every change, and its direction · PR #137
 
 - `tools/data/ledger.py` — **32 changes**, each with its benchmark, before, after and direction

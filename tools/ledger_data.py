@@ -91,6 +91,10 @@ ROWS: List[Row] = [
         "b=32, c=10, p=0.0012: the one change that actively hurts"),
     Row(138, "the synthesis", "—", "—", "—", "NONE",
         "the three-condition rule, and every limit on one page"),
+    Row(139, "the benchmark ledger", "—", "—", "32 changes, 7 up / 1 down / 5 flat", "NEW",
+        "found tools/data/ was git-ignored, so the file was never committed"),
+    Row(140, "a question-dependent signal", "quantity", "0.220", "0.225", "FLAT",
+        "b=0, c=3, p=0.25; condition 3 solved by design, condition 1 fails at 63.4% density"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}

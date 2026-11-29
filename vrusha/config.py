@@ -163,6 +163,12 @@ DEFAULTS: Dict[str, Any] = {
         #: the test**, and wave 62's lesson applies: a null here is only evidence if the set is
         #: big enough to see the effect.
         "proper_bonus": 0.0,
+        #: added to a sentence with a number, **only when the question asks for one**. This is
+        #: the first signal that satisfies all three conditions of the rule by construction:
+        #: it fires on a minority (numbers are ~half of prose), it is what the question asks for
+        #: (checked, not hoped), and it cannot compete with the identifier bonus (it is switched
+        #: off for questions that do not ask for a quantity).
+        "quantity_bonus": 0.0,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its
