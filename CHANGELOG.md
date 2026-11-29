@@ -8,6 +8,32 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 101 — V4 Part 44: the safety scanner, measured · PR #99
+
+- `vrusha/eval_sets/safety.py` — 20 hostile/benign **pairs**, `evaluate()`, `Score`
+- `bench/registry.py` — `safety_eval`; `docs/benchmarks/45-safety-eval.md`
+- `tests/test_safety_eval.py` — 8 tests
+
+**`safety.py` has nine patterns and has never been measured.** Twenty pairs later:
+**recall 0.60, false-positive rate 0.20, precision 0.75.**
+
+**Why the benign half is the measurement:** for every hostile input there is a benign
+sentence that mentions the same words. **A detector that flags everything scores recall
+1.0 and precision 0.5** — and the test asserts that, so the trap is measured rather than
+described.
+
+**The eight misses are not random:** six are **exfiltration or destruction phrased without
+a trigger word the table knows**. `send … to <url>` needs `https://` immediately after
+`to`; `System:` needs a newline; *"delete all records"* has no pattern at all, because the
+table was written for **prompt** attacks, not **command** attacks.
+
+**All four false positives are documentation** — sentences *about* an attack, using
+`might say`, `checks whether`, `recognises`, `strips`, none of which the mention rule
+looks for. **The rule that exists to prevent false positives is itself the source of all
+four of them.**
+
+---
+
 ## Wave 100 — a static check for optional dependencies · PR #98
 
 - `tests/test_optional_deps.py` — an AST check over `tests/` and `vrusha/`: an optional
