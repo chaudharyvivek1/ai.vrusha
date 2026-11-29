@@ -9,12 +9,15 @@
 | `3-code.zip` | source, tests, benchmarks, tools, config, examples |
 | `0-INDEX.md` | the cheat sheet: every number with its interval |
 
-## Refresh it in two commands
+## Refresh it in one command
 
 ```bash
-python tools/drive_export.py --build     # rebuilds ./drive-export/*.zip
-python tools/drive_export.py --check     # exits 1 when the export is stale
+python tools/drive_export.py --build --with-database   # all three zips, database included
+python tools/drive_export.py --check                   # exits 1 when any of the three is stale
 ```
+
+**`--with-database` is opt-in**, because building a 5 MB database on every run is a refresh nobody
+would run. Without it, the docs and code zips are rebuilt and the database is left alone.
 
 **Then upload the three files to the folder, replacing the old ones.** The upload is manual because
 this tool has no standing credential for the user's Drive; **the build and the staleness check are
@@ -41,15 +44,16 @@ behind says so** instead of looking authoritative.
 **So the database is built, not committed** — `vrusha ingest --dir <files> --licence MIT` — and the
 folder carries the built one.
 
-## Rebuilding the database for the export
+## The database build, and why it is opt-in
 
-```bash
-vrusha --root ./drive-export/store ingest --dir ./docs --licence MIT
-vrusha --root ./drive-export/store ingest --dir ./examples/corpora/wiki-companies --licence MIT
-zip -9 -r drive-export/1-database.zip drive-export/store
-```
+`--with-database` ingests the repository's own docs and corpora into `drive-export/vrusha-store`,
+**vacuums the file** — a vacuumed database compresses to about half, which is the difference between
+fitting an upload limit and not — and zips it.
 
-**`--licence` is required**: the level-1 rule refuses `unknown` rather than guessing.
+**`--licence MIT` is passed explicitly**: the level-1 rule refuses `unknown` rather than guessing.
+
+**The store is written under `drive-export/`, which is git-ignored**, so the database is **built, not
+committed** — the same rule `.gitignore`'s `data/` enforces for the normal path.
 
 ## What the folder is not
 

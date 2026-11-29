@@ -53,3 +53,24 @@ def test_the_sync_document_exists_and_says_how_to_refresh():
     assert "drive_export.py --build" in body
     assert "drive_export.py --check" in body
     assert "built, not committed" in body
+
+
+def test_the_database_build_is_off_unless_asked():
+    """**A refresh that builds a 5 MB database every time is a refresh nobody runs.** It is opt-in:
+    `--with-database`."""
+    import inspect
+    signature = inspect.signature(drive_export.build)
+    assert signature.parameters["with_database"].default is False
+
+
+def test_the_database_zip_is_checked_for_staleness():
+    """`--check` must cover all three zips, or the one that matters most can go stale silently."""
+    source = open(os.path.join(ROOT, "tools", "drive_export.py"), encoding="utf-8").read()
+    assert '("1-database.zip", [])' in source
+
+
+def test_the_database_is_written_under_the_ignored_export_directory():
+    """**Built, not committed** -- the same rule `.gitignore`'s `data/` enforces."""
+    source = open(os.path.join(ROOT, "tools", "drive_export.py"), encoding="utf-8").read()
+    assert 'os.path.join(OUT, "vrusha-store")' in source
+    assert "licence=\"MIT\"" in source or "licence='MIT'" in source
