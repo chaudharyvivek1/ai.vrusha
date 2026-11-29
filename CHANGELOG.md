@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 164 — the training record, on one page · PR #162
+
+- `docs/training/TRAINING-RESULTS.md` — seven stages, four findings, one next step
+
+**The first honest sentence of the page: nothing in the record beat the target.**
+
+```
+current:  0.149  [0.13, 0.17]   on 1,259 questions
+to beat:  > 0.17                with a non-overlapping interval
+```
+
+**The four findings:**
+
+1. **A fake result was caught before it shipped.** Stage 3b produced 0.225 → 0.620; the feature was
+   `fact in text`, which is the label. **The tell was a weight of 4.177 on one feature and ~0.01 on
+   every other** — visible before anyone checks the accuracy.
+2. **The second signal fails where the first one does.** IDF reranking everything: +0.074. Restricted
+   to near-ties: +0.00. **Restricting removed 88% of the damage and 100% of the benefit.**
+3. **A signal can be made safe by restricting where it fires; not useful.** b 42 → 5, gain → zero.
+4. **Gating cannot work, because the errors are diffuse.** Cosine is right **38% of the time where it
+   is least confident**; the three bands are 0.376 / 0.274 / 0.460.
+
+**The one next step: a model that scores every candidate does not need a gate.** A cross-encoder is the
+only direction the record leaves open — and it needs **more than 300 seconds of CPU per run**, which
+is the one thing this environment does not have. **The pairs and the gates are already built.**
+
+**And the record states what it does not claim: every cheap version of the model idea has been tried
+and failed; the expensive one has not been tried.**
+
+---
+
 ## Wave 163 — Stage 6: where the errors live, and why gating cannot find them · PR #161
 
 - `docs/work/stage6-confidence.md`
