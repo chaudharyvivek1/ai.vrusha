@@ -1,5 +1,5 @@
 {
-  "count": 122,
+  "count": 123,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -484,6 +484,10 @@
     {
       "file": "wave167-seam-audit.md",
       "title": "Wave 167 \u2014 re-testing the five blocked seams, and one wall moved"
+    },
+    {
+      "file": "wave169-part79.md",
+      "title": "Part 79 \u2014 the fact set grows to 45, and a guard that counted decimals as identifiers"
     },
     {
       "file": "work-register-generated.md",

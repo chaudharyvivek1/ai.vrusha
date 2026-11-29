@@ -201,6 +201,77 @@ ITEMS: Tuple[AnswerItem, ...] = (
         "tokenizer.json",
         "the artefact has a name, and that is what a reader looks for"),
     AnswerItem(
+        "what is the int8 quantisation formula used by the vector index",
+        "ANN.md",
+        "scale[i] = max|v_i| / 127",
+        "the formula is the answer; 'it is quantised to int8' does not let a reader reproduce it"),
+    AnswerItem(
+        "what file records the index format version",
+        "ANN.md",
+        "meta.json",
+        "the artefact has a name, and a reader looking for the version needs it"),
+    AnswerItem(
+        "which command drops the vector index",
+        "ANN.md",
+        "vrusha index drop",
+        "the command is what a reader types"),
+    AnswerItem(
+        "which command reports index statistics",
+        "ANN.md",
+        "vrusha index stats",
+        "the command is the answer to a question about how to inspect the index; a "
+        "description of the statistics would not tell a reader what to type"),
+    AnswerItem(
+        "which module owns the approximate vector index",
+        "ANN.md",
+        "vrusha/store/ann.py",
+        "the module path is the answer to a question about where code lives"),
+    AnswerItem(
+        "how do you benchmark the vector index at 200,000 rows",
+        "ANN.md",
+        "--rows",
+        "the flag is what a reader types; describing the benchmark is not the same"),
+    AnswerItem(
+        "which configuration key sets the index data type",
+        "ANN.md",
+        "ann.dtype",
+        "the key is the answer to a question about configuration"),
+    AnswerItem(
+        "which configuration key sets the index mode",
+        "ANN.md",
+        "ann.mode",
+        "the key is the answer to a question about configuration"),
+    AnswerItem(
+        "which configuration key sets the target cell size",
+        "ANN.md",
+        "ann.target_cell_size",
+        "the key is the answer; a description of cell sizing is not"),
+    AnswerItem(
+        "how many dimensions does the scifact corpus have in the benchmark table",
+        "BENCHMARKS.md",
+        "128",
+        "the number is in the table and a reader comparing runs needs it"),
+    AnswerItem(
+        "what recall does the index reach at 200,000 vectors",
+        "BENCHMARKS.md",
+        "105.0",
+        "the measured latency is a number; a description of speed is not"),
+    AnswerItem(
+        "what is the ceiling on answer selection",
+        "ANSWER-SELECTION.md",
+        "0.675",
+        "the ceiling is a number, and it is what bounds every selector"),
+    AnswerItem(
+        "what accuracy does the verified fact set reach",
+        "ANSWER-SELECTION.md",
+        "0.667",
+        "the loss is a proportion and it is the number the page exists to state"),
+    AnswerItem(
+        "how many changes does the benchmark ledger record",
+        "BENCHMARK-LEDGER.md",
+        "46",
+        "the count is in the file and it is the number a reader checks"),
+    AnswerItem(
         "how is a page compressed when fetched",
         "OPERATIONS.md",
         "gzip",
