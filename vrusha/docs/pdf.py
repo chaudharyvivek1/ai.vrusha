@@ -88,10 +88,49 @@ def _string(text: str) -> str:
     return _escape("".join(out))
 
 
-def _text_ops(block: Text, x: float, y: float) -> str:
+def wrap(text: str, width: float, size: float) -> List[str]:
+    """Break a paragraph into lines that fit `width` points.
+
+    **Without this, a paragraph is one enormous line.** It runs off the right of the
+    page and a reader clips it -- the text is in the file and invisible, which is the
+    same failure as the `.pptx` writer's missing text colour and the PDF form's missing
+    appearance stream. Found by writing a 180-word paragraph and extracting 35 words.
+
+    The width estimate is Helvetica at roughly 0.5 em per character; it is a heuristic,
+    and it errs narrow so a line does not overrun.
+    """
+    per_char = size * 0.5
+    limit = max(8, int(width / per_char))
+    words = (text or "").split()
+    lines: List[str] = []
+    current = ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if len(candidate) > limit and current:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return lines or [""]
+
+
+def _text_ops(block: Text, x: float, y: float, width: float = 0.0) -> str:
+    """One `Tj` per wrapped line, stepping down by the leading."""
     font = "F4" if block.bold else "F1"
-    return (f"BT /{font} {block.size} Tf {x:.2f} {y:.2f} Td "
-            f"({_string(block.text)}) Tj ET\n")
+    lines = wrap(block.text, width or (PAGE_W - 2 * MARGIN), block.size)
+    ops = [f"BT /{font} {block.size} Tf {x:.2f} {y:.2f} Td {block.size * 1.2:.2f} TL\n"]
+    for line in lines:
+        ops.append(f"({_string(line)}) Tj T*\n")
+    ops.append("ET\n")
+    return "".join(ops)
+
+
+def _text_height(block: Text, width: float) -> float:
+    """How much vertical space a wrapped paragraph needs."""
+    lines = wrap(block.text, width, block.size)
+    return len(lines) * block.size * 1.2
 
 
 def _table_ops(block: Table, x: float, y: float, width: float) -> Tuple[str, float]:
@@ -124,9 +163,10 @@ def _page_ops(page: Page, number: int, total: int) -> str:
     ops = []
     for block in page.blocks:
         if isinstance(block, Text):
+            height = _text_height(block, width)
             y -= block.size + 2
-            ops.append(_text_ops(block, MARGIN, y))
-            y -= block.space_after
+            ops.append(_text_ops(block, MARGIN, y, width))
+            y -= height - block.size + block.space_after
         elif isinstance(block, Table):
             drawn, height = _table_ops(block, MARGIN, y, width)
             ops.append(drawn)

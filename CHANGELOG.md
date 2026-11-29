@@ -8,6 +8,50 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 99 — V4 Part 43: DocVQA-shaped, Phase A closed · PR #97
+
+- `vrusha/docs/read.py` — `read_file()`, `read_folder()`, `summary()`: **the bridge from
+  the document writers to the retriever**, which did not exist
+- `vrusha/docs/pdf.py` — `wrap()`: a paragraph is broken into lines that fit
+- `bench/registry.py` — `docvqa`; `docs/benchmarks/44-docvqa.md`
+- `tests/test_docvqa.py` — 10 tests
+
+**The gap found before any test was written:**
+
+```
+grep -rn "docs\.(docx|xlsx|pdf)" vrusha/ --include=*.py | grep -v "vrusha/docs/"
+  (nothing)
+```
+
+**Nothing connected Phase 1's document readers to the ingest path.** A `.docx` in a folder
+was invisible to the pipeline that was supposed to read it.
+
+**Measured:** 2 files written by this project, read, ingested, and **2 of 2 facts answered**
+— 2,823 characters.
+
+**Two real bugs, both found by the test:**
+
+1. **Ingest rejects a document under 120 words.** A one-line fact in a `.docx` never
+   reaches the retriever — which is the *normal* case for document QA. Pinned by a test,
+   not changed: the floor is a policy decision with a corpus-wide effect.
+2. **The PDF writer did not wrap text.** A 180-word paragraph extracted as **35 words** —
+   drawn as one line, run off the page, clipped by the reader. **The text was in the file
+   and invisible.** Fixed with `wrap()` and `T*` leading: **35 words → 237**.
+
+**Three formats, three "present but invisible" bugs** — `.pptx` text colour (wave 80), PDF
+form appearance streams (wave 82), PDF text wrapping (wave 99). **A writer's output must be
+read back by a reader that was not written for it.**
+
+**CI failed on this PR, and for the third time it was an optional dependency.** CI has no
+PyMuPDF, so the PDF reader returned a reason instead of text and `3 files, 2 read` failed
+there while passing locally. Pillow cost waves 61 and 94; PyMuPDF cost this one. **A
+written lesson without a check is not a check** — what is missing is a CI job that runs the
+suite *without* the optional extras.
+
+**V4 Phase A is closed:** 41 (BEIR), 42 (embedders), 43 (DocVQA-shaped).
+
+---
+
 ## Wave 98 — V4 Part 42: the embedder comparison · PR #96
 
 - `bench/registry.py` — `embedders`: both embedders' throughput, side by side

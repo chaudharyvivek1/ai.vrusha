@@ -1334,6 +1334,52 @@ def bench_embedders() -> Dict[str, float]:
     return numbers
 
 
+def bench_docvqa() -> Dict[str, float]:
+    """Write a document in each format, read it back, and ask a question of it."""
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.docs import docx, pdf, read, xlsx
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import HashEmbedder
+    from vrusha.store.query import retrieve
+
+    filler = ("This paragraph exists to bring the document above the ingest floor. "
+              * 20)
+    folder = tempfile.mkdtemp()
+    document = docx.Document()
+    document.paragraphs.append(docx.paragraph("Revenue was 1,00,000 rupees."))
+    document.paragraphs.append(docx.paragraph(filler))
+    docx.write(document, os.path.join(folder, "r.docx"))
+    page = pdf.Document()
+    page.page().text("The licence gate refuses a page with no licence.")
+    page.page().text(filler)
+    pdf.write(page, os.path.join(folder, "p.pdf"))
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    readings = read.read_folder(folder)
+    ingest_documents([Document(url=f"file://{os.path.basename(item.path)}",
+                               title=os.path.basename(item.path), status=200,
+                               text=item.text) for item in readings if item.ok],
+                     store, cfg, load_rules(), load_registry(), HashEmbedder(64),
+                     licence="MIT", verbose=False)
+    hits = 0
+    for question in ("what was the revenue", "what happens with no licence"):
+        if retrieve(store, HashEmbedder(64), question, cfg, top_k=3).hits:
+            hits += 1
+    counts = read.summary(readings)
+    store.close()
+    return {"files": float(counts["files"]), "read": float(counts["read"]),
+            "chars": float(counts["chars"]), "answered": float(hits)}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1377,6 +1423,7 @@ BENCHMARKS: List[tuple] = [
     ("media", bench_media, "storing images as chunks"),
     ("beir_real", bench_beir_real, "a real BEIR set, when it is on disk"),
     ("embedders", bench_embedders, "two embedders: throughput, side by side"),
+    ("docvqa", bench_docvqa, "a fact inside a generated document, retrieved"),
 ]
 
 
