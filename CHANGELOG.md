@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 168 — PLAN-V5 gets a register · PR #166
+
+- `docs/PLAN-V5.md` — **Part 6, the register**: nine parts, each with a status and a reason
+- `tests/test_plan_v5_register.py` — 5 tests
+
+**V3 had `docs/work/README.md` with 40 rows and a status for each. V4 did not.** V5's parts 74–82
+existed only as prose — **nobody could see progress without reading the whole plan.**
+
+| part | what | status |
+|---|---|---|
+| **74** | the `ocr` seam | `[-]` **closed** — no binary, no root |
+| **75** | the `render` seam | `[-]` **closed** — Chromium is SIGTRAPped on launch |
+| **76** | search backends | `[-]` **closed** — needs an API key |
+| **77** | real PowerPoint | `[ ]` **open** — needs one `.pptx` |
+| **78** | the 7 languages | `[ ]` **open** — needs text in those languages |
+| **79–82** | the slow work and the decision | `[ ]` not started |
+
+**3 closed with a reason · 2 open on user material · 4 not started.**
+
+**Why three are `[-]` and not `[ ]`:** PLAN-V5's own bar says a seam that cannot be measured here is
+**closed as unmeasurable with the reason, not left open**. **An open seam nobody can close is worse
+than a closed one that says why** — it looks like work in progress when it is a wall.
+
+**And the register records that the training arc pre-empted part of 79–82:** it built the pairs and ran
+the gates, so **the gates exist and have rejected things; the questions do not exist.**
+
+**Five tests** assert the register exists, lists every part from 74 to 82, gives every row a status
+marker, gives every `[-]` a reason phrase, and explains why closed is not open.
+
+---
+
 ## Wave 167 — re-testing the five blocked seams · PR #165
 
 - `docs/work/wave167-seam-audit.md` — all five re-tested

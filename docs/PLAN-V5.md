@@ -208,3 +208,32 @@ answer-layer numbers quotable.
 
 **V3 40/40 · V4 complete (8 planned, 36 executed) · 1215 tests · 58 benchmarks · 44 ledger rows ·
 0 open bugs · 5 items blocked on material · 3 on effort · 2 on a decision.**
+
+---
+
+# Part 6 — The register
+
+**Status: `[x]` done · `[~]` partly · `[ ]` not started · `[-]` closed with a reason.**
+
+| part | what | status | where |
+|---|---|---|---|
+| **74** | the `ocr` seam | `[-]` **closed** — no binary, no root | [wave167](work/wave167-seam-audit.md) |
+| **75** | the `render` seam | `[-]` **closed** — Chromium is SIGTRAPped on launch | [wave167](work/wave167-seam-audit.md) |
+| **76** | search backends | `[-]` **closed** — needs an API key | [wave167](work/wave167-seam-audit.md) |
+| **77** | real PowerPoint | `[ ]` **open** — needs one `.pptx` from the user | — |
+| **78** | the 7 languages | `[ ]` **open** — needs text in those languages | — |
+| **79** | `answer_facts` to 86 | `[ ]` not started — ±0.16 → ±0.10 | — |
+| **80** | `answer_facts` to 340 | `[ ]` not started — ±0.05 | — |
+| **81** | a second documentation corpus | `[ ]` not started | — |
+| **82** | the decision on the 63% loss | `[ ]` not started | — |
+
+**3 closed with a reason · 2 open on user material · 4 not started.**
+
+**Why three are `[-]` and not `[ ]`:** PLAN-V5's own bar says *"a seam that cannot be measured here is
+closed as unmeasurable with the reason, not left open."* **An open seam nobody can close is worse than
+a closed one that says why** — it looks like work in progress when it is a wall.
+
+**And the training arc (waves 157–164) pre-empted parts 79–82 in one respect:** it built the pairs
+(3,800 hard rows) and ran the five gates against two candidates. **The gates exist and have rejected
+things; the questions do not exist.** That is why 79 and 80 are still `[ ]` — they need hand-written
+items, not code.
