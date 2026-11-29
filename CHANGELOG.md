@@ -8,6 +8,35 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 112 — a `.pptx` reader · PR #110
+
+- `vrusha/docs/pptx.py` — `read()`: titles, bullets and table rows, in slide order
+- `vrusha/docs/read.py` — `_read_pptx` wired in
+- `bench/registry.py` — the `docvqa` benchmark now covers three formats
+- `tests/test_pptx_read.py` — 7 tests
+
+**Wave 80 built a `.pptx` writer and no reader.** Wave 99 listed `.pptx` in `docs/read.py`'s
+suffixes and then refused it: **`read_file("deck.pptx")` returned "`.pptx` is not a format
+this project reads"** — the suffix was advertised and the format was not. A deck in a folder
+was invisible.
+
+**Measured: 3 files, 3 read, 3 answered** — `.docx`, `.pdf` and `.pptx` in one store.
+
+**Three bugs, and the first two are namespace mistakes:**
+
+1. **The shape is `p:sp` (presentationml); its text runs are `a:t` (drawingml).** Iterating
+   `a:sp` found nothing, so **every title and bullet was missed and only the tables came
+   back** — a reader that silently returns a third of the file and reports success.
+2. `table or None` reached `Deck.add()`, which iterates it → `TypeError`.
+3. **The writer's `• ` prefix is presentation, not content** — a round-trip gave
+   `• Revenue grew 12%` against `Revenue grew 12%`. Stripped in the reader.
+
+**The honest limit:** this reader targets **this writer's subset**. A deck from PowerPoint has
+layouts, placeholders and nested groups, and it has **not been tested against a real
+PowerPoint file**.
+
+---
+
 ## Wave 111 — two CI workflows, and why the pair is the check · PR #109
 
 - `.github/workflows/extras.yml` — installs **every** optional extra and runs the whole suite

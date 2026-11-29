@@ -1337,7 +1337,7 @@ def bench_embedders() -> Dict[str, float]:
 def bench_docvqa() -> Dict[str, float]:
     """Write a document in each format, read it back, and ask a question of it."""
     from vrusha.config import DEFAULTS, ensure_dirs, resolve
-    from vrusha.docs import docx, pdf, read, xlsx
+    from vrusha.docs import docx, pdf, pptx, read, xlsx
     from vrusha.harvest.fetch import Document
     from vrusha.ingest import ingest_documents
     from vrusha.languages import load_registry
@@ -1357,6 +1357,9 @@ def bench_docvqa() -> Dict[str, float]:
     page.page().text("The licence gate refuses a page with no licence.")
     page.page().text(filler)
     pdf.write(page, os.path.join(folder, "p.pdf"))
+    deck = pptx.Deck()
+    deck.add("Licence policy", ["the licence gate refuses a page with no licence", filler])
+    pptx.write(deck, os.path.join(folder, "d.pptx"))
 
     cfg = {key: (dict(value) if isinstance(value, dict) else value)
            for key, value in DEFAULTS.items()}
@@ -1371,7 +1374,8 @@ def bench_docvqa() -> Dict[str, float]:
                      store, cfg, load_rules(), load_registry(), HashEmbedder(64),
                      licence="MIT", verbose=False)
     hits = 0
-    for question in ("what was the revenue", "what happens with no licence"):
+    for question in ("what was the revenue", "what happens with no licence",
+                     "what is the licence policy"):
         if retrieve(store, HashEmbedder(64), question, cfg, top_k=3).hits:
             hits += 1
     counts = read.summary(readings)
