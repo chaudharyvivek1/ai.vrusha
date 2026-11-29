@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**24 design documents, 70 work logs, 48 benchmark
+**24 design documents, 71 work logs, 49 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 24 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 70 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 48 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 71 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 49 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -108,6 +108,7 @@ does **not** measure.
 | [46-heldout.md](benchmarks/46-heldout.md) | Held-out attacks |
 | [47-planted.md](benchmarks/47-planted.md) | Planted facts through compaction |
 | [48-names.md](benchmarks/48-names.md) | Who the extractor finds, by name shape |
+| [49-baseline.md](benchmarks/49-baseline.md) | Vector retrieval against SQLite FTS5 + BM25 |
 
 ## Work logs — the numbered parts
 
@@ -192,3 +193,4 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-45b-normalise.md](work/v4-part-45b-normalise.md) | Normalising before matching — encoding 1/4 → 4/4 |
 | [v4-part-46-planted.md](work/v4-part-46-planted.md) | V4 Part 46 — planted facts, and a verifier that earns its name |
 | [v4-part-47-bias.md](work/v4-part-47-bias.md) | V4 Part 47 — who the extractor finds, by name shape |
+| [v4-part-48-baseline.md](work/v4-part-48-baseline.md) | V4 Part 48 — the baseline table, and V4 closed |

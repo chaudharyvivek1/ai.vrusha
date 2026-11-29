@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 108 — V4 Part 48: the baseline table, and V4 closed · PR #106
+
+- `vrusha/eval_sets/baseline.py` — SQLite **FTS5 + BM25** over the same chunks, and
+  `compare()` scoring both retrievers the same way
+- `bench/registry.py` — `baseline`; `docs/benchmarks/49-baseline.md`
+- `tests/test_baseline.py` — 6 tests
+
+**The question every retrieval project should be forced to answer: is this better than
+`grep`?** The honest form is FTS5 + BM25 — in the standard library's database, no model, and
+the thing anyone would reach for first.
+
+| | recall@5 | ms/query |
+|---|---|---|
+| **vector** (model2vec) | **0.725** | 7.78 |
+| **FTS5 + BM25** | 0.525 | **1.34** |
+
+**+0.20 recall for 5.8× the latency.** Neither column wins alone: on quality the vector
+index earns its place (38% relative); on latency it does not (1.34 ms runs on every
+keystroke). **The honest recommendation is neither "use vrusha" nor "use SQLite"** — use
+FTS5 as a first pass and the vector index to rerank the top 50, a combination **not measured
+here**.
+
+**A deployment without model2vec lands near 0.52 and ties with FTS5** — the strongest
+argument yet for making it the default rather than an extra.
+
+**Two harness errors, both mine:** `load_set("docs-40")` (the set is `docs`) and
+`item.get("document")` (`load_set` returns `Item` objects, not dicts). **I assumed the shape
+instead of reading it** — the same mistake as `embedder.embed()` in wave 98.
+
+---
+
 ## Wave 107 — V4 Part 47: who the extractor finds, by name shape · PR #105
 
 - `vrusha/eval_sets/names.py` — every company checked against its own document, by shape
