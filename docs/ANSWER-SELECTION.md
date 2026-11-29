@@ -118,6 +118,27 @@ Every mechanical set here is built from this project's own text. **The scope is 
 
 ---
 
+## What the training arc added, and what it closed
+
+**Waves 157–164 tested whether a trained selector could improve this page's numbers. The record is
+in [`training/TRAINING-RESULTS.md`](training/TRAINING-RESULTS.md). Four results bear on the rule above:**
+
+| finding | the number |
+|---|---|
+| **IDF-weighted overlap beats raw overlap** | 0.370 → 0.444, but **b = 42** regressions and p = 0.076 — **rejected by the gates** |
+| **restricted to near-ties, it is safe and useless** | b 42 → **5**, gain **+0.074 → −0.004** |
+| **gating on confidence cannot work** | accuracy by band: **0.376 / 0.274 / 0.460** — errors in every band |
+| **a leaked feature produced 0.620** | it was `fact in text` — **the label**, caught by a weight of 4.177 on one feature |
+
+**The rule this page states — fire on a minority, be what the question asks for, do not compete — is
+still correct, and the arc added a fourth condition it did not have:**
+
+> **A second lexical signal has nowhere to fire.** The errors are diffuse across confidence bands, so
+> no gate can put a signal where they are. **A model that scores every candidate does not need a gate**
+> — which is the one direction left, and it needs more than 300 seconds of CPU per run.
+
+---
+
 ## What is known to be weak
 
 | | |

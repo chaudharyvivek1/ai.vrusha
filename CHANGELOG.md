@@ -8,6 +8,35 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 165 — the synthesis page now reflects the arc that tested it · PR #163
+
+- `docs/ANSWER-SELECTION.md` — the training findings added, and a fourth condition
+- `tests/test_answer_selection_doc.py` — 4 more tests
+
+**Wave 138 wrote `ANSWER-SELECTION.md` as the synthesis of fifteen waves. Waves 157–164 then tested
+its claims — and the page still described the state before the tests.**
+
+**A synthesis that ignores the tests of its own claims is a snapshot, not a synthesis.**
+
+**What the page now carries:**
+
+| finding | the number |
+|---|---|
+| **IDF overlap beats raw overlap** | 0.370 → 0.444, but **b = 42** and p = 0.076 — **rejected by the gates** |
+| **restricted to near-ties** | b 42 → **5**, gain **+0.074 → −0.004** — safe and useless |
+| **gating on confidence cannot work** | **0.376 / 0.274 / 0.460** — errors in every band |
+| **a leaked feature produced 0.620** | it was `fact in text` — **the label**, caught by a weight of 4.177 |
+
+**And the page's rule gains a fourth condition it did not have:**
+
+> **A second lexical signal has nowhere to fire.** The errors are diffuse across confidence bands, so
+> no gate can put a signal where they are. **A model that scores every candidate does not need a gate.**
+
+**Four tests assert the page links the record, states the fourth condition, records the rejection, and
+records the leaked feature** — so the synthesis cannot drift from the work that tested it.
+
+---
+
 ## Wave 164 — the training record, on one page · PR #162
 
 - `docs/training/TRAINING-RESULTS.md` — seven stages, four findings, one next step
