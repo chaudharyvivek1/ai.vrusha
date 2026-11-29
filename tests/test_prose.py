@@ -136,3 +136,34 @@ def test_the_suffix_rule_still_fires_inside_a_name():
     organisations = [entity for entity in found if entity.kind == "organisation"]
     assert organisations, "a multi-word name with a suffix lost its kind"
     assert all(len(entity.text.split()) > 1 for entity in organisations)
+
+
+# ---------------------------------------------------------------------------
+# `&` segmentation: a name, or two companies joined by a conjunction
+# ---------------------------------------------------------------------------
+
+
+def test_an_ampersand_in_a_one_word_left_side_is_part_of_the_name():
+    """`Mahindra & Mahindra` is one company. The left side is a single word."""
+    found = [entity.text for entity in prose.extract("Mahindra & Mahindra Limited makes vehicles.")]
+    assert found == ["Mahindra & Mahindra Limited"], found
+
+
+def test_an_ampersand_after_two_words_ends_the_run():
+    """`Tata Steel & Wipro` is two companies. **Breaking is the safe failure** -- two
+    entities rather than one wrong one."""
+    found = [entity.text for entity in prose.extract("Tata Steel & Wipro reported results.")]
+    assert found == ["Tata Steel", "Wipro"], found
+
+
+def test_the_two_word_case_is_also_split():
+    found = [entity.text for entity in prose.extract("Bharat Forge & Jindal Steel rose.")]
+    assert found == ["Bharat Forge", "Jindal Steel"], found
+
+
+def test_the_rule_is_narrow_and_says_so():
+    """The rule separates exactly the cases that were measured; it is not a general
+    solution to `&`, and the code says so."""
+    source = open(prose.__file__, encoding="utf-8").read()
+    assert "one-word left side" in source
+    assert "safe failure" in source

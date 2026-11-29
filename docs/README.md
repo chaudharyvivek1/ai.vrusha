@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 80 work logs, 50 benchmark
+**25 design documents, 81 work logs, 50 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 80 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 81 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 50 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -164,6 +164,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 
 | log | subject |
 |---|---|
+| [ampersand-segmentation.md](work/ampersand-segmentation.md) | `&` segmentation — a name, or two companies |
 | [ci-extras.md](work/ci-extras.md) | Two CI workflows, and why the pair is the check |
 | [conflict-detection.md](work/conflict-detection.md) | Conflict detection — reporting, not resolving |
 | [docs-index.md](work/docs-index.md) | The documentation index, generated |

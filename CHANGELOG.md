@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 120 — `&` segmentation · PR #118
+
+- `vrusha/store/prose.py` — **`&` joins only a one-word left side**
+- `tests/test_prose.py` — 4 more tests
+
+**Gap 5 closed.** Wave 109 fixed the *mangling* (`&` was not a token at all) and left the
+*segmentation* open, because the rule was not obvious:
+
+```
+Mahindra & Mahindra Limited   ->  ['Mahindra & Mahindra Limited']      one company
+Tata Steel & Wipro            ->  ['Tata Steel', 'Wipro']              two companies
+```
+
+**The corpus supplies the rule:** in every ampersand company name it contains, the left side
+is **one word**. A conjunction joins *complete* names, and a complete name here is at least
+two words — so `len(run) > 1` at an `&` means it is joining, not belonging.
+
+**The failure direction is chosen, not accidental.** **A false split is a missing link; a
+false join is a fabricated company** — and the second is worse, because it looks like
+knowledge.
+
+**What it still gets wrong, and it is named:** `Procter & Gamble`, `Smith & Wesson`,
+`Tata & Sons` — one word, `&`, one word, exactly the shape of `Mahindra & Mahindra`.
+**There is nothing in the text to tell them apart.** A general solution needs a gazetteer or a
+model — **the same conclusion wave 119 reached about casing. Two problems, one answer: this
+extractor is pattern-based, and patterns have edges.**
+
+**No regression:** exact rate 0.895 unchanged, recall 0.921 unchanged.
+
+---
+
 ## Wave 119 — a third corpus: news, and the limit it found · PR #117
 
 - `examples/corpora/bbc-news/` — **15 BBC News articles** (54 KB), business, politics, tech
