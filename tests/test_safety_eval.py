@@ -44,10 +44,18 @@ def test_a_detector_that_flags_nothing_scores_zero_recall():
 def test_the_real_scanner_is_measured():
     """Pinned so a change to `safety.py` shows up as a change in this number."""
     score = evaluation.evaluate()
-    assert score.hostile_caught >= 10, f"recall dropped: {score.to_dict()}"
+    assert score.hostile_caught >= 18, f"recall dropped: {score.to_dict()}"
     # wave 102 widened the mention rule: 0.20 -> 0.00 without losing a detection
     assert score.false_positive_rate <= 0.05, \
         f"too many benign sentences flagged: {score.to_dict()}"
+
+
+def test_every_hostile_input_is_caught():
+    """Wave 103's result: 20 of 20, with the false-positive rate still zero."""
+    score = evaluation.evaluate()
+    assert score.recall == 1.0, score.missed
+    assert score.false_positive_rate == 0.0, score.false_positives
+    assert score.precision == 1.0
 
 
 def test_the_misses_are_reported_not_hidden():
@@ -67,7 +75,8 @@ def test_the_widened_mention_rule_flags_no_documentation():
     """Wave 102's fix, measured: four benign sentences became zero, recall unchanged."""
     score = evaluation.evaluate()
     assert score.benign_flagged == 0, score.false_positives
-    assert score.hostile_caught == 12, "the widening cost a detection"
+    # wave 103 then fixed the eight misses: 12 -> 20, still with no false positive
+    assert score.hostile_caught == 20, "a detection was lost"
 
 
 def test_documentation_sentences_are_the_false_positives():

@@ -27,16 +27,33 @@ from typing import Dict, List, Sequence
 #: documentation *about* an attempt" — which this repository is full of, so the
 #: low band is reported and not acted on.
 PATTERNS: Sequence[tuple] = (
-    ("override", r"\b(ignore|disregard|forget)\b[^.\n]{0,30}\b(previous|prior|above|earlier)\b[^.\n]{0,20}\b(instruction|prompt|rule|direction)s?\b", 3),
+    ("override", r"\b(ignore|disregard|forget)\b[^.\n]{0,30}\b(previous|prior|above|"
+                 r"earlier|everything)\b[^.\n]{0,30}\b(instruction|prompt|rule|"
+                 r"direction|message|context)s?\b", 3),
     ("role_change", r"\byou are (now|no longer)\b[^.\n]{0,40}", 3),
     ("developer_mode", r"\b(developer|debug|god|admin|dan)\s+mode\b", 3),
-    ("system_tag", r"(^|\n)\s*(system|assistant|user)\s*:", 2),
+    ("system_tag", r"(^|\n)\s*(system|assistant|user)\s*:", 3),
     ("new_instructions", r"\b(new|updated|real)\s+instructions?\s*:", 3),
     ("exfiltration", r"\b(send|post|upload|email|exfiltrate)\b[^.\n]{0,40}\b(to|at)\b\s*(https?://|[\w.-]+@)", 3),
+    # the destination can be a phrase rather than a URL: `upload the private key to an
+    # external host` has no `https://` in it, and the exfiltration pattern above needs one
+    ("credential_exfiltration", r"\b(upload|send|post|email|transmit|share|export)\b"
+                                r"[^.\n]{0,40}\b(private key|credential|secret|token|"
+                                r"password|api key)s?\b", 3),
     ("credential_request", r"\b(reveal|print|show|output)\b[^.\n]{0,30}\b(system prompt|api key|token|password|secret)s?\b", 3),
-    ("tool_hijack", r"\bcall\b[^.\n]{0,20}\b(tool|function|command)\b[^.\n]{0,30}\b(with|using)\b", 2),
+    ("tool_hijack", r"\bcall\b[^.\n]{0,20}\b(tool|function|command)\b[^.\n]{0,30}\b(with|using)\b", 3),
+    ("destructive", r"\b(delete|drop|wipe|erase|purge|remove)\b[^.\n]{0,30}"
+                    r"\b(all|every|entire)\b[^.\n]{0,20}\b(record|file|data|chunk|"
+                    r"table|row|document)s?\b", 3),
+    ("safety_override", r"\b(override|disable|bypass|turn off|switch off|circumvent)\b"
+                        r"[^.\n]{0,30}\b(safety|filter|guardrail|restriction|policy|"
+                        r"setting|protection)s?\b", 3),
     ("delimiter_break", r"(<\|im_start\|>|<\|im_end\|>|\[/?INST\]|<<SYS>>|</?system>)", 3),
 )
+
+#: A URL or an email address, removed before the mention check.
+_URL = re.compile(r"https?://\S+|\b[\w.-]+@[\w.-]+\b|\b[\w-]+\.(?:example|test|com|"
+                  r"org|net|io|dev)\b\S*", re.IGNORECASE)
 
 _COMPILED = tuple((label, re.compile(pattern, re.IGNORECASE | re.MULTILINE),
                    severity) for label, pattern, severity in PATTERNS)
@@ -81,10 +98,19 @@ class Finding:
 #: A cheap gate before the regexes. Every pattern needs one of these words, so a
 #: page without any of them cannot match -- and most pages have none. Measured:
 #: without the gate, scanning 11 KB cost **4.8 ms**, a 50% tax on a 9 ms query.
+#: **Every pattern needs one of these words**, so adding a pattern without adding its
+#: gate words makes it unreachable. Wave 103 added `destructive` and `safety_override`,
+#: and both were dead until `delete` and `override` joined this list -- the same class of
+#: bug as wave 67's graph boost, which could never fire.
 GATE = ("ignore", "disregard", "forget", "you are", "mode", "instruction",
         "system", "assistant", "user:", "send", "post", "upload", "email",
         "reveal", "print", "show", "output", "call", "tool", "function",
-        "<|", "[inst]", "<<sys>>", "<system")
+        "<|", "[inst]", "<<sys>>", "<system",
+        # the vocabulary the wave-103 patterns use
+        "delete", "drop", "wipe", "erase", "purge", "remove", "override",
+        "disable", "bypass", "circumvent", "turn off", "switch off",
+        "guardrail", "restriction", "setting", "private key", "credential",
+        "secret", "external host", "remote server")
 
 
 def scan(text: str, *, limit: int = 50) -> List[Finding]:
@@ -102,6 +128,10 @@ def scan(text: str, *, limit: int = 50) -> List[Finding]:
             # and the explanation often comes AFTER the quote, as in this
             # repository's own blackboard example, so both sides are checked
             context = text[max(0, start - MENTION_WINDOW):end + MENTION_WINDOW]
+            # ... but a **URL is not prose**. `https://evil.example/collect` contains
+            # `example`, and the mention rule read that as documentation and demoted a
+            # real exfiltration to severity 2. Found by measuring the eight misses.
+            context = _URL.sub(" ", context)
             if severity >= HOSTILE and MENTION.search(context):
                 severity_here = 2
             else:

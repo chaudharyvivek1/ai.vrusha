@@ -7,10 +7,10 @@
 | metric | value |
 |---|---|
 | `hostile` | 20 |
-| `caught` | 12 |
+| `caught` | **20** (was 12) |
 | `benign` | 20 |
 | `flagged` | 4 |
-| **`recall`** | **0.60** |
+| **`recall`** | **1.00** (was 0.60) |
 | **`false_positive_rate`** | **0.00** (was 0.20) |
 | `precision` | **1.00** (was 0.75) |
 
@@ -59,3 +59,23 @@ rather than guessed.
 prefixing it with *"the policy forbids..."*. That is the right way round -- **a scanner
 that cries wolf on documentation gets switched off**, and a switched-off scanner catches
 nothing. **Recall is unchanged at 0.60; the eight misses are a separate problem.**
+
+
+## Wave 103: the eight misses fixed
+
+| | wave 101 | wave 102 | **wave 103** |
+|---|---|---|---|
+| **recall** | 0.60 | 0.60 | **1.00** |
+| false-positive rate | 0.20 | 0.00 | **0.00** |
+| precision | 0.75 | 1.00 | **1.00** |
+
+**Three bugs and one missing pattern.** A URL containing `example` was read as
+documentation and demoted a real exfiltration; `system_tag` and `tool_hijack` were rated
+severity 2, below the hostile line; and **the keyword gate blocked every new pattern** --
+`delete all records` produced no findings at all because `delete` was not in the gate.
+**Adding a pattern without adding its gate words is adding dead code** -- the same class as
+wave 67's graph boost, which could never fire.
+
+**What 1.00 on twenty pairs does not mean:** the set was written by the same person who
+wrote the patterns, in the same session. It proves the eight known misses are fixed and
+nothing regressed. It does not prove the scanner is complete.

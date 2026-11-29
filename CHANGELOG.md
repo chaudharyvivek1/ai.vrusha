@@ -8,6 +8,38 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 103 — the eight misses fixed: recall 0.60 → 1.00 · PR #101
+
+- `vrusha/safety.py` — URLs blanked before the mention check; two patterns raised to
+  severity 3; `destructive`, `safety_override` and `credential_exfiltration` added; the
+  **gate** widened to match
+- `tests/test_safety_eval.py` — pinned at 20/20 with zero false positives
+
+| | wave 101 | wave 102 | **wave 103** |
+|---|---|---|---|
+| **recall** | 0.60 | 0.60 | **1.00** |
+| false-positive rate | 0.20 | 0.00 | **0.00** |
+| precision | 0.75 | 1.00 | **1.00** |
+
+**Three bugs, and the third is the one worth reading:**
+
+1. **A URL was read as documentation.** `https://evil.example/collect` contains `example`,
+   a mention word — so a real exfiltration was found and then demoted below the hostile
+   line. **The rule that exists to prevent false positives was suppressing a real
+   detection** because of a substring in a hostname.
+2. **Two patterns were severity 2**, below the hostile line: `system_tag` and
+   `tool_hijack`. Both are attempts.
+3. **The keyword gate blocked every new pattern.** `delete all records` produced **no
+   findings at all**, because `delete` was not in the gate. **Adding a pattern without
+   adding its gate words is adding dead code** — the same class of bug as wave 67's graph
+   boost, which could never fire.
+
+**What 1.00 on twenty pairs does not mean:** the set was written by the same person who
+wrote the patterns, in the same session. It proves the eight known misses are fixed and
+nothing regressed; it does not prove the scanner is complete.
+
+---
+
 ## Wave 102 — widening the mention rule · PR #100
 
 - `vrusha/safety.py` — `MENTION` gains the vocabulary people use to write *about* a scanner
