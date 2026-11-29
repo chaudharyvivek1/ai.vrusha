@@ -68,3 +68,37 @@ def test_the_page_has_no_placeholder_text():
     body = _page()
     for marker in ("TODO", "FIXME", "XXX", "TBD"):
         assert marker not in body, marker
+
+
+# ---------------------------------------------------------------------------
+# wave 165: the page must reflect the training arc, not just the wave it was written in
+# ---------------------------------------------------------------------------
+
+
+def test_the_page_links_the_training_record():
+    """Wave 138 wrote this page; waves 157-164 tested it. **A synthesis that ignores the tests of
+    its own claims is a snapshot, not a synthesis.**"""
+    body = open(os.path.join(ROOT, "docs", "ANSWER-SELECTION.md"), encoding="utf-8").read()
+    assert "training/TRAINING-RESULTS.md" in body
+
+
+def test_the_page_states_the_fourth_condition():
+    """The rule had three conditions; the arc added a fourth."""
+    body = open(os.path.join(ROOT, "docs", "ANSWER-SELECTION.md"), encoding="utf-8").read()
+    assert "nowhere to fire" in body
+    assert "does not need a gate" in body
+
+
+def test_the_page_records_the_rejection():
+    """IDF overlap looked like an improvement and was rejected — that belongs on this page."""
+    body = open(os.path.join(ROOT, "docs", "ANSWER-SELECTION.md"), encoding="utf-8").read()
+    assert "b = 42" in body
+    assert "rejected by the gates" in body
+
+
+def test_the_page_records_the_leaked_feature():
+    """**The most useful single number in the training arc**: a weight of 4.177 that meant the
+    feature was the label."""
+    body = open(os.path.join(ROOT, "docs", "ANSWER-SELECTION.md"), encoding="utf-8").read()
+    assert "4.177" in body
+    assert "the label" in body
