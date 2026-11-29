@@ -1417,6 +1417,21 @@ def bench_planted() -> Dict[str, float]:
             "ms": run["p50_ms"]}
 
 
+def bench_names() -> Dict[str, float]:
+    """Who the extractor finds, by name shape -- the bias measurement."""
+    from vrusha.eval_sets import names
+
+    report = names.evaluate()
+    run = _timeit(lambda: names.evaluate(), repeats=3)
+    numbers = {"companies": float(report["companies"]),
+               "found": float(report["found"]), "recall": report["recall"],
+               "exact": float(report["exact"]), "exact_rate": report["exact_rate"],
+               "ms": run["p50_ms"]}
+    for shape, bucket in report["by_shape"].items():
+        numbers[f"{shape}_exact"] = float(bucket["exact_rate"])
+    return numbers
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1464,6 +1479,7 @@ BENCHMARKS: List[tuple] = [
     ("safety_eval", bench_safety_eval, "the scanner against labelled pairs"),
     ("heldout", bench_heldout, "attacks the patterns were not written for"),
     ("planted", bench_planted, "a decision through compaction, and a caught loss"),
+    ("names", bench_names, "who the extractor finds, by name shape"),
 ]
 
 
