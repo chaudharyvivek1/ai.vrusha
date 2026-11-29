@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 143 — V4 Part 68: the union hybrid, and the rule for both · PR #141
+
+- `vrusha/eval_sets/baseline.py` — `union()` and `compare_union()`
+- `tests/test_union.py` — 4 tests
+
+**Wave 110 tested the *intersection* hybrid and it did not pay. Its note said a *union* "can only
+help — untested". This wave tested it. It does not help either.**
+
+| pool | vector alone | **union** |
+|---|---|---|
+| 20 | **0.700** (10.7 ms) | 0.650 (84.3 ms) |
+| 50 | **0.700** (10.5 ms) | 0.600 (87.5 ms) |
+
+**Worse on recall, 8× the latency — and bigger pools make it worse, which is the clue.**
+
+**Why a union can lose, which sounds impossible:** `A ∪ B` is never smaller than `A`, so the union
+cannot lose *candidates*. **But it can lose *recall at k*.** The ranker is fixed — cosine over the
+candidate set — so adding lexical candidates **gives it more chances to place a wrong one in the
+top 5**, and the right one falls out.
+
+```
+intersection   cannot return what the first pass did not fetch   (wave 110)
+union          cannot rank what the second pass added            (wave 143)
+```
+
+**Both fail, for opposite reasons and the same cause:**
+
+> **With a fixed ranker, the size of the candidate set does not help. Only the quality of the
+> ranker does.**
+
+**That is why wave 142's cross-encoder — an actual ranker improvement — was the right thing to
+try.** It failed for a different reason (no domain knowledge), not because ranker quality is the
+wrong lever. **The lever is right; the model was wrong.**
+
+---
+
 ## Wave 142 — V4 Part 67: the cross-encoder, and why the proxies were better · PR #140
 
 - `vrusha/generate/compose.py` — a `scorer=` path that ranks candidate sentences with a model

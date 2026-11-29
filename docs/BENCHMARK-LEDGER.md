@@ -9,12 +9,12 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | outcome | changes | meaning |
 |---|---|---|
 | **UP** | **7** | the measured number moved in the right direction |
-| **DOWN** | **2** | it moved in the wrong direction |
+| **DOWN** | **3** | it moved in the wrong direction |
 | flat | 6 | measured, and it did not move |
 | new | 11 | the change *added* a measurement rather than moving one |
 | — | 10 | no benchmark effect (a fix, a document, a guard) |
 
-**36 changes.** Of the 15 that moved or could have moved a benchmark: **7 up, 2 down, 6 flat.**
+**37 changes.** Of the 16 that moved or could have moved a benchmark: **7 up, 3 down, 6 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -60,6 +60,7 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 140 | a question-dependent signal | `quantity` | 0.220 | 0.225 | flat | b=0, c=3, p=0.25; condition 3 solved by design, condition 1 fails at 63.4% density |
 | 141 | the shape of a right answer | `—` | — | cites 3-6 chunks; 982 vs 1024 chars | new | two hypotheses eliminated: not single-chunk, not dilution |
 | 142 | the cross-encoder for selection | `answer_facts` | 0.733 | 0.333 | **DOWN** | b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge |
+| 143 | the union hybrid for retrieval | `baseline` | 0.700 | 0.650 | **DOWN** | 8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates |
 
 ---
 
@@ -69,6 +70,7 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 |---|---|---|---|
 | 137 | the proper-noun bonus | **0.193 → 0.138** | b=32, c=10, p=0.0012: the one change that actively hurts |
 | 142 | the cross-encoder for selection | **0.733 → 0.333** | b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge |
+| 143 | the union hybrid for retrieval | **0.700 → 0.650** | 8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates |
 
 **One row, and it is the most useful one in the file.** The proper-noun bonus was in the density band the rule allows, and it cost 32 questions against 11 — **the condition the rule was missing**.
 
