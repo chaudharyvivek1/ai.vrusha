@@ -224,3 +224,112 @@ def compare_hybrid(store, embedder, cfg: dict, questions: Sequence[dict], *,
             "vector_ms": round(seconds["vector"] * 1000 / count, 2),
             "baseline_ms": round(seconds["baseline"] * 1000 / count, 2),
             "hybrid_ms": round(seconds["hybrid"] * 1000 / count, 2)}
+
+
+def union(store, embedder, cfg: dict, question: str, *, k: int = 5,
+          pool: int = 50) -> List[int]:
+    """**Both retrievers propose, and the fused score decides.** Candidates are the *union*.
+
+    Wave 110 tested the **intersection** hybrid — FTS5 first, the embedder reranks — and it did
+    not pay: at every pool size it either matched the vector path at 6x the cost or lost recall
+    outright. **The reason was structural: a reranker cannot return what the first pass did not
+    fetch.**
+
+    **A union has the opposite property.** `A ∪ B` is never smaller than `A`, so the candidate
+    set of the union is **at least** the better half's — the only question is whether the ordering
+    can find the right one inside `k`.
+
+    **Wave 143 measured it, and the answer is no: 0.700 → 0.650 (pool 20) and 0.600 (pool 50), at
+    8x the latency.**
+
+    **The ranker is fixed and the candidate set grew, so more candidates means more chances to
+    displace the right one.** A union cannot lose *candidates*; it can lose *recall at k*.
+
+    **The two hybrids fail for opposite reasons and the same cause:**
+
+        intersection   cannot return what the first pass did not fetch   (wave 110)
+        union          cannot rank what the second pass added            (wave 143)
+
+    **With a fixed ranker, the size of the candidate set does not help — only the quality of the
+    ranker does.**
+    """
+    import numpy as np
+
+    from ..store.query import retrieve
+
+    index = Index.build(store)
+    lexical = index.search(question, k=pool)
+    semantic = [hit.chunk_id for hit in
+                retrieve(store, embedder, question, cfg, top_k=pool).hits]
+
+    # **the union, keeping order**: lexical first because it is cheap, then anything new
+    candidates: List[int] = []
+    seen: set = set()
+    for chunk in list(lexical) + list(semantic):
+        if chunk not in seen:
+            seen.add(chunk)
+            candidates.append(int(chunk))
+    if not candidates:
+        return []
+
+    rows = store.conn.execute(
+        "SELECT chunk_id, text FROM chunks WHERE chunk_id IN "
+        f"({','.join('?' * len(candidates))}) AND active = 1",
+        candidates).fetchall()
+    if not rows:
+        return []
+    texts = [row["text"] for row in rows]
+    ids = [int(row["chunk_id"]) for row in rows]
+    matrix = embedder.encode(texts)
+    query = embedder.encode_one(question)
+    scores = matrix @ query
+    order = np.argsort(-scores)[:k]
+    return [ids[int(position)] for position in order]
+
+
+def compare_union(store, embedder, cfg: dict, questions: Sequence[dict], *,
+                  k: int = 5, pool: int = 50) -> Dict[str, object]:
+    """Vector alone against the union, on the same questions."""
+    import time
+
+    from ..store.query import retrieve
+
+    chunk_doc = {int(row["chunk_id"]): int(row["doc_id"])
+                 for row in store.conn.execute(
+                     "SELECT chunk_id, doc_id FROM chunks WHERE active = 1")}
+    wanted = {}
+    for row in store.conn.execute("SELECT doc_id, url, title FROM documents"):
+        wanted[str(row["url"])] = int(row["doc_id"])
+        wanted[str(row["title"])] = int(row["doc_id"])
+
+    def _doc_id(item) -> int:
+        document = (item.get("document", "") if isinstance(item, dict)
+                    else getattr(item, "document", ""))
+        return wanted.get(str(document), -1)
+
+    def _question(item) -> str:
+        return (item["question"] if isinstance(item, dict)
+                else getattr(item, "question", ""))
+
+    totals = {"vector": 0, "union": 0}
+    seconds = {"vector": 0.0, "union": 0.0}
+    for item in questions:
+        target, question = _doc_id(item), _question(item)
+        started = time.perf_counter()
+        hits = retrieve(store, embedder, question, cfg, top_k=k).hits
+        seconds["vector"] += time.perf_counter() - started
+        if any(chunk_doc.get(hit.chunk_id) == target for hit in hits):
+            totals["vector"] += 1
+
+        started = time.perf_counter()
+        found = union(store, embedder, cfg, question, k=k, pool=pool)
+        seconds["union"] += time.perf_counter() - started
+        if any(chunk_doc.get(chunk) == target for chunk in found):
+            totals["union"] += 1
+
+    count = max(1, len(questions))
+    return {"questions": len(questions), "k": k, "pool": pool,
+            "vector_recall": round(totals["vector"] / count, 3),
+            "union_recall": round(totals["union"] / count, 3),
+            "vector_ms": round(seconds["vector"] * 1000 / count, 2),
+            "union_ms": round(seconds["union"] * 1000 / count, 2)}

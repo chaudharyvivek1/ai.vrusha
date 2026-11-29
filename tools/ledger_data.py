@@ -100,6 +100,8 @@ ROWS: List[Row] = [
         "two hypotheses eliminated: not single-chunk, not dilution"),
     Row(142, "the cross-encoder for selection", "answer_facts", "0.733", "0.333", "DOWN",
         "b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge"),
+    Row(143, "the union hybrid for retrieval", "baseline", "0.700", "0.650", "DOWN",
+        "8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
