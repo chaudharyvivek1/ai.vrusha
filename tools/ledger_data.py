@@ -114,6 +114,8 @@ ROWS: List[Row] = [
     Row(147, "did the new facts inflate the bonus?", "answer_facts", "c=1 of 15", "c=2 of 31",
         "NONE",
         "the same 6.5% proportion: doubling the set doubled the fix, and b=0 again"),
+    Row(148, "the last default, verified", "answer_facts", "0.613", "0.613", "NONE",
+        "year_bonus is b=0, c=0 on documentation: 1.1% density, inert as predicted"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}

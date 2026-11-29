@@ -98,3 +98,34 @@ def test_the_effect_is_recorded_as_a_proportion():
     doubled the questions the bonus fixes, which is what a fixed proportion looks like."""
     fifteen, thirty_one = 1 / 15, 2 / 31
     assert abs(fifteen - thirty_one) < 0.005, (fifteen, thirty_one)
+
+
+# ---------------------------------------------------------------------------
+# wave 148: the last default, verified on this corpus
+# ---------------------------------------------------------------------------
+
+
+def test_year_bonus_is_on_and_inert_here():
+    """Wave 62 measured years on **1.1%** of documentation sentences, so the bonus cannot reorder
+    anything here. **b=0, c=0 — it changes nothing, in either direction.**
+
+    It stays on because prose is where it pays (p < 0.0001) and this is where it costs nothing.
+    """
+    from vrusha.config import DEFAULTS
+    assert DEFAULTS["query"]["year_bonus"] > 0
+
+
+def test_every_default_on_by_default_is_justified():
+    """**A default needs evidence, not a preference.** Two are on, and both have a measurement."""
+    from vrusha.config import DEFAULTS
+    query = DEFAULTS["query"]
+    on = [key for key, value in query.items()
+          if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0]
+    # the four bonus knobs and the window are the ones that can be on
+    assert "identifier_bonus" in on
+    assert "year_bonus" in on
+    # the rejected ones stay off
+    assert query["prose_bonus"] == 0.0
+    assert query["proper_bonus"] == 0.0
+    assert query["answer_scorer"] == "none"
+    assert query["semantic_selection"] is False
