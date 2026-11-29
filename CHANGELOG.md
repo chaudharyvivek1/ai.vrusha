@@ -8,6 +8,46 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 122 — the bug hunt: `DEFAULTS` had two dead blocks · PR #120
+
+- `vrusha/config.py` — **`"harvest"` and `"extract"` were each defined twice**; merged, and all
+  eight harvest settings restored
+- `vrusha/docs/pdf.py` — `for field in fields` shadowed `dataclasses.field`
+- `vrusha/store/chunk.py`, `vrusha/store/prose.py`, `vrusha/eval_sets/beir.py` — dead
+  variables and an ambiguous `l`
+- `tests/test_config_defaults.py` — 5 tests
+
+**The method:** not "read everything" — that finds what you happen to look at. `ruff --select
+E,F` produced **426 findings**; 373 were line-too-long and 26 unused imports. The classes that
+can be *bugs* were 11, and one of them was serious.
+
+**The bug:**
+
+```python
+"harvest": { "max_pages": 40, … },   # line 51
+"harvest": { "render": … },          # line 129 — Python keeps this one
+```
+
+```
+DEFAULTS["harvest"]  ->  ['render']    # max_pages, max_depth, same_domain,
+                                       # min_words, search_results, extractor: gone
+```
+
+**Nothing crashed**, because every reader used `.get(key, default)` — which is exactly why it
+survived. **A broken config schema that nobody reads is still a broken schema**: it is the file
+a user edits and the file `--help` describes.
+
+**My own rename then broke nine tests**, because the f-string lines used a different indentation
+than my replacement assumed. **The tests caught it in one run** — the whole argument for having
+23 tests on a PDF writer.
+
+**What the linters cannot find:** a wrong number in a default, a gate on the wrong path, an
+idempotent-looking function that is not, a test that measures nothing, a corpus that cannot
+exercise the code. **Every one of those was found by a measurement.** The linter found the bug
+no measurement would have. **Both are needed.**
+
+---
+
 ## Wave 121 — gap 1 was not a gap · PR #119
 
 - `tests/test_gitignore.py` — 4 tests

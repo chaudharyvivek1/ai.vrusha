@@ -166,7 +166,6 @@ def evaluate(store, embedder, cfg: dict, dataset: "BeirSet", *,
     from ..rules import load_rules
     from ..store.query import retrieve
 
-    by_id = {row["_id"]: row for row in dataset.corpus}
     documents = []
     for row in dataset.corpus:
         text = ((row.get("title") or "") + "\n\n" + (row.get("text") or "")).strip()
