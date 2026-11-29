@@ -1,5 +1,5 @@
 {
-  "count": 127,
+  "count": 128,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -504,6 +504,10 @@
     {
       "file": "wave174-part80.md",
       "title": "Part 80 \u2014 110 items, and the falls are a corpus effect"
+    },
+    {
+      "file": "wave175-per-document.md",
+      "title": "Per document \u2014 the spread is in retrieval, and it is enormous"
     },
     {
       "file": "work-register-generated.md",
