@@ -8,6 +8,43 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 116 — the 120-word floor · PR #114
+
+- `vrusha/harvest/gates.py` — `gate_size(..., explicit=False)` reads
+  `quality.min_words_explicit` (default **5**) when a person chose the file
+- `vrusha/ingest.py` / `vrusha/cli.py` — `explicit=True` travels from `ingest --dir` down to
+  the gate; `harvest` keeps 120
+
+**Gap 4 closed.** A one-line document was refused:
+
+```
+stored    0 document(s)
+rejected  1
+    1  size: 6 words, minimum 120
+```
+
+`Revenue was 1,00,000 rupees.` is a document — a receipt, a form with one field, a one-line
+memo — and the pipeline would not store it. **The floor is correct where it was written**:
+it rejects navigation chrome on a **crawled page**. It was being applied to files a person
+had explicitly chosen, where none of those things can occur.
+
+| path | floor |
+|---|---|
+| `vrusha harvest` (crawled) | **120 words** — unchanged |
+| `vrusha ingest --dir` (chosen) | **5 words** |
+
+**Every other gate still applies to an explicit ingest** — licence, secrets, language. Only
+the *boilerplate* floor is relaxed, because it is the only one whose premise is false for a
+chosen file. **A 1-word file is still refused.**
+
+**Two mistakes on the way:** I first put `explicit=True` in `cmd_harvest` — the crawl path,
+which would have disabled the defence the floor provides — and then found that `cmd_ingest`
+calls `ingest_paths`, not `ingest_documents`. **The failing test was the only thing that
+showed me the call chain**; two similarly-named functions with one a wrapper invites exactly
+that mistake.
+
+---
+
 ## Wave 115 — the CLI end to end, and the bug it found · PR #113
 
 - `tests/test_cli_e2e.py` — 10 tests: `doctor`, `ingest`, the database path, `query`,
