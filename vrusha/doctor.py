@@ -18,8 +18,17 @@ from .languages import load_registry
 from .rules import load_rules
 
 
-def _check(name: str, ok: bool, detail: str, consequence: str = "") -> dict:
-    return {"name": name, "ok": ok, "detail": detail, "consequence": consequence}
+def _check(name: str, ok: bool, detail: str, consequence: str = "",
+           optional: bool = False) -> dict:
+    """One line of the report.
+
+    `optional` matters for the **exit code**, not the display: a machine without `torch`
+    is a healthy machine for searching, and `vrusha doctor && next-step` must not stop
+    because an extra is absent. Found by the end-to-end CLI test in wave 115, which
+    asserted exit 0 on a healthy box and got 1.
+    """
+    return {"name": name, "ok": ok, "detail": detail, "consequence": consequence,
+            "optional": optional}
 
 
 def run_doctor(cfg: dict) -> List[dict]:
@@ -53,10 +62,12 @@ def run_doctor(cfg: dict) -> List[dict]:
         cuda = torch.cuda.is_available()
         detail = f"{torch.__version__}" + (" (cuda)" if cuda else " (cpu)")
         checks.append(_check("torch", True, detail,
-                             "" if cuda else "CPU training is a demonstration, not a build"))
+                             "" if cuda else "CPU training is a demonstration, not a build",
+                             optional=True))
     except ImportError:
         checks.append(_check("torch", False, "not installed",
-                             "harvest/store/query/tokenize work; train and generate do not"))
+                             "harvest/store/query/tokenize work; train and generate do not",
+                             optional=True))
 
     try:
         import tokenizers

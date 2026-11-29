@@ -52,7 +52,9 @@ vrusha doctor
   [ok  ] store            not created yet
 ```
 
-`[FAIL]` on `torch` is normal and does not block anything you need.
+`[FAIL]` on `torch` is normal and does not block anything you need — **and the command
+still exits 0**, so `vrusha doctor && vrusha ingest …` works on a machine without it. Only a
+*required* check failing (python, sqlite, numpy) makes `doctor` exit 1.
 
 ## 4. Put something in it
 
