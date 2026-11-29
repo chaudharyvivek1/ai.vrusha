@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 147 — V4 Part 72: did the new facts inflate the bonus? No · PR #145
+
+- `tests/test_answer_facts.py` — 2 tests, and the measurement recorded
+
+**Wave 71 named the risk: eight of sixteen new facts are identifiers, and identifiers are what the
+identifier bonus prefers.** This is the check.
+
+| | items | bonus off | bonus on | b | c | p |
+|---|---|---|---|---|---|---|
+| **wave 130** | 15 | 0.667 | 0.733 | **0** | **1** | 1.00 |
+| **wave 147** | 31 | **0.548** | **0.613** | **0** | **2** | 0.48 |
+
+**The effect is proportionally identical: 1 in 15 (6.7%) against 2 in 31 (6.5%).**
+
+**The set did not inflate the bonus.** Doubling the items doubled the number of questions the bonus
+fixes — **exactly what a fixed proportion looks like.**
+
+**And `b = 0` again: in thirty-one questions the identifier bonus has never made an answer worse.**
+
+**The baseline fell 0.667 → 0.548**, consistent with wave 71: the fifteen-item 0.733 was noise-high,
+and the new set is harder because it includes questions the system answers less well.
+
+**The gap this leaves:** `year_bonus` is **on by default** and was measured on the *prose* set, not
+this one. **A later wave should confirm it does not hurt here** — this wave checked only the
+identifier bonus.
+
+---
+
 ## Wave 146 — V4 Part 71: doubling the fact set, and the number that moved down · PR #144
 
 - `vrusha/eval_sets/answers.py` — **15 → 31 items**, eight from `ADDRESS.md` and eight from

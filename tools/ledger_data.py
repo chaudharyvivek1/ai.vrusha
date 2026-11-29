@@ -111,6 +111,9 @@ ROWS: List[Row] = [
     Row(146, "the fact set, doubled", "answer_facts", "0.733 [0.48,0.89]",
         "0.645 [0.47,0.79]", "FLAT",
         "the number fell because the measurement improved: 0.645 was always inside the old interval"),
+    Row(147, "did the new facts inflate the bonus?", "answer_facts", "c=1 of 15", "c=2 of 31",
+        "NONE",
+        "the same 6.5% proportion: doubling the set doubled the fix, and b=0 again"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
