@@ -8,6 +8,43 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 137 — V4 Part 63: a signal in the band that makes things worse · PR #135
+
+- `vrusha/generate/compose.py` — `has_proper_noun()` and `proper_bonus`
+- `vrusha/answer.py`, `vrusha/config.py` — `query.proper_bonus`, **0.0 by default**
+- `tests/test_proper_bonus.py` — 5 tests
+
+**Wave 60's density table listed two candidates in the 20–70% band.** `has_year` (49.9%) works —
+waves 61–62, p < 0.0001. The second is a **significant regression**:
+
+| proper bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.193** | — | — | — |
+| 0.5 | **0.138** | **32** | **10** | **0.0012** |
+| 1.0 | 0.115 | 42 | 11 | **< 0.0001** |
+
+**42 questions broken against 11 fixed — the first signal in the series that actively hurts, and
+it is in the band the rule allows.**
+
+**Why:** a capitalised name fires on **the same sentences** as the identifier bonus, and on
+sentences the identifier bonus does *not* prefer — which are precisely the ones that do not answer
+the question. **The two bonuses compete, and the weaker one dilutes the stronger.**
+
+**The rule now has three conditions:**
+
+1. **fire on a minority** — otherwise it moves every candidate equally (wave 59)
+2. **be what the question asks for** — otherwise it ranks on something irrelevant
+3. **not compete with a better signal** — otherwise it dilutes it (this wave)
+
+**Condition 3 is new, and it is the one that costs accuracy rather than just failing to help.**
+
+**Wave 61's instinct was right, even though its conclusion was wrong.** It argued density was
+"necessary but not sufficient"; wave 62 showed its *evidence* was too weak. **This wave shows the
+instinct was right for a different reason** — not the questions, but the competition. **Two waves
+reached the same refinement from opposite directions, and only one had the data.**
+
+---
+
 ## Wave 136 — V4 Part 62: the falsification was itself wrong · PR #134
 
 - `vrusha/eval_sets/prose_facts.py` — `build()` defaults to the corpus's full yield (1,259)

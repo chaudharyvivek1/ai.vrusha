@@ -95,7 +95,7 @@ def _score(sentence: str, question_terms: Dict[str, int]) -> float:
 
 def _score_with_facts(sentence: str, question_terms: Dict[str, int],
                       identifier_bonus: float, prose_bonus: float,
-                      year_bonus: float = 0.0) -> float:
+                      year_bonus: float = 0.0, proper_bonus: float = 0.0) -> float:
     """`_score` plus a bonus for naming something a reader could carry away.
 
     Two bonuses, because two corpora name different things: **documentation names settings**
@@ -113,6 +113,8 @@ def _score_with_facts(sentence: str, question_terms: Dict[str, int],
         total += prose_bonus
     if year_bonus and has_year(sentence):
         total += year_bonus
+    if proper_bonus and has_proper_noun(sentence):
+        total += proper_bonus
     return total
 
 
@@ -165,6 +167,22 @@ def has_year(text: str) -> bool:
     return bool(_YEAR.search(text))
 
 
+#: A capitalised name that is **not the sentence's first word**. Wave 60 measured this at
+#: **34.5% of documentation sentences** -- inside the band -- and wave 63 tested it.
+#:
+#: **It is a significant regression: 0.193 -> 0.138, b = 32, c = 10, p = 0.0012.**
+#:
+#: The reason: a capitalised name fires on the **same sentences** as the identifier bonus, and
+#: the two compete. The identifier answers the question ("what setting controls X"); a proper
+#: noun only says "this sentence names something". **A signal in the density band can actively
+#: hurt** -- it can outrank the signal that was working.
+_PROPER = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][a-z]{2,}")
+
+
+def has_proper_noun(text: str) -> bool:
+    return bool(_PROPER.search(text))
+
+
 def has_fact_like(text: str) -> bool:
     """Does this sentence name a quantity or a proper noun?"""
     return bool(_QUANTITY.search(text) or _PROPER_NOUN.search(text))
@@ -192,7 +210,8 @@ def _windows(sentences: List[str], size: int) -> List[str]:
 def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = None,
                    max_chars: int = 1200, embedder=None,
                    window: int = 1, identifier_bonus: float = 0.0,
-                   prose_bonus: float = 0.0, year_bonus: float = 0.0) -> ComposedAnswer:
+                   prose_bonus: float = 0.0, year_bonus: float = 0.0,
+                   proper_bonus: float = 0.0) -> ComposedAnswer:
     """Compose an extractive answer from the retrieved hits.
 
     **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
@@ -244,7 +263,7 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
                 ranked.append((score, index, sentence, False))
                 continue
             score = _score_with_facts(sentence, question_terms, identifier_bonus,
-                                      prose_bonus, year_bonus)
+                                      prose_bonus, year_bonus, proper_bonus)
             if score > 0:
                 ranked.append((score, index, sentence, False))
 

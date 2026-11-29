@@ -95,6 +95,31 @@ directions, by the wave that was supposed to kill it.**
 **This is wave 52's error in the opposite direction.** There a null was correctly dismissed as
 noise; here a null was incorrectly promoted to a refutation.
 
+## Wave 63: the second band candidate, and it hurts
+
+Wave 60's table listed **two** candidates in the band. `has_year` works (waves 61-62). The second
+is a **significant regression**:
+
+| proper bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.193** | -- | -- | -- |
+| 0.5 | **0.138** | **32** | **10** | **0.0012** |
+| 1.0 | 0.115 | 42 | 11 | **< 0.0001** |
+
+**42 questions broken against 11 fixed.**
+
+**Why:** a capitalised name fires on **the same sentences** as the identifier bonus, and on
+sentences the identifier bonus does not prefer -- which are the ones that do not answer the
+question. **The two bonuses compete, and the weaker one dilutes the stronger.**
+
+## The rule, after three tests
+
+1. **fire on a minority** -- otherwise it moves every candidate equally (wave 59)
+2. **be what the question asks for** -- otherwise it ranks on something irrelevant
+3. **not compete with a better signal** -- otherwise it dilutes it (this wave)
+
+**Condition 3 is new, and it is the one that costs accuracy rather than just failing to help.**
+
 ## The bug this found
 
 **`first_sentence` read 0.0% on every corpus** -- the index counted across the whole flattened
