@@ -89,7 +89,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 | ~~2~~ | ~~`docs/work/README.md` is hand-maintained~~ — **closed in wave 118**: the status stays hand-written, the list of 79 logs is generated and tested | ✅ |
 | ~~3~~ | ~~no test runs the CLI end to end~~ — **closed in wave 115**: `tests/test_cli_e2e.py`, 10 tests | ✅ |
 | ~~4~~ | ~~the 120-word ingest floor refuses a one-line document~~ — **closed in wave 116**: harvest keeps 120, `ingest --dir` uses 5 | ✅ |
-| 5 | **`&` segmentation is still open** — `Tata Steel & Wipro` is one run | low |
+| ~~5~~ | ~~`&` segmentation open~~ — **closed in wave 120**: joins a one-word left side, splits otherwise; `Procter & Gamble` still wrong, and named | ✅ |
 | ~~6~~ | ~~no third corpus source~~ — **closed in wave 119**: 15 BBC News articles, and it found that the extractor is capitalisation-only | ✅ |
 | 7 | **the `.pptx` reader is untested against PowerPoint itself** | low |
 | ~~8~~ | ~~`README.md` was written before 100 waves~~ — **closed in wave 117**: 249 → 1048 tests, three stale denials removed, and a test guards it | ✅ |

@@ -119,6 +119,15 @@ def extract(text: str) -> List[Entity]:
                 # `of`, `the`, `and` inside a name, but never at the end of one
                 if not _is_capitalised(tokens[cursor + 1][0]):
                     break
+                # **`&` joins only a one-word left side.** `Mahindra & Mahindra` and
+                # `Larsen & Toubro` are names; `Tata Steel & Wipro` and
+                # `Bharat Forge & Jindal Steel` are two companies joined by a conjunction.
+                # The corpus gives the evidence and the rule is narrow on purpose: it
+                # separates exactly the cases that were measured, and it breaks the run
+                # rather than inventing a combined entity when the left side is long.
+                # **Breaking is the safe failure** -- two entities rather than one wrong.
+                if _clean(nxt) == "&" and len(run) > 1:
+                    break
                 run.append(_clean(nxt).lower())
             else:
                 break
