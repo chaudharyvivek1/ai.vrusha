@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 111 — two CI workflows, and why the pair is the check · PR #109
+
+- `.github/workflows/extras.yml` — installs **every** optional extra and runs the whole suite
+- `tests/test_ci_workflows.py` — 6 tests asserting the pair
+
+**`tests.yml` installs no extras, deliberately** — that is the minimum a user has, and it
+caught the Pillow and PyMuPDF failures each time. **The cost was that it caught them after
+the push**, four times.
+
+**What was missing is the opposite direction.** With no extras installed, four tests **skip
+everywhere, always**:
+
+```
+test_model.py:111               torch
+test_regressions_wave23.py:176  torch
+test_vec0.py:20                 sqlite-vec
+test_harvest_search.py:130      trafilatura
+```
+
+**A skip is not a pass.** Four code paths — the checkpoint loader, the sqlite-vec backend, the
+trafilatura extractor — have **never run in continuous integration**.
+
+**`extras.yml` installs them all and runs everything**, with a step that **reports the skips
+as a failure signal**: a skip there means an extra did not install. **`torch` is scheduled,
+not per-PR** — 2 GB for two tests about a checkpoint loader would slow every push; the weekly
+run catches an upstream break within seven days.
+
+**The regression this guards is the one that looks like an improvement:**
+`test_the_minimal_workflow_installs_no_extras` fails if `tests.yml` ever gains an extra —
+because then the failure it exists to catch would vanish, and nothing would notice, since the
+suite would simply pass.
+
+---
+
 ## Wave 110 — the hybrid, measured: it does not pay · PR #108
 
 - `vrusha/eval_sets/baseline.py` — `hybrid()` and `compare_hybrid()`; **`Index.build()` made

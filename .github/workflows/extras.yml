@@ -1,0 +1,56 @@
+name: extras
+
+# The `tests` workflow installs only `requirements.txt` + pytest, so a test that assumes
+# Pillow or PyMuPDF fails there. That is deliberate -- it is the minimum a user has.
+#
+# **But nothing ever ran the suite *with* the extras**, so four tests skipped everywhere
+# and the code paths they cover were never executed in CI. This workflow is the other
+# direction: install every optional extra and run everything.
+#
+# Four waves were spent on tests that assumed an extra CI did not have (Pillow twice,
+# PyMuPDF once). This is the workflow that would have caught each of them before the push.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # a weekly run, because an upstream release can break an extra without a commit
+    - cron: "0 4 * * 1"
+
+jobs:
+  extras:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install everything optional
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+          # every optional extra the suite knows how to skip
+          pip install Pillow pymupdf model2vec sqlite-vec rapidfuzz trafilatura
+          # LibreOffice converts the .pptx this project writes -- **the tests that caught
+          # two real bugs in wave 80** (invisible text, a blank slide). They were skipping
+          # in CI because the binary was not installed, so those two bugs could come back
+          # unnoticed. Found by this workflow's first run.
+          sudo apt-get update -qq && sudo apt-get install -y -qq libreoffice-impress
+          # torch is 2 GB and the two tests that need it are a checkpoint loader; it is
+          # installed on the weekly run only, so a PR does not wait for it
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+          fi
+      - name: Test with the extras
+        run: python -m pytest tests/ -q -rs
+      - name: Report the skips
+        if: always()
+        run: |
+          # a skip here means an extra did not install, which is the thing to notice
+          python -m pytest tests/ -q -rs 2>&1 | grep -E "^SKIPPED" || echo "no skips"
