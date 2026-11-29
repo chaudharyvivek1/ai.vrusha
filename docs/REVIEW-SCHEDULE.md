@@ -87,19 +87,18 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 |---|---|---|
 | 1 | **`vrusha.egg-info/` exists in the working tree** (not committed) — a `pip install -e .` artifact | cosmetic |
 | 2 | **`docs/work/README.md` is hand-maintained** while `docs/README.md` is generated — the checklist can still drift | medium |
-| 3 | **no test runs the CLI end to end** — `vrusha ingest` → `query` → `ask` is verified by hand in `QUICKSTART.md`, not by a test | **high** |
+| ~~3~~ | ~~no test runs the CLI end to end~~ — **closed in wave 115**: `tests/test_cli_e2e.py`, 10 tests | ✅ |
 | 4 | **the 120-word ingest floor** refuses a one-line document, which is the normal case for document QA | high |
 | 5 | **`&` segmentation is still open** — `Tata Steel & Wipro` is one run | low |
 | 6 | **no third corpus source** — every corpus measurement is Wikipedia or arXiv | medium |
 | 7 | **the `.pptx` reader is untested against PowerPoint itself** | low |
 | 8 | **`README.md` was written before 100 waves** — it may describe a smaller project than exists | medium |
 
-**Gap 3 is the one to close first.** Everything in `QUICKSTART.md` was verified by hand; a
-test that runs the same five commands would keep it true.
+**Gap 3 is closed** (`tests/test_cli_e2e.py`, 10 tests) — and closing it found gap 9 below.
 
 ## Part 3 — the order to work in
 
-1. **A CLI end-to-end test** (gap 3) — it protects the run book you just asked for.
+1. ~~**A CLI end-to-end test** (gap 3)~~ — **done in wave 115.**
 2. **The 120-word floor** (gap 4) — it is the difference between "reads documents" and
    "reads long documents".
 3. **`README.md` refresh** (gap 8) — the first thing anyone sees.
@@ -112,3 +111,10 @@ test that runs the same five commands would keep it true.
 programme found one; the rest confirmed behaviour and recorded what was not measured.
 **A sitting that finds nothing is a result**, and the note in `docs/work/` should say so
 rather than inventing a finding.
+
+
+## Added in wave 115 — a gap the CLI test found
+
+| # | gap | severity |
+|---|---|---|
+| 9 | **`vrusha doctor` exited 1 whenever an *optional* check failed** — so `vrusha doctor && next-step` stopped on a healthy machine without `torch`. Fixed: only a required check failing exits 1, and both directions are tested | **was high, now closed** |

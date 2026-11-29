@@ -103,7 +103,11 @@ def cmd_doctor(args, cfg, rules, registry) -> int:
     from .doctor import format_checks, run_doctor
     checks = run_doctor(cfg)
     _emit(args, checks, format_checks(checks))
-    return 0 if all(c["ok"] for c in checks) else 1
+    # **only a required check failing makes the command fail.** A machine without
+    # `torch` is healthy for searching, and `vrusha doctor && next-step` must not stop
+    # because an optional extra is absent. Found by the CLI end-to-end test in wave 115.
+    required = [check for check in checks if not check.get("optional")]
+    return 0 if all(check["ok"] for check in required) else 1
 
 
 def cmd_search(args, cfg, rules, registry) -> int:

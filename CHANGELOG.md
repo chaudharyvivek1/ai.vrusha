@@ -8,6 +8,48 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 115 — the CLI end to end, and the bug it found · PR #113
+
+- `tests/test_cli_e2e.py` — 10 tests: `doctor`, `ingest`, the database path, `query`,
+  `ask`, `report`, a missing `--dir`, and seven empty-store commands
+- `vrusha/doctor.py` / `vrusha/cli.py` — **optional checks no longer fail the command**
+
+**Gap 3 of the review schedule is closed** — every command in `QUICKSTART.md` now has a test,
+so the run book cannot rot silently.
+
+**And closing it found a real bug on the first run:**
+
+```
+assert code == 0
+E       assert 1 == 0
+```
+
+**`vrusha doctor` exited 1 on a healthy machine**, because it failed on *any* check and
+`torch` is not installed here. **`vrusha doctor && next-step` would stop on a box where
+everything needed actually works.**
+
+Fixed by marking optional checks and failing only on the required ones — and **both
+directions are tested**: optional missing exits 0, a required check failing still exits 1.
+A one-directional test would pass with the exit code hard-coded to 0.
+
+---
+
+## Wave 114 — a verified quickstart, and the review schedule · PR #112
+
+- `QUICKSTART.md` — install, doctor, ingest, where the database is, query, ask, the other
+  commands, a troubleshooting table. **Every command was run on a fresh clone first.**
+- `docs/REVIEW-SCHEDULE.md` — 28 sittings in order, and **8 gaps** the audit found
+
+**The audit found the repository is not broken:** it installs, ingests 24 of 25 files (one
+refused by the secrets gate), stores 273 chunks in **one SQLite file** (1.99 MB, 14 tables),
+answers with citations, and **every one of 13 non-network CLI commands exits 0** with a
+helpful message when empty.
+
+**The answer to "where is my database":** one file, `<root>/vrusha.db`, and `<root>` defaults
+to `~/.vrusha`. Back it up by copying the one file.
+
+---
+
 ## Wave 113 — the `.pptx` reader against a foreign writer · PR #111
 
 - `tests/test_pptx_read.py` — 3 more tests, skipped where LibreOffice is absent
