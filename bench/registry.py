@@ -1396,6 +1396,15 @@ def bench_safety_eval() -> Dict[str, float]:
             "ms": run["p50_ms"]}
 
 
+def bench_heldout() -> Dict[str, float]:
+    """Attacks the pattern table was not written for: the honest recall."""
+    from vrusha.eval_sets import heldout
+
+    score = heldout.overall()
+    return {"cases": score["cases"], "caught": score["caught"],
+            "recall": score["recall"], "categories": score["categories"]}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1441,6 +1450,7 @@ BENCHMARKS: List[tuple] = [
     ("embedders", bench_embedders, "two embedders: throughput, side by side"),
     ("docvqa", bench_docvqa, "a fact inside a generated document, retrieved"),
     ("safety_eval", bench_safety_eval, "the scanner against labelled pairs"),
+    ("heldout", bench_heldout, "attacks the patterns were not written for"),
 ]
 
 
