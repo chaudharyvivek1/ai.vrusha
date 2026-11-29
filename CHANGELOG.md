@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 159 — Stage 3: a trained reranker, and the weights that explain the null · PR #157
+
+- `docs/work/stage3-trained-reranker.md`, `tests/test_stage3_reranker.py` — 4 tests
+
+**A full cross-encoder will not train inside a 300-second CPU call.** That is a budget fact, not a
+judgement. **What does fit: a learned reranker over the features the pipeline already computes** — and
+it answers the question Stage 2 left open: *do the pairs carry learnable signal?*
+
+**8,000 rows from 400 identifier questions × 20 passages, 464 positives, split by question.**
+
+| ranker | recall@5 |
+|---|---|
+| **cosine only** | **0.225** |
+| **learned** | **0.235** |
+
+**Two questions out of two hundred. That is noise.**
+
+**The weights are the finding:**
+
+```
+cosine          +0.051     <- almost zero: the embedder barely separates
+word overlap    -1.171     <- NEGATIVE: the model learned to distrust it
+is-identifier   -0.497
+length          -0.175
+```
+
+**Word overlap is anti-predictive** — identifier questions share vocabulary with *many* passages, so
+high overlap means "generic", not "relevant". **And the cosine weight of 0.051 says the feature that
+should carry the signal carries almost none.**
+
+**The pairs are real. The features are weak.** A model given weak features learns weak weights.
+
+**The honest limit: this rules out these four features, not the idea of learning.**
+
+---
+
 ## Wave 158 — Stage 2: the training pairs, and the ceiling · PR #156
 
 - `vrusha/eval_sets/pairs.py` — pairs with free negatives, and the ceiling

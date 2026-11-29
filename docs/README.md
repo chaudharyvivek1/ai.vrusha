@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**29 design documents, 113 work logs, 55 benchmark
+**29 design documents, 114 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 29 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 113 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 114 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -207,6 +207,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [rerank-measured.md](work/rerank-measured.md) | The rerankers, measured against no reranker |
 | [second-corpus-arxiv.md](work/second-corpus-arxiv.md) | A corpus that is not Wikipedia |
 | [stage2-pairs.md](work/stage2-pairs.md) | Stage 2 — the training pairs, and the ceiling that decides whether they are worth it |
+| [stage3-trained-reranker.md](work/stage3-trained-reranker.md) | Stage 3 — a trained reranker, and the weights that explain the null |
 | [technical-predicates.md](work/technical-predicates.md) | A predicate set for technical prose |
 | [third-corpus-news.md](work/third-corpus-news.md) | A third corpus: news, and the limit it found |
 | [tokenizer-stage1.md](work/tokenizer-stage1.md) | Stage 1 — the tokenizer, and the silent fallback that blocked it |

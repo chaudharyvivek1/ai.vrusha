@@ -1,5 +1,5 @@
 {
-  "count": 113,
+  "count": 114,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -292,6 +292,10 @@
     {
       "file": "stage2-pairs.md",
       "title": "Stage 2 \u2014 the training pairs, and the ceiling that decides whether they are worth it"
+    },
+    {
+      "file": "stage3-trained-reranker.md",
+      "title": "Stage 3 \u2014 a trained reranker, and the weights that explain the null"
     },
     {
       "file": "technical-predicates.md",
