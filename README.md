@@ -2,9 +2,14 @@
 
 Harvest the web, file it under numeric addresses, train a small model on it.
 
-Vrusha is a self-hosted pipeline with five stages in a line. Every stage writes
-one artefact you can inspect, and every stage runs offline so you can test the
-whole thing before you point it at a website.
+Vrusha is a self-hosted retrieval engine. It began as a five-stage pipeline — and
+those five stages are still the spine — but it now also reads office documents,
+extracts a graph from prose, runs agents over a blackboard, and measures itself
+against outside benchmarks.
+
+**Every stage writes one artefact you can inspect**, and everything except the
+harvest itself runs offline, so you can test the whole thing before you point it at
+a website.
 
 ```
    web / files
@@ -30,7 +35,7 @@ itself.
 ```bash
 git clone https://github.com/chaudharyvivek1/ai.vrusha
 cd ai.vrusha
-pip install numpy            # the only hard dependency
+pip install -e .             # numpy and tokenizers; nothing else
 
 python -m vrusha doctor                              # what this machine can do
 python -m vrusha harvest --dir examples/fixtures/pages --licence MIT
@@ -283,37 +288,50 @@ offline, and how you replay a search that mattered.
 
 ## Status
 
-**Working, tested.** 249 tests, no network, no GPU.
+**Working, tested.** **1048 tests** in about three minutes, no network, no GPU, no API key.
 
-- addresses: parse, prefix, distance, float form, round-trip
-- the ten-level rule resolver, with trace and `--check`
-- 20 language profiles; detection across Devanagari, Tamil and Latin scripts
-- harvesting: robots.txt (fail-closed), rate limit, HTML → text, local files
-- seven gates, each tied to its rule level; minhash near-duplicate detection
-- SQLite store with FTS5, vectors, edges, address log
-- twelve passes, deterministic, logged, with a full `verify` pass
-- retrieval: BM25 + vector + address proximity, fused by rank
-- extractive answers with citations, and a real refusal path
-- tokenizers: HF byte-level BPE, plus a pure-python fallback
-- shards, split by **document id** so no document leaks across train/val, with
-  `uint16`/`uint32` chosen automatically and the choice recorded in `meta.json`
-- TinyLM: forward, causal mask, RoPE, generation, training, checkpoints
+### What it does now
 
-**Working, but small.** The default embedder is deterministic feature hashing,
-not a language model — it has no notion of a synonym. It exists so the pipeline
-runs and the tests mean something. Switch to `ollama` or
-`sentence-transformers` when you care about recall.
+| layer | what works |
+|---|---|
+| **retrieval** | BM25 + vector + address proximity, fused by rank; **0.725 recall@5** on the project's 40 questions |
+| **answers** | extractive, with citations and a real refusal path |
+| **documents** | reads and writes **`.docx`, `.xlsx`, `.pptx`, PDF** — standard library only, no new dependency |
+| **PDF** | text, tables, page numbers, **fillable forms with visible values** |
+| **formulas** | `=SUM(B2:B9)` read as structure, **never evaluated**; `Table1[Cost]` and sheet-qualified ranges |
+| **redaction** | longest-name-first, counted, and **`leaked_in_pdf=0`** |
+| **OCR** | scanned pages are *found* for free (20 ms/10 pages); reading one needs Tesseract, and the command says so |
+| **graph** | entities, relations (12 predicates), communities, paths, a bounded boost |
+| **agents** | one loop, three shapes (pool, stages, dependency graph), remote agents over HTTP, compaction with verified summaries |
+| **safety** | nine patterns for text written to be obeyed, with a mention rule so documentation is not flagged |
 
-**Not built.**
+### What is measured
 
-- The model is not trained on a real corpus. `tiny` on 20k tokens produces
-  fluent repetition; that is the honest result of 20k tokens, not a bug.
+Every number has a report in [`docs/benchmarks/`](docs/benchmarks/) saying how it was
+obtained and **what it does not measure**. The honest highlights:
+
+| | number | caveat |
+|---|---|---|
+| retrieval, 40 questions | **recall@5 0.725** | model2vec; the hash fallback is 0.52 |
+| retrieval, **scifact** (outside labels) | recall@10 **0.694**, nDCG@10 **0.478** | hash embedder — the weak one |
+| the same, model2vec | nDCG@10 **0.604** | within 0.06 of published BM25 |
+| against SQLite FTS5 | **0.725 vs 0.525**, but 7.8 ms vs **1.3 ms** | the vector index wins on quality, loses on latency |
+| the hybrid of the two | **does not pay** | matches vector at 6× the cost |
+| safety scanner | recall **1.00** on 20 in-domain pairs | **0.25 on held-out attacks** — the honest number |
+| orchestration | compare step sees **3/3 companies in 921 chars** | against 2/3 in 22,970 — and 8× slower |
+
+### What is not built
+
+- **The model is not trained on a real corpus.** `tiny` on 20k tokens produces fluent
+  repetition; that is the honest result of 20k tokens, not a bug.
   [docs/MODEL.md](docs/MODEL.md) has the arithmetic.
-- No KV cache, no flash attention, no mixed precision in the trainer.
-- No vector index beyond a linear scan. Fine at 10k chunks, not at a million.
-- No HTML-to-markdown for code sites, no PDF ingestion, no JS-rendered pages.
-- The gates decide what is *permitted*, not what is *good*. Quality is your
-  judgement, and the retrieval scores are how you apply it.
+- **No generative answers.** `ask` is extractive — it quotes and cites, it does not write.
+- **Three seams decline by default**: a headless browser, Tesseract, and a cross-encoder.
+  Each is built, each says what to install, and **none is measured on this machine**.
+- **The graph is a business-relation extractor.** On arXiv abstracts it finds 8 edges where
+  company articles give 332; the predicate set is a business vocabulary.
+- **No vector index beyond SQLite** — exact scan, sqlite-vec, or centroids. Fine at 10⁵
+  chunks, untested at 10⁷.
 
 ---
 
@@ -351,10 +369,15 @@ vrusha/
   languages/      the registry and 20 profiles
   tokens/         bpe, dataset
   generate/       model, train, compose, sample
-docs/             ARCHITECTURE, ADDRESS, RULES, PASSES, OPERATIONS, MODEL
-examples/         fixtures: a local "web" the tests harvest
+  docs/           docx, xlsx, pptx, pdf, formula, redact, scan, read
+  eval_sets/      beir, baseline, safety, heldout, planted, names
+  orchestrator.py one loop, three shapes; remote.py, compaction, evidence
+docs/             26 design documents, 78 work logs, 50 benchmark reports
+bench/            48 benchmarks, all registered, all runnable
+examples/         fixtures: a local "web", 2 corpora (38 company articles, 24 abstracts)
 scripts/          gen_rules.py, gen_languages.py, smoke_test.sh
-tests/            249 tests, including one per audit finding
+tools/            docs_index.py — the documentation index, generated
+tests/            1048 tests, including one per audit finding
 ```
 
 ---
@@ -369,6 +392,14 @@ tests/            249 tests, including one per audit finding
 | [PASSES.md](docs/PASSES.md) | each pass, why the order matters, how to add one |
 | [OPERATIONS.md](docs/OPERATIONS.md) | the daily loop, what you may harvest, troubleshooting |
 | [MODEL.md](docs/MODEL.md) | presets, token budget, measured throughput, limits |
+| [QUICKSTART.md](QUICKSTART.md) | **install, ingest, where the database is** — every command verified |
+| [README.md](docs/README.md) | **the index**: every document in the repository, generated |
+| [PLAN-V3.md](docs/PLAN-V3.md) · [PLAN-V4.md](docs/PLAN-V4.md) | the two plans, 40 and 8 parts, and what each had to prove |
+| [benchmarks/](docs/benchmarks/) | 50 reports: every number, its method, and what it does not measure |
+| [REVIEW-SCHEDULE.md](docs/REVIEW-SCHEDULE.md) | the file-by-file review, and the gaps it found |
+
+**The one line worth knowing:** a design document without a work log is a plan nobody ran;
+a work log without a benchmark is a claim nobody measured.
 
 ## Licence
 
