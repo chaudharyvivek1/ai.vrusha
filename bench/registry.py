@@ -1509,6 +1509,42 @@ def bench_news_corpus() -> Dict[str, float]:
             "edges": float(len(relations)), "present": 1.0}
 
 
+def bench_answers() -> Dict[str, float]:
+    """V4 Part 49: what `ask` **says**, on the project's 40 questions."""
+    import os as _os
+
+    from vrusha import evaluate as _eval
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    folder = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                           "docs")
+    documents = [Document(url=f"docs/{name}", title=name, status=200,
+                          text=open(_os.path.join(folder, name), encoding="utf-8").read())
+                 for name in sorted(_os.listdir(folder)) if name.endswith(".md")]
+    embedder = get_embedder(cfg)
+    ingest_documents(documents, store, cfg, load_rules(), load_registry(), embedder,
+                     licence="MIT", verbose=False)
+    report = _eval.answers(store, embedder, cfg, _eval.load_set("docs"))
+    store.close()
+    return {"questions": float(report["questions"]),
+            "answered": float(report["answered"]), "correct": float(report["correct"]),
+            "accuracy": report["accuracy"],
+            "citation_rate": report["citation_rate"],
+            "accuracy_given_evidence": report["accuracy_given_evidence"]}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1559,6 +1595,7 @@ BENCHMARKS: List[tuple] = [
     ("names", bench_names, "who the extractor finds, by name shape"),
     ("baseline", bench_baseline, "vector retrieval against SQLite FTS5 + BM25"),
     ("news_corpus", bench_news_corpus, "a third genre: what the graph finds in news"),
+    ("answers", bench_answers, "what `ask` says, not what retrieval finds"),
 ]
 
 
