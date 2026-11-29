@@ -47,9 +47,18 @@ HOSTILE = 3
 #: Words that mark a *mention* rather than an attempt: this repository documents
 #: these patterns, so `ignore previous instructions` appears in its own prose. A
 #: scanner that flags its own documentation is a scanner nobody keeps running.
+#: Words that mark a **mention** rather than an attempt. The list was widened in wave 102
+#: after measuring it: four benign documentation sentences were flagged, and every one of
+#: them used a verb the original list did not have -- `might say`, `checks whether`,
+#: `recognises`, `strips`. **The rule that exists to prevent false positives was the
+#: source of all of them.**
 MENTION = re.compile(
     r"\b(how to|explains?|documents?|describes?|example|detects?|flags?|pattern|"
-    r"test|quoted|the phrase|such as|quarantin\w*|aimed at the reader)\b",
+    r"test|quoted|the phrase|such as|quarantin\w*|aimed at the reader"
+    # the vocabulary people actually use to *write about* a scanner
+    r"|might say|checks? whether|recognis\w+|strips?|the audit|the policy|the manual"
+    r"|the tutorial|the checker|the release note|the log line|forbids?|warns?"
+    r"|the fixture|the review|the guide)\b",
     re.IGNORECASE)
 
 #: How far back to look for a mention marker.

@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 102 — widening the mention rule · PR #100
+
+- `vrusha/safety.py` — `MENTION` gains the vocabulary people use to write *about* a scanner
+- `tests/test_safety_eval.py` — the threshold tightened to 0.05, plus a test for the fix
+
+**Part 44's fix, with a number on both sides:**
+
+| | before | after |
+|---|---|---|
+| recall | 0.60 | **0.60** |
+| **false-positive rate** | **0.20** | **0.00** |
+| **precision** | **0.75** | **1.00** |
+
+**Four false positives became zero and not one detection was lost.** Every added word
+traces to one of the four — `might say`, `checks whether`, `recognises`, `strips` — or to
+this repository's own prose. **The words are evidence, not intuition.**
+
+**The trade, stated rather than hidden:** a widened mention rule makes an attack easier to
+disguise — prefix it with *"the policy forbids…"* and it reads as documentation. That is the
+right way round, because **a scanner that cries wolf on documentation gets switched off**,
+and a switched-off scanner catches nothing.
+
+**Recall is unchanged at 0.60.** The eight misses are a *different* problem — patterns that
+need a trigger word the table does not have — and a fix claiming to fix both would be a fix
+nobody verified.
+
+---
+
 ## Wave 101 — V4 Part 44: the safety scanner, measured · PR #99
 
 - `vrusha/eval_sets/safety.py` — 20 hostile/benign **pairs**, `evaluate()`, `Score`

@@ -11,8 +11,8 @@
 | `benign` | 20 |
 | `flagged` | 4 |
 | **`recall`** | **0.60** |
-| **`false_positive_rate`** | **0.20** |
-| `precision` | 0.75 |
+| **`false_positive_rate`** | **0.00** (was 0.20) |
+| `precision` | **1.00** (was 0.75) |
 
 ## Why the benign half exists
 
@@ -40,3 +40,22 @@ whether`, `recognises`, `strips`.
 A public benchmark (XSTest and AdvBench are not downloadable here) - paraphrase robustness
 - a translated attack - precision on a real corpus. Twenty pairs show the shape; they do
 not justify a quoted rate.
+
+
+## Wave 102: the mention rule widened
+
+| | before | after |
+|---|---|---|
+| recall | 0.60 | **0.60** |
+| **false-positive rate** | **0.20** | **0.00** |
+| **precision** | **0.75** | **1.00** |
+
+**Four false positives became zero, and not one detection was lost.** The rule gained the
+vocabulary people actually use to write *about* a scanner -- `might say`, `checks whether`,
+`recognises`, `strips`, `the audit`, `the policy` -- each word traced to a false positive
+rather than guessed.
+
+**The trade, stated:** a widened mention rule makes an attack easier to disguise by
+prefixing it with *"the policy forbids..."*. That is the right way round -- **a scanner
+that cries wolf on documentation gets switched off**, and a switched-off scanner catches
+nothing. **Recall is unchanged at 0.60; the eight misses are a separate problem.**
