@@ -151,10 +151,13 @@ _PROPER_NOUN = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][a-z]{2,}")
 #: the identifier signal's 45% on documentation, which worked -- and predicted this one would
 #: work too. **Wave 61 falsified that prediction: 0.100 -> 0.125, b=16, c=26, p=0.16.**
 #:
-#: **So density is necessary but not sufficient.** The identifier bonus works because the
-#: *questions* ask for a setting; a year bonus does not, because the questions do not ask for a
-#: year. **A signal must match what the question wants, and no density measurement can tell you
-#: that** -- it only tells you whether the signal can rank at all.
+#: **Wave 61 read that null as a falsification of the density rule. Wave 62 showed the null was
+#: the sample size:** on 1,259 items the year bonus is significant (0.110 -> 0.149, b=40, c=89,
+#: p < 0.0001), and on documentation -- where years are 1.1% of sentences -- it is **completely
+#: inert** (b = 0, c = 0).
+#:
+#: **So the density rule holds, and it was nearly thrown away by a test too small to see the
+#: effect. A null result needs a power calculation before it counts as evidence.**
 _YEAR = re.compile(r"\b(?:1[89]|20)\d{2}\b")
 
 
