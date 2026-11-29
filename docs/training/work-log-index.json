@@ -1,5 +1,5 @@
 {
-  "count": 112,
+  "count": 113,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -288,6 +288,10 @@
     {
       "file": "second-corpus-arxiv.md",
       "title": "A corpus that is not Wikipedia"
+    },
+    {
+      "file": "stage2-pairs.md",
+      "title": "Stage 2 \u2014 the training pairs, and the ceiling that decides whether they are worth it"
     },
     {
       "file": "technical-predicates.md",

@@ -1774,6 +1774,41 @@ def bench_answer_shape() -> Dict[str, float]:
     return {key: float(value) for key, value in report.items()}
 
 
+def bench_pairs() -> Dict[str, float]:
+    """V4 Stage 2: the training pairs, and the ceiling that decides whether they are worth it."""
+    import os as _os
+
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.eval_sets import identifiers, pairs
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    folder = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                           "docs")
+    documents = [Document(url=f"docs/{name}", title=name, status=200,
+                          text=open(_os.path.join(folder, name), encoding="utf-8").read())
+                 for name in sorted(_os.listdir(folder)) if name.endswith(".md")]
+    embedder = get_embedder(cfg)
+    ingest_documents(documents, store, cfg, load_rules(), load_registry(), embedder,
+                     licence="MIT", verbose=False)
+    report = pairs.build(store, embedder, cfg, identifiers.build(folder, limit=120), window=20)
+    store.close()
+    return {"questions": float(report["questions"]),
+            "pairs": float(report["pairs"]),
+            "ceiling": float(report["ceiling"]),
+            "mean_negatives": float(report["mean_negatives"])}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1831,6 +1866,7 @@ BENCHMARKS: List[tuple] = [
     ("density", bench_density, "how often each candidate signal fires"),
     ("quantity", bench_quantity, "a question-dependent signal, and its density"),
     ("answer_shape", bench_answer_shape, "right and wrong answers, compared by shape"),
+    ("pairs", bench_pairs, "training pairs from the triples, and their ceiling"),
 ]
 
 

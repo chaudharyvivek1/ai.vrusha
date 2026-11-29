@@ -8,6 +8,43 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 158 — Stage 2: the training pairs, and the ceiling · PR #156
+
+- `vrusha/eval_sets/pairs.py` — pairs with free negatives, and the ceiling
+- `tests/test_pairs.py` — 5 tests
+
+**A cross-encoder does not need answer labels — it needs rankings, and the negatives are free.** They
+are whatever retrieval already returned and got wrong.
+
+**The measurement that matters more than the file: how often is the positive inside retrieval's
+window?** That is the ceiling a cross-encoder trained on these pairs could reach.
+
+| set | questions | pairs | **ceiling** | **training rows** |
+|---|---|---|---|---|
+| **prose_facts** | 1,259 | **1,256** | **0.998** | **23,864** |
+| **identifiers** | 400 | **200** | **0.500** | 3,800 |
+
+**23,864 rows exist. `PLAN-TRAIN.md` estimated ~30,000 — the estimate was close.**
+
+**The ceiling cuts both ways. The prose set's 0.998 sounds excellent and is a problem:**
+
+> **A set where the positive is always in the window has no hard negatives.** A cross-encoder trained
+> on it learns to separate the right passage from passages that were never close — the easy part.
+
+**The identifier set's 0.500** means half its questions cannot train anything, but the half that can
+are genuinely hard.
+
+**So the recommendation changes: train on the identifier set's 3,800 hard rows first, not the prose
+set's 23,864 easy ones. Volume is not the same as difficulty.**
+
+**And the prose ceiling is a corpus-size artefact** — 38 documents, window of 20, so the window covers
+most of the corpus. At 10⁵ chunks it would be far lower.
+
+**A real defect, stated:** adjacent chunks from one document are near-duplicates, and a cross-encoder
+can score them all highly. **A difficulty filter is the next refinement.**
+
+---
+
 ## Wave 157 — Stage 1: the tokenizer, and the silent fallback · PR #155
 
 - `vrusha/tokens/bpe.py` — an unknown backend name raises, with a message that names the confusion
