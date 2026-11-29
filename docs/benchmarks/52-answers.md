@@ -91,6 +91,28 @@ sentences *within* those chunks, it works at a finer grain with the same discrim
 being scored.** The composer picks *sentences*; for these questions the answer is often not a
 sentence. **The next hypothesis is a different unit, not a better scorer.**
 
+## Wave 126: the unit, and it does not move either
+
+When two **scorers** fail identically (word overlap 0.250, cosine 0.250), the problem is what
+is being scored. So the unit was swept:
+
+| window | accuracy | correct / 40 | ms |
+|---|---|---|---|
+| **1** (default) | 0.250 | 10 | 17.4 |
+| 2 | 0.200 | 8 | 16.3 |
+| **3** | **0.275** | **11** | 15.8 |
+| 4 | 0.250 | 10 | 16.0 |
+
+**Window 3 gains exactly one question out of forty -- that is not a finding.** And window 2 is
+*worse*, which is not the shape of a real effect.
+
+**Both obvious levers are now pulled and measured. Neither moves the number.** Three
+explanations survive and this benchmark does not distinguish them: the keyword check may be
+**understating a working system** (a correct answer phrased differently scores zero); the
+retrieval ceiling of 0.675 may be the real limit; or **40 questions cannot resolve 0.025**.
+
+**The recommendation is to enlarge the benchmark before tuning further.**
+
 ## What this does not measure
 
 Human-judged answers (needs labels) - why the wrong passage was chosen (a separate

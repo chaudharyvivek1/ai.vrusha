@@ -93,8 +93,28 @@ def _score(sentence: str, question_terms: Dict[str, int]) -> float:
     return overlap / math.sqrt(len(words))
 
 
+def _windows(sentences: List[str], size: int) -> List[str]:
+    """Consecutive groups of `size` sentences, overlapping by one.
+
+    **The unit hypothesis (wave 126).** Waves 124 and 125 showed that two different
+    *scorers* -- word overlap and cosine -- fail identically at 0.250, which means the
+    problem is not how a candidate is scored but **what the candidate is**. For these
+    questions the answer is often a fact spread across two sentences, and a single
+    sentence cannot hold it.
+    """
+    if size <= 1:
+        return sentences
+    out: List[str] = []
+    for index in range(len(sentences)):
+        group = sentences[index:index + size]
+        if len(group) == size:
+            out.append(" ".join(group))
+    return out or sentences
+
+
 def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = None,
-                   max_chars: int = 1200, embedder=None) -> ComposedAnswer:
+                   max_chars: int = 1200, embedder=None,
+                   window: int = 1) -> ComposedAnswer:
     """Compose an extractive answer from the retrieved hits.
 
     **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
@@ -135,7 +155,7 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
             if score > 0:
                 ranked.append((score, index, excerpt, True))
             continue
-        for sentence in _sentences(hit.text):
+        for sentence in _windows(_sentences(hit.text), window):
             if len(sentence) < 30:
                 continue
             if query_vector is not None:

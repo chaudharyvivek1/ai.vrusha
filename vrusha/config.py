@@ -129,6 +129,10 @@ DEFAULTS: Dict[str, Any] = {
         #: the answers retrieval delivered**, because the question and the answer rarely
         #: share a term. Wave 125 measured what this buys and what it costs.
         "semantic_selection": False,
+        #: how many consecutive sentences form one candidate answer unit. **1 is the
+        #: default**; waves 124-125 showed that two different scorers fail identically at
+        #: 0.250, so wave 126 tested the unit instead of the scorer.
+        "answer_window": 1,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its
