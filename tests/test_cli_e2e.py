@@ -139,3 +139,44 @@ def test_doctor_exits_one_when_a_required_check_fails(tmp_path, capsys, monkeypa
     monkeypatch.setattr(doctor, "run_doctor", sqlite_fails)
     code, _out = run("--root", tmp_path, "doctor", capsys=capsys)
     assert code == 1
+
+
+# ---------------------------------------------------------------------------
+# the 120-word floor: harvest keeps it, an explicit ingest does not
+# ---------------------------------------------------------------------------
+
+
+def test_a_one_line_document_is_stored_by_an_explicit_ingest(tmp_path, capsys):
+    """Gap 4: a receipt, a form with one field, a one-line memo is a document."""
+    folder = tmp_path / "tiny"
+    folder.mkdir()
+    (folder / "memo.md").write_text("Revenue was 1,00,000 rupees.", encoding="utf-8")
+    code, out = run("--root", tmp_path, "ingest", "--dir", folder, "--licence", "MIT",
+                    capsys=capsys)
+    assert code == 0, out
+    assert "stored" in out and "1 document" in out, out
+
+
+def test_the_same_document_is_refused_by_a_harvest(tmp_path):
+    """The floor exists for crawled pages, and it still applies there."""
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import HashEmbedder
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = str(tmp_path / "store")
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    document = Document(url="https://a.test/x", title="x", status=200,
+                        text="Revenue was 1,00,000 rupees.")
+    report = ingest_documents([document], store, cfg, load_rules(), load_registry(),
+                              HashEmbedder(64), licence="MIT", verbose=False)
+    assert report.stored == 0
+    assert "minimum 120" in str(report.by_reason)
+    store.close()

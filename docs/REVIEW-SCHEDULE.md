@@ -88,7 +88,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 | 1 | **`vrusha.egg-info/` exists in the working tree** (not committed) — a `pip install -e .` artifact | cosmetic |
 | 2 | **`docs/work/README.md` is hand-maintained** while `docs/README.md` is generated — the checklist can still drift | medium |
 | ~~3~~ | ~~no test runs the CLI end to end~~ — **closed in wave 115**: `tests/test_cli_e2e.py`, 10 tests | ✅ |
-| 4 | **the 120-word ingest floor** refuses a one-line document, which is the normal case for document QA | high |
+| ~~4~~ | ~~the 120-word ingest floor refuses a one-line document~~ — **closed in wave 116**: harvest keeps 120, `ingest --dir` uses 5 | ✅ |
 | 5 | **`&` segmentation is still open** — `Tata Steel & Wipro` is one run | low |
 | 6 | **no third corpus source** — every corpus measurement is Wikipedia or arXiv | medium |
 | 7 | **the `.pptx` reader is untested against PowerPoint itself** | low |
@@ -99,8 +99,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 ## Part 3 — the order to work in
 
 1. ~~**A CLI end-to-end test** (gap 3)~~ — **done in wave 115.**
-2. **The 120-word floor** (gap 4) — it is the difference between "reads documents" and
-   "reads long documents".
+2. ~~**The 120-word floor** (gap 4)~~ — **done in wave 116.**
 3. **`README.md` refresh** (gap 8) — the first thing anyone sees.
 4. **`docs/work/README.md` generated** (gap 2) — the same fix `docs/README.md` already has.
 5. Then the sittings above, in order.

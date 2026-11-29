@@ -142,7 +142,7 @@ vrusha report                     # one page about the store
 | symptom | cause | fix |
 |---|---|---|
 | `ingest: error: --dir is required` | the flag is `--dir`, not a bare path | `vrusha ingest --dir ./docs --licence MIT` |
-| `stored 0 documents` | every file was under **120 words** or had no licence | add `--licence MIT`; check file length |
+| `stored 0 documents` | no licence given, or the file is **under 5 words** | add `--licence MIT`; `ingest --dir` accepts short documents, `harvest` requires 120 words |
 | `torch not installed` | optional | ignore it, unless you want `train`/`generate` |
 | `model2vec=0` in a benchmark | the optional embedder is missing | `pip install model2vec` |
 | a `.pdf` reads as empty | PyMuPDF is not installed | `pip install pymupdf` |

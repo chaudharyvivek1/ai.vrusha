@@ -81,7 +81,20 @@ def ingest_documents(
     licence: Optional[str] = None,
     manifest_dir: Optional[str] = None,
     verbose: bool = False,
+    explicit: bool = False,
 ) -> IngestReport:
+    """Store documents.
+
+    `explicit=True` means **a person pointed at these files** -- `vrusha ingest --dir`.
+    It skips the boilerplate floor, because that floor exists to reject navigation
+    chrome on a *crawled page*, and a file someone chose is not chrome. A one-line
+    receipt is a document, and it used to be refused:
+
+        size: 9 words, minimum 120
+
+    `explicit=False` (the default) keeps every gate, so a harvest behaves exactly as
+    before.
+    """
     report = IngestReport()
     # refuse to mix two embedders in one store, before a single row is written
     store.set_embedder(str(getattr(embedder, "name", "") or ""))
@@ -113,6 +126,7 @@ def ingest_documents(
             registry=registry,
             index=index,
             is_code=is_code,
+            explicit=explicit,
         )
         if not gate_report.passed:
             report.reject(doc, gate_report.summary())
@@ -210,7 +224,20 @@ def ingest_paths(
     licence: Optional[str] = None,
     manifest_dir: Optional[str] = None,
     verbose: bool = False,
+    explicit: bool = False,
 ) -> IngestReport:
+    """Store documents.
+
+    `explicit=True` means **a person pointed at these files** -- `vrusha ingest --dir`.
+    It skips the boilerplate floor, because that floor exists to reject navigation
+    chrome on a *crawled page*, and a file someone chose is not chrome. A one-line
+    receipt is a document, and it used to be refused:
+
+        size: 9 words, minimum 120
+
+    `explicit=False` (the default) keeps every gate, so a harvest behaves exactly as
+    before.
+    """
     """Harvest local files and directories, then ingest them. The offline path."""
     from .harvest.fetch import harvest_local
 
@@ -220,4 +247,5 @@ def ingest_paths(
             continue
         docs.extend(harvest_local(path, licence=licence))
     return ingest_documents(docs, store, cfg, rules, registry, embedder,
-                            licence=licence, manifest_dir=manifest_dir, verbose=verbose)
+                            licence=licence, manifest_dir=manifest_dir, verbose=verbose,
+                            explicit=explicit)

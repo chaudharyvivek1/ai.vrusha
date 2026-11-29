@@ -299,9 +299,18 @@ def gate_language(text: str, registry, rules: RuleSet) -> GateResult:
                       {"language": code, "confidence": confidence})
 
 
-def gate_size(text: str, rules: RuleSet) -> GateResult:
-    """Level 6: long enough to be a unit of meaning."""
-    minimum = int(rules.get("quality.min_words", default=120) or 120)
+def gate_size(text: str, rules: RuleSet, *, explicit: bool = False) -> GateResult:
+    """Level 6: long enough to be a unit of meaning.
+
+    **`explicit=True` means a person chose this file**, so the floor drops to
+    `quality.min_words_explicit` (default 5). The 120-word floor exists to reject
+    navigation chrome on a crawled page; a receipt, a form with one field, or a one-line
+    memo is a document, and it was being refused with `9 words, minimum 120`.
+    """
+    if explicit:
+        minimum = int(rules.get("quality.min_words_explicit", default=5) or 5)
+    else:
+        minimum = int(rules.get("quality.min_words", default=120) or 120)
     words = len(re.findall(r"\w+", text))
     if words < minimum:
         return GateResult("size", 6, False, "block", f"{words} words, minimum {minimum}",
@@ -369,6 +378,7 @@ def evaluate(
     registry,
     index=None,
     is_code: bool = False,
+    explicit: bool = False,
 ) -> GateReport:
     """Run every gate that applies, cheapest first, and redact on the way out.
 
@@ -391,7 +401,7 @@ def evaluate(
 
     if not is_code:
         report.add(gate_language(text, registry, rules))
-        report.add(gate_size(text, rules))
+        report.add(gate_size(text, rules, explicit=explicit))
         report.add(gate_quality(text, raw_chars, rules))
 
     report.add(gate_duplicate(text, index, rules))

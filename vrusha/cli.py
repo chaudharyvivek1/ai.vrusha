@@ -225,7 +225,11 @@ def cmd_ingest(args, cfg, rules, registry) -> int:
     store = _open_store(cfg)
     report = ingest_paths(paths, store, cfg, rules, registry, _embedder(cfg, args.verbose),
                           licence=args.licence, manifest_dir=resolve(cfg, "manifests"),
-                          verbose=args.verbose)
+                          verbose=args.verbose,
+                          # `ingest --dir` is a person choosing files, so the boilerplate
+                          # floor does not apply: a one-line document is a document.
+                          # `harvest` keeps every gate, because a crawled page is not.
+                          explicit=True)
     store.close()
     if args.json:
         print(json.dumps(report.to_dict(), indent=2))
