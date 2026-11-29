@@ -8,6 +8,44 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 98 — V4 Part 42: the embedder comparison · PR #96
+
+- `bench/registry.py` — `embedders`: both embedders' throughput, side by side
+- `docs/benchmarks/43-embedders.md`
+
+**Same 100 judged queries of scifact, two embedders:**
+
+| embedder | recall@10 | nDCG@10 | MRR@10 | wall clock |
+|---|---|---|---|---|
+| hash (256) | 0.7153 | 0.4906 | 0.4352 | 148 s |
+| **model2vec** (256) | **0.7402** | **0.6035** | **0.5664** | **123 s** |
+
+**And the result that matters more than the quality:**
+
+```
+hash          2,068 docs/s   (0.48 ms/doc)
+model2vec    96,819 docs/s   (0.01 ms/doc)
+```
+
+**model2vec is ~47× faster to embed than the hash fallback.**
+
+**That inverts an assumption the project has carried since wave 26.** The hash embedder was
+treated as *the cheap option* — the thing you fall back to when the model is not installed.
+**It is neither cheap nor good:** it hashes character trigrams, which is more work per
+document than a distilled model that is mostly a table lookup, and it matches substrings
+rather than meaning. So "fall back to hash" was always the wrong direction, and the
+`model2vec=0` flag in every benchmark was reporting a **worse and slower** configuration as
+if it were a safe default.
+
+**Where 0.604 sits:** published BM25 on scifact reports nDCG@10 ≈ **0.66**, so model2vec is
+within **0.06 of a strong lexical baseline** on a 2-vCPU pod with no GPU. The hash fallback
+at 0.491 was **0.17 below** it.
+
+**One error, in my own script:** I called `embedder.embed(texts)`; the method is `encode()`.
+The `AttributeError` came from `HashEmbedder` — a name I assumed rather than read.
+
+---
+
 ## Wave 97 — V4 Part 41: BEIR on a real dataset · PR #95
 
 - `vrusha/eval_sets/beir.py` — `evaluate()`: ingest a BEIR corpus and score retrieval
