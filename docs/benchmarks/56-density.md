@@ -65,6 +65,36 @@ evidence at 400 items.
 **The first half is measurable before building.** **The second half is not** -- it depends on the
 questions, and the only way to know is to test.
 
+## Wave 62: the falsification was itself wrong
+
+**Wave 61 read p = 0.16 at 400 items as a falsification of the density rule.** The corpus could
+yield **1,259** items -- the cap was 400, and the cap was deciding what the experiment could see.
+
+| year bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.110** | -- | -- | -- |
+| 0.5 | 0.142 | 36 | 77 | **0.0002** |
+| **1.0** | **0.149** | **40** | **89** | **< 0.0001** |
+
+**Significant at every weight.** And in the other direction:
+
+| corpus | year density | effect |
+|---|---|---|
+| **wiki-companies** | **49.9%** | **0.110 -> 0.149, p < 0.0001** |
+| docs | **1.1%** | 0.193 -> 0.193, **b = 0, c = 0** |
+
+**On documentation the bonus changes literally nothing.** Where the signal fires on half the
+sentences it ranks; where it fires on 1% it is a no-op. **Wave 59's rule, confirmed in both
+directions, by the wave that was supposed to kill it.**
+
+> **The lesson: a null result needs a power calculation before it counts as evidence.** Wave 53
+> had already computed that 302 questions are needed for +-10 points and 1,210 for +-5. **Wave 61
+> had 400.** The conclusion "the rule is wrong" was drawn from a test that **could not have
+> detected the effect it was looking for.**
+
+**This is wave 52's error in the opposite direction.** There a null was correctly dismissed as
+noise; here a null was incorrectly promoted to a refutation.
+
 ## The bug this found
 
 **`first_sentence` read 0.0% on every corpus** -- the index counted across the whole flattened

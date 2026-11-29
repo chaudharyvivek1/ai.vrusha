@@ -35,7 +35,12 @@ class ProseItem:
                 "fact": self.fact, "kind": self.kind}
 
 
-def build(folder: str, *, limit: int = 400) -> List[ProseItem]:
+def build(folder: str, *, limit: int = 2000) -> List[ProseItem]:
+    """`limit` defaults to the corpus's full yield.
+
+    **Wave 61 measured this set at 400 items and read p = 0.16 as a falsification; wave 62 ran
+    all 1,259 and found p < 0.0001.** The cap was the reason the effect was invisible.
+    """
     """A question per document, with a fact drawn from its body.
 
     The question is the document's opening subject, which is how a reader would ask about it;

@@ -29,9 +29,11 @@ def test_a_small_number_is_not_a_year():
     assert not has_year("It has 40 employees and 3 offices.")
 
 
-def test_the_bonus_is_off_by_default():
-    """It measured **0.100 -> 0.125, b=16, c=26, p=0.16** -- not significant, so it stays off."""
-    assert DEFAULTS["query"]["year_bonus"] == 0.0
+def test_the_bonus_is_on_by_default_since_wave_62():
+    """Wave 61 measured **p = 0.16** on 400 items and read it as a falsification. **Wave 62
+    measured 1,259 items: 0.110 -> 0.149, b = 40, c = 89, p < 0.0001.** The null was the
+    sample size, not the rule."""
+    assert DEFAULTS["query"]["year_bonus"] > 0.0
 
 
 def test_the_density_is_what_wave_60_measured():
@@ -54,9 +56,9 @@ def test_the_density_is_what_wave_60_measured():
     assert 0.40 <= share <= 0.60, share
 
 
-def test_the_module_records_that_the_rule_was_falsified():
-    """A rule that failed and is still stated as a rule is worse than no rule."""
+def test_the_module_records_that_the_falsification_was_itself_wrong():
+    """**The correction of a correction.** A null read as a falsification is a mistake that
+    survives unless it is written down."""
     source = open(os.path.join(ROOT, "vrusha", "generate", "compose.py"),
                   encoding="utf-8").read()
-    assert "density is necessary but not sufficient" in source.lower() or \
-           "necessary but not sufficient" in source.lower()
+    assert "power calculation" in source.lower()

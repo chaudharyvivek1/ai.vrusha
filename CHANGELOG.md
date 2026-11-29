@@ -8,6 +8,49 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 136 — V4 Part 62: the falsification was itself wrong · PR #134
+
+- `vrusha/eval_sets/prose_facts.py` — `build()` defaults to the corpus's full yield (1,259)
+- `vrusha/config.py` — `year_bonus` **on by default at 1.0**
+- `tests/test_year_bonus.py` — the pin flipped, with the reason
+
+**Wave 61 read p = 0.16 at 400 items as a falsification of wave 59's density rule.** It even said
+the caveat: *"a 2,000-item set could settle it."* This wave built it.
+
+```
+limit=400   items=400
+limit=2000  items=1259     <- the corpus's full yield
+```
+
+| year bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.110** | — | — | — |
+| 0.5 | 0.142 | 36 | 77 | **0.0002** |
+| **1.0** | **0.149** | **40** | **89** | **< 0.0001** |
+
+**Significant at every weight. 89 fixed against 40 broken.** And in the other direction:
+
+| corpus | year density | effect |
+|---|---|---|
+| **wiki-companies** | **49.9%** | **0.110 → 0.149, p < 0.0001** |
+| docs | **1.1%** | 0.193 → 0.193, **b = 0, c = 0** |
+
+**On documentation the bonus changes literally nothing.** **Wave 59's rule, confirmed in both
+directions, by the wave that was supposed to kill it.**
+
+**The lesson: a null result needs a power calculation before it counts as evidence.** Wave 53 had
+already computed that **1,210 questions are needed for ±5 points. Wave 61 had 400.** The
+conclusion "the rule is wrong" was drawn from a test that **could not have detected the effect it
+was looking for**.
+
+**This is wave 52's error in the opposite direction** — there a null was correctly dismissed as
+noise; here a null was incorrectly promoted to a refutation.
+
+**`prose_facts.build()` now defaults to the full yield**, because **the cap was silently deciding
+what the experiment could see.**
+
+---
+
 ## Wave 135 — V4 Part 61: the prediction failed · PR #133
 
 - `vrusha/generate/compose.py` — `has_year()` and `year_bonus`

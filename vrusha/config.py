@@ -149,9 +149,15 @@ DEFAULTS: Dict[str, Any] = {
         #: it is inert there; wave 133 measured this one.
         "prose_bonus": 0.0,
         #: added when a sentence contains a four-digit year. Wave 60 measured it at **49.9%** of
-        #: Wikipedia sentences, inside the band wave 59's rule allows, and predicted it would
-        #: work. **Wave 61 is the test of that prediction.**
-        "year_bonus": 0.0,
+        #: Wikipedia sentences and predicted it would work; **wave 61 could not confirm it on 400
+        #: items (p = 0.16); wave 62 confirmed it on 1,259** (p < 0.0001). **On by default.**
+        #:
+        #:     prose (wiki, 49.9% density)   0.110 -> 0.149   b=40  c=89  p<0.0001
+        #:     docs  (1.1% density)          0.193 -> 0.193   b=0   c=0   inert
+        #:
+        #: **Both directions confirm wave 59's density rule.** Where the signal fires on half the
+        #: sentences it ranks; where it fires on 1% it changes nothing.
+        "year_bonus": 1.0,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its
