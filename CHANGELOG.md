@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 155 — the audit, and PLAN-V5 · PR #153
+
+- `docs/PLAN-V5.md` — **210 lines: the state, every pending item, and the plan**
+- `docs/PLAN-V4.md` — marked complete, pointing at V5
+
+**An audit of every worksheet, both plans and every commit, at the user's request.**
+
+**V3 is complete and verified**: `grep -c '| \`[x]\`' docs/work/README.md` returns **40**, and no
+row carries `[~]`, `[ ]` or `[-]`.
+
+**V4 overshot its own plan by 28 waves** — 8 planned, 36 executed. **That is not success; it is the
+plan being wrong about how much there was to do**, and PLAN-V5 says so.
+
+**The pending list, every item read out of a work log or a code comment:**
+
+| class | count | examples |
+|---|---|---|
+| **A — needs material** | **5** | real PowerPoint · Tesseract · Playwright · an API key · corpora in 7 languages |
+| **B — needs effort** | **3** | `answer_facts` 31 → 340 · a second docs corpus · `Procter & Gamble` |
+| **C — needs a decision** | **2** | the 63% selection loss · the weak answer check |
+| **D — open bugs** | **0** | every bug found this session was fixed and merged |
+
+**Class D being empty is the state to protect.** A plan that starts with open bugs is a plan to
+catch up; this one starts level.
+
+**The rule V5 adds to V4's bar:**
+
+> **A comment that says "unmeasured" is a to-do list nobody had to write.** Four waves were found
+> that way and three of the four claims were wrong. **V5 reads the admissions first.**
+
+**Phases: close the seams (74–78) → the slow work (79–81) → the decision (82).**
+**Phase 1 first because it is bounded; Phase 2 because every answer-layer claim rests on it; Phase 3
+because a decision made before the numbers are tight is a guess with a heading.**
+
+---
+
 ## Wave 154 — "no results" and "blocked" are different failures · PR #152
 
 - `vrusha/harvest/search.py` — a challenge page is named as a block, with the advice that matters
