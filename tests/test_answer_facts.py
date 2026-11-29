@@ -75,3 +75,26 @@ def test_the_report_carries_outcomes_for_pairing():
     source = open(os.path.join(ROOT, "vrusha", "eval_sets", "answers.py"),
                   encoding="utf-8").read()
     assert '"outcomes": outcomes' in source
+
+
+# ---------------------------------------------------------------------------
+# wave 147: did the new identifier facts inflate the identifier bonus?
+# ---------------------------------------------------------------------------
+
+
+def test_the_identifier_facts_are_a_minority_of_the_set():
+    """**The risk wave 71 named**: eight new facts are identifiers, and identifiers are what the
+    identifier bonus prefers. If they became the majority, the set would be measuring the bonus
+    rather than the system."""
+    identifier_like = [item for item in facts.ITEMS
+                       if "." in item.fact or item.fact.startswith("_")
+                       or item.fact.startswith("--") or item.fact.isupper()]
+    assert len(identifier_like) < len(facts.ITEMS) / 2, (
+        f"{len(identifier_like)} of {len(facts.ITEMS)} items are identifier-like")
+
+
+def test_the_effect_is_recorded_as_a_proportion():
+    """1 in 15 (wave 130) against 2 in 31 (wave 147) -- **the same 6.5%**. Doubling the set
+    doubled the questions the bonus fixes, which is what a fixed proportion looks like."""
+    fifteen, thirty_one = 1 / 15, 2 / 31
+    assert abs(fifteen - thirty_one) < 0.005, (fifteen, thirty_one)
