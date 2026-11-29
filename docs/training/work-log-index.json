@@ -1,5 +1,5 @@
 {
-  "count": 117,
+  "count": 118,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -308,6 +308,10 @@
     {
       "file": "stage5-tiebreak.md",
       "title": "Stage 5 \u2014 the tiebreak, and the conclusion it forces"
+    },
+    {
+      "file": "stage6-confidence.md",
+      "title": "Stage 6 \u2014 where the errors live, and why gating cannot find them"
     },
     {
       "file": "technical-predicates.md",
