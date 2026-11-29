@@ -1380,6 +1380,22 @@ def bench_docvqa() -> Dict[str, float]:
             "chars": float(counts["chars"]), "answered": float(hits)}
 
 
+def bench_safety_eval() -> Dict[str, float]:
+    """The scanner against labelled pairs: recall, and the cost of the benign half."""
+    from vrusha.eval_sets import safety as evaluation
+
+    score = evaluation.evaluate()
+    run = _timeit(lambda: evaluation.evaluate(), repeats=5)
+    return {"hostile": float(score.hostile_total),
+            "caught": float(score.hostile_caught),
+            "benign": float(score.benign_total),
+            "flagged": float(score.benign_flagged),
+            "recall": round(score.recall, 3),
+            "false_positive_rate": round(score.false_positive_rate, 3),
+            "precision": round(score.precision, 3),
+            "ms": run["p50_ms"]}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1424,6 +1440,7 @@ BENCHMARKS: List[tuple] = [
     ("beir_real", bench_beir_real, "a real BEIR set, when it is on disk"),
     ("embedders", bench_embedders, "two embedders: throughput, side by side"),
     ("docvqa", bench_docvqa, "a fact inside a generated document, retrieved"),
+    ("safety_eval", bench_safety_eval, "the scanner against labelled pairs"),
 ]
 
 

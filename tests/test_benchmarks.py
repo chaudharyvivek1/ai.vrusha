@@ -69,6 +69,7 @@ def test_every_module_is_benchmarked_or_exempt_with_a_reason():
         "vrusha/docs/redact.py": "redact",
         "vrusha/store/media.py": "media",
         "vrusha/docs/read.py": "docvqa",
+        "vrusha/eval_sets/safety.py": "safety_eval",
     }
     exempt = benchmarks.EXEMPT
     missing = []
@@ -90,7 +91,7 @@ def test_the_registry_lists_every_benchmark_it_claims():
     names = [name for name, _function, _what in benchmarks.BENCHMARKS]
     assert names == ["blackboard", "claims", "registry", "address", "rerank",
                      "retrieval", "ingest", "extract", "serve", "index_delta",
-                     "snapshot", "entities", "edges", "communities", "paths", "graphboost", "compaction", "anticipate", "orchestrator", "pool", "remote", "remote_loop", "compare", "render", "ocr", "beir", "safety", "fuzz", "graph_real", "multistep", "evidence", "docx", "xlsx", "pptx", "pdf", "pdf_form", "scan", "formula", "redact", "media", "beir_real", "embedders", "docvqa"]
+                     "snapshot", "entities", "edges", "communities", "paths", "graphboost", "compaction", "anticipate", "orchestrator", "pool", "remote", "remote_loop", "compare", "render", "ocr", "beir", "safety", "fuzz", "graph_real", "multistep", "evidence", "docx", "xlsx", "pptx", "pdf", "pdf_form", "scan", "formula", "redact", "media", "beir_real", "embedders", "docvqa", "safety_eval"]
     assert len(set(names)) == len(names)
 
 

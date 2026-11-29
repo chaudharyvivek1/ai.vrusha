@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**24 design documents, 63 work logs, 44 benchmark
+**24 design documents, 64 work logs, 45 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 24 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 63 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 44 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 64 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 45 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -104,6 +104,7 @@ does **not** measure.
 | [42-beir-scifact.md](benchmarks/42-beir-scifact.md) | scifact, a real BEIR set |
 | [43-embedders.md](benchmarks/43-embedders.md) | Two embedders, side by side |
 | [44-docvqa.md](benchmarks/44-docvqa.md) | A fact inside a generated document |
+| [45-safety-eval.md](benchmarks/45-safety-eval.md) | The safety scanner, measured |
 
 ## Work logs — the numbered parts
 
@@ -181,3 +182,4 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-41-beir.md](work/v4-part-41-beir.md) | V4 Part 41 — BEIR on a real dataset |
 | [v4-part-42-embedders.md](work/v4-part-42-embedders.md) | V4 Part 42 — the embedder comparison |
 | [v4-part-43-docvqa.md](work/v4-part-43-docvqa.md) | V4 Part 43 — DocVQA-shaped: a fact inside a document this project wrote |
+| [v4-part-44-safety-eval.md](work/v4-part-44-safety-eval.md) | V4 Part 44 — the safety scanner, measured |
