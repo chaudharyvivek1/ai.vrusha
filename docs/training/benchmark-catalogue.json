@@ -223,7 +223,11 @@
     {
       "benchmark": "answer_shape",
       "what": "right and wrong answers, compared by shape"
+    },
+    {
+      "benchmark": "pairs",
+      "what": "training pairs from the triples, and their ceiling"
     }
   ],
-  "count": 56
+  "count": 57
 }
