@@ -92,7 +92,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 | 5 | **`&` segmentation is still open** — `Tata Steel & Wipro` is one run | low |
 | 6 | **no third corpus source** — every corpus measurement is Wikipedia or arXiv | medium |
 | 7 | **the `.pptx` reader is untested against PowerPoint itself** | low |
-| 8 | **`README.md` was written before 100 waves** — it may describe a smaller project than exists | medium |
+| ~~8~~ | ~~`README.md` was written before 100 waves~~ — **closed in wave 117**: 249 → 1048 tests, three stale denials removed, and a test guards it | ✅ |
 
 **Gap 3 is closed** (`tests/test_cli_e2e.py`, 10 tests) — and closing it found gap 9 below.
 
@@ -100,7 +100,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 
 1. ~~**A CLI end-to-end test** (gap 3)~~ — **done in wave 115.**
 2. ~~**The 120-word floor** (gap 4)~~ — **done in wave 116.**
-3. **`README.md` refresh** (gap 8) — the first thing anyone sees.
+3. ~~**`README.md` refresh** (gap 8)~~ — **done in wave 117.**
 4. **`docs/work/README.md` generated** (gap 2) — the same fix `docs/README.md` already has.
 5. Then the sittings above, in order.
 

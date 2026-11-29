@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 117 — the README, refreshed and guarded · PR #115
+
+- `README.md` — the Status section rewritten; the layout and quickstart corrected
+- `tests/test_readme.py` — 5 tests
+
+**Gap 8 closed. What the README said, and what was true:**
+
+| claimed | reality |
+|---|---|
+| **"249 tests"** | **1048** |
+| "No PDF ingestion" | four formats read and written since wave 99 |
+| "No vector index beyond a linear scan" | sqlite-vec, exact scan and centroids since wave 19 |
+| "no JS-rendered pages" | a render seam since wave 60 |
+
+**A README that describes a smaller project than exists is worse than no README**, because
+it is believed. **Sixty waves of work were invisible from the front page.**
+
+**The replacement is a Status in three parts:** what it does now, **what is measured with
+the caveat in the same row**, and what is not built. A caveat in a separate section is read
+by nobody who looked at the table.
+
+**The guard is the same shape as wave 89's docs index:** a test compares the stated test
+count against the suite — **within a tolerance of 60**, because a test that fails on every
+commit is a test that gets deleted. Two more tests name the three stale denials so they
+cannot come back.
+
+---
+
 ## Wave 116 — the 120-word floor · PR #114
 
 - `vrusha/harvest/gates.py` — `gate_size(..., explicit=False)` reads

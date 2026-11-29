@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 77 work logs, 49 benchmark
+**25 design documents, 78 work logs, 49 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 77 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 78 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 49 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -184,6 +184,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [optional-deps-check.md](work/optional-deps-check.md) | A static check for optional dependencies |
 | [pptx-foreign-writer.md](work/pptx-foreign-writer.md) | The `.pptx` reader against a foreign writer |
 | [pptx-reader.md](work/pptx-reader.md) | A `.pptx` reader — the writer shipped without one |
+| [readme-refresh.md](work/readme-refresh.md) | The README, refreshed — and guarded |
 | [refactor-one-loop.md](work/refactor-one-loop.md) | Refactor — one loop instead of two |
 | [remote-folded.md](work/remote-folded.md) | `run_remote` folded into the shared loop |
 | [remote-registry-test.md](work/remote-registry-test.md) | A test for the deliberate no-op |
