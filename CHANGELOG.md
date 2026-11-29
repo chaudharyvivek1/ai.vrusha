@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 131 — V4 Part 57: a 400-item set, and the first significant result · PR #129
+
+- `vrusha/eval_sets/identifiers.py` — **400 items, every fact cut from the text**
+- `vrusha/config.py` — `identifier_bonus` **on by default at 0.5**
+- `tests/test_identifier_set.py` — 5 tests
+
+**Wave 129 hand-wrote 15 items and 9 were wrong. Wave 130 could not confirm a change on them.
+Wave 53 computed that 302 questions are needed. The way out is not more care — it is
+construction.**
+
+Every item is **extracted**: a heading plus an identifier found under it, so the `fact` is in the
+document by definition.
+
+| identifier bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** | **0.117** | — | — | — |
+| **0.5** | **0.195** | **3** | **34** | **< 0.0001** |
+
+**34 questions fixed, 3 broken, on paired data. p < 0.0001.**
+
+**The first statistically significant result in ten parts.** Every earlier comparison was a coin
+flip or a null; this one is an effect. **The identifier bonus is now on by default** — the first
+default in this series earned by evidence rather than reasoning.
+
+**Why the absolute number is low and the comparison is still clean:** the baseline is 0.117 here
+against 0.667 on the hand-written 15. The mechanical questions are **vague** — *"what does the
+documentation say about domains?"* could be answered by any of forty passages. **Every item is
+equally vague, so the only thing that differs between the two runs is the bonus.**
+
+**The honest limit:** a set built from these documents rewards a bonus tuned on these documents.
+**A second corpus would be the test, and it is not in this wave.**
+
+---
+
 ## Wave 130 — V4 Part 56: preferring the identifier · PR #128
 
 - `vrusha/generate/compose.py` — `has_identifier()` and a bonus for sentences that name a

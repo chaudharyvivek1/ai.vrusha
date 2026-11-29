@@ -1588,6 +1588,40 @@ def bench_answer_facts() -> Dict[str, float]:
             "accuracy": report["accuracy"]}
 
 
+def bench_identifier_set() -> Dict[str, float]:
+    """V4 Part 57: 400 items built from the corpus, and the identifier bonus on them."""
+    import os as _os
+
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.eval_sets import identifiers
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    folder = _os.path.join(root, "docs")
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    documents = [Document(url=f"docs/{name}", title=name, status=200,
+                          text=open(_os.path.join(folder, name), encoding="utf-8").read())
+                 for name in sorted(_os.listdir(folder)) if name.endswith(".md")]
+    embedder = get_embedder(cfg)
+    ingest_documents(documents, store, cfg, load_rules(), load_registry(), embedder,
+                     licence="MIT", verbose=False)
+    report = identifiers.evaluate(store, embedder, cfg, folder)
+    store.close()
+    return {"questions": float(report["questions"]),
+            "correct": float(report["correct"]),
+            "accuracy": report["accuracy"]}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1640,6 +1674,7 @@ BENCHMARKS: List[tuple] = [
     ("news_corpus", bench_news_corpus, "a third genre: what the graph finds in news"),
     ("answers", bench_answers, "what `ask` says, not what retrieval finds"),
     ("answer_facts", bench_answer_facts, "the answer against a fact it must contain"),
+    ("identifier_set", bench_identifier_set, "400 items built from the corpus"),
 ]
 
 

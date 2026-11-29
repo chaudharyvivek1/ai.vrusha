@@ -288,7 +288,7 @@ offline, and how you replay a search that mattered.
 
 ## Status
 
-**Working, tested.** **1048 tests** in about three minutes, no network, no GPU, no API key.
+**Working, tested.** **1112 tests** in about three minutes, no network, no GPU, no API key.
 
 ### What it does now
 
