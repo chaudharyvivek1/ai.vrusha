@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 177 — Part 82: the decision · PR #175
+
+- `docs/DECISION.md` — the decision, its reasoning, and what would overturn it
+
+**The question: the answer layer is 0.408 [0.339, 0.521] against a retrieval ceiling of 0.806, and
+composition throws away half of what retrieval delivers.**
+
+**The decision: do A now, C next, B only when a GPU is available.**
+
+| option | cost | expected effect |
+|---|---|---|
+| **A. Accept the loss** | none | 0.408 stays; the claim stays honest |
+| **B. Train a cross-encoder** | hours of GPU time | unknown; the only untested direction |
+| **C. Fix chunking for endpoint-heavy documents** | days | `AGENTS.md` 0.500 → ? |
+
+**A is not giving up — it is refusing to publish a number the system does not earn.** The pooled 0.408
+is now stated with an interval, per document, with the two failure modes named. **That is a more useful
+artefact than a 0.45 produced by a signal that regresses 42 questions.**
+
+**C is cheaper than B and targets a measured defect.** `AGENTS.md` retrieves at 0.500 because twelve
+endpoints share one page of vocabulary; **chunking by endpoint is bounded and measurable on the same 12
+items immediately.**
+
+**B is the right eventual answer and the wrong next one** — it needs **> 300 seconds of CPU per run**,
+and everything else it needs is built: the 3,800 pairs and the five gates.
+
+**And the page corrects the record: the README and `ANSWER-SELECTION.md` still say 0.63 selection loss.
+Wave 176 measures 0.398 pooled.** The 0.63 came from the old 15-item set measured over the whole corpus.
+
+**What would overturn it is stated per condition — and the last one keeps it honest: a heuristic that
+beats 0.408 with b = 0 and p < 0.05 wins, whatever the page says.**
+
+---
+
 ## Wave 176 — two failure modes, in different documents · PR #174
 
 - `docs/work/wave176-two-failure-modes.md` — measurement only
