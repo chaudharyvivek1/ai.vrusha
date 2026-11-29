@@ -8,6 +8,39 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 166 — the benchmark ledger caught up with ten waves · PR #164
+
+- `tools/ledger_data.py` — **ten rows added** (156–165)
+- `docs/work/wave156-…`, `wave164-…`, `wave165-…` — three work logs the guard demanded
+- `docs/BENCHMARK-LEDGER.md` — regenerated
+
+**The ledger — the file that answers "is the benchmark improving or decreasing" — had stopped at wave
+155.** Ten waves of training work were missing from it.
+
+**What the ten rows say, and the pattern is the point:**
+
+| wave | change | direction |
+|---|---|---|
+| 156 | the training folder | **new** — data that did not exist |
+| 157 | the tokenizer backend | **up** — a silent fallback fixed, 280 s → 0.3 s |
+| 158 | the training pairs | **new** — 3,800 hard rows |
+| 159 | a trained reranker | flat — +2 of 200 |
+| 160 | IDF overlap | up — 0.225 → 0.290, **but a leaked 0.620 came first** |
+| 161 | IDF through the gates | **down** — p = 0.076, b = 42, rejected |
+| 162 | IDF as a tiebreak | flat — b 42 → 5, gain → 0 |
+| 163 | gating on confidence | **none** — it cannot work |
+| 164 | the training record | **new** |
+| 165 | the synthesis updated | **none** — but the rule gained a condition |
+
+**One `UP` that survived, one `DOWN` that was a trade, three `new`, three `flat`, two `none`.**
+**Seven waves of training produced no improvement, and the ledger says so in the same format as every
+wave before it.**
+
+**And the work-log guard fired on the first attempt** — `test_every_change_has_a_work_log` refused
+three rows for work nobody could read. **A ledger row without a log is a claim without a source.**
+
+---
+
 ## Wave 165 — the synthesis page now reflects the arc that tested it · PR #163
 
 - `docs/ANSWER-SELECTION.md` — the training findings added, and a fourth condition

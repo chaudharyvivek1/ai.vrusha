@@ -8,13 +8,13 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 
 | outcome | changes | meaning |
 |---|---|---|
-| **UP** | **7** | the measured number moved in the right direction |
-| **DOWN** | **3** | it moved in the wrong direction |
-| flat | 8 | measured, and it did not move |
-| new | 15 | the change *added* a measurement rather than moving one |
-| — | 15 | no benchmark effect (a fix, a document, a guard) |
+| **UP** | **9** | the measured number moved in the right direction |
+| **DOWN** | **4** | it moved in the wrong direction |
+| flat | 10 | measured, and it did not move |
+| new | 18 | the change *added* a measurement rather than moving one |
+| — | 17 | no benchmark effect (a fix, a document, a guard) |
 
-**48 changes.** Of the 18 that moved or could have moved a benchmark: **7 up, 3 down, 8 flat.**
+**58 changes.** Of the 23 that moved or could have moved a benchmark: **9 up, 4 down, 10 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -72,6 +72,16 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 153 | the rerankers, measured | `retrieval` | 0.700 | 0.725 | flat | b=1, c=2, p=1.00 at 2.1x the latency; none stays the default |
 | 154 | blocked vs empty search | `—` | one message | two messages | — | DDG returns a challenge page: 67 anomaly markers, zero result links |
 | 155 | the audit and PLAN-V5 | `—` | no plan | 210-line plan | new | V3 40/40 verified; 5 blocked on material, 3 on effort, 2 on a decision, 0 bugs |
+| 156 | the training folder | `—` | no training data | 9 files, 2 machine-readable | new | every measurement, corpus and plan in one place; target stated before training |
+| 157 | the tokenizer backend | `—` | silent fallback to pure | raises on a bad name | **UP** | fertility 1.407-1.745 on 4 genres; hf 0.3 s against a 280 s timeout |
+| 158 | the training pairs | `—` | no pairs | 3,800 hard rows | new | ceiling 0.998 prose / 0.500 identifiers; the high ceiling is a warning, not a win |
+| 159 | a trained reranker | `answer recall@5` | 0.225 | 0.235 | flat | 4 features, split by question: +2 of 200, noise; cosine weight 0.051 |
+| 160 | IDF overlap | `answer recall@5` | 0.225 | 0.290 | **UP** | but a leaked feature produced 0.620 first; weight 4.177 on the label |
+| 161 | IDF through the five gates | `answer recall@5` | 0.370 | 0.444 | **DOWN** | p=0.076, b=42: a trade, rejected by the gates |
+| 162 | IDF as a tiebreak | `answer recall@5` | 0.370 | 0.366 | flat | b 42 -> 5, gain +0.074 -> -0.004: safe and useless |
+| 163 | gating on confidence | `answer recall@5` | — | 0.376/0.274/0.460 | — | errors in every band; no gate can put a signal where they are |
+| 164 | the training record | `—` | 7 unrecorded stages | one page | new | 4 findings, 0 improvements, one next step that needs more CPU |
+| 165 | the synthesis reflects the arc | `—` | stale since wave 138 | linked and tested | — | a fourth condition: a second lexical signal has nowhere to fire |
 
 ---
 
@@ -82,6 +92,7 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 137 | the proper-noun bonus | **0.193 → 0.138** | b=32, c=10, p=0.0012: the one change that actively hurts |
 | 142 | the cross-encoder for selection | **0.733 → 0.333** | b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge |
 | 143 | the union hybrid for retrieval | **0.700 → 0.650** | 8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates |
+| 161 | IDF through the five gates | **0.370 → 0.444** | p=0.076, b=42: a trade, rejected by the gates |
 
 **One row, and it is the most useful one in the file.** The proper-noun bonus was in the density band the rule allows, and it cost 32 questions against 11 — **the condition the rule was missing**.
 
@@ -96,6 +107,8 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 130 | the identifier bonus | 0.667 → 0.733 | **no** — p = 1.00, one question |
 | 131 | a 400-item set | 0.117 → 0.195 | **yes** — p < 0.0001 |
 | 136 | the year bonus at 1,259 items | 0.110 → 0.149 | **yes** — p < 0.0001 |
+| 157 | the tokenizer backend | silent fallback to pure → raises on a bad name | not tested |
+| 160 | IDF overlap | 0.225 → 0.290 | not tested |
 
 **Only two of the seven are statistically significant** (waves 131 and 136). The rest are either a count (109, 112), a better ruler (129), or one question inside the noise (126, 130).
 
