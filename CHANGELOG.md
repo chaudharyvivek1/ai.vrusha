@@ -8,6 +8,62 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 154 — "no results" and "blocked" are different failures · PR #152
+
+- `vrusha/harvest/search.py` — a challenge page is named as a block, with the advice that matters
+- `tests/test_ddg_blocked.py` — 4 tests
+
+**A padding pass found the search backend's line: "fixtures and ddg still work". That is a claim,
+and this wave tested it.**
+
+```
+search('isro chandrayaan', 5)          -> 0 hits, notes: ['tavily: not configured', 'brave: not configured']
+search('isro chandrayaan', 5, 'ddg')   -> BackendError: no results parsed (endpoint may be throttling)
+```
+
+**Fetched the endpoint directly: 15,196 bytes, `'result__a': 0`, `'anomaly': 67`, `'challenge': 13`.**
+
+**Zero result links and 67 anomaly markers. The parser is fine; the IP is refused.**
+
+**So "ddg still works" is false from a datacenter IP** — for a reason that is not the code's fault.
+
+**The fix is two messages, because the two failures need different responses:**
+
+| what happened | message |
+|---|---|
+| a challenge page | **"blocked by a challenge page, not a parse failure — this IP is refused. Retrying will not help"** |
+| no result links, no challenge | **"the page had no result links (layout changed?)"** |
+
+**"Retrying will not help" is the sentence that matters.** Before this wave a blocked user would
+retry, because "may be throttling" sounds temporary.
+
+---
+
+## Wave 153 — the rerankers, measured against no reranker · PR #151
+
+- `vrusha/config.py` — the "until measured" promise replaced with the numbers
+- `docs/work/rerank-measured.md`, `tests/test_rerank_measured.py` — 5 tests
+
+**The config said: `none` until a reranker has been measured against the absence of one.** A default
+held back "until measured" is a **promise** — and nothing had measured it, so `none` was holding the
+place **on faith, which is the same thing as a preference.**
+
+| backend | recall@5 | ms per query | b | c | p |
+|---|---|---|---|---|---|
+| **none** | **0.700** | **11.5** | — | — | — |
+| lexical | 0.725 | 24.5 | **1** | **2** | **1.00** |
+
+**Two questions fixed, one broken, at 2.1× the latency, and p = 1.00.** Not significant — consistent
+with everything this programme has found at n = 40.
+
+**The cross-encoder was not measured here**: it did not finish 40 questions inside a 290-second
+budget, and wave 142 already showed it losing badly for answer selection (0.733 → 0.333, p = 0.041).
+
+**`none` was right — but it was right on faith before this wave and is right on evidence now**, which
+is a different kind of right.
+
+---
+
 ## Wave 152 — the database package, in a numbered layout · PR #150
 
 - `tools/drive_export.py` — `_write_package_docs()`, and `1-database.zip` is now a numbered tree
