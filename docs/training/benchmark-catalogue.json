@@ -1,0 +1,229 @@
+{
+  "benchmarks": [
+    {
+      "benchmark": "blackboard",
+      "what": "append, delta read, replay"
+    },
+    {
+      "benchmark": "claims",
+      "what": "claim arbitration, summary"
+    },
+    {
+      "benchmark": "registry",
+      "what": "register, heartbeat, sweep at 64 slots"
+    },
+    {
+      "benchmark": "address",
+      "what": "the address ranking, warm"
+    },
+    {
+      "benchmark": "rerank",
+      "what": "the second stage over 20 candidates"
+    },
+    {
+      "benchmark": "retrieval",
+      "what": "a whole query, and its quality"
+    },
+    {
+      "benchmark": "ingest",
+      "what": "documents to chunks and vectors"
+    },
+    {
+      "benchmark": "extract",
+      "what": "fixtures to typed tables"
+    },
+    {
+      "benchmark": "serve",
+      "what": "one request through the JSON API"
+    },
+    {
+      "benchmark": "index_delta",
+      "what": "append vs full rebuild"
+    },
+    {
+      "benchmark": "snapshot",
+      "what": "pin, read and collect index generations"
+    },
+    {
+      "benchmark": "entities",
+      "what": "entities from prose, over the whole corpus"
+    },
+    {
+      "benchmark": "edges",
+      "what": "relations with evidence, over the whole corpus"
+    },
+    {
+      "benchmark": "communities",
+      "what": "label propagation over a known graph"
+    },
+    {
+      "benchmark": "paths",
+      "what": "two-hop search over a chained graph"
+    },
+    {
+      "benchmark": "graphboost",
+      "what": "the bounded graph boost over 20 hits"
+    },
+    {
+      "benchmark": "compaction",
+      "what": "fold a run into a verified summary"
+    },
+    {
+      "benchmark": "anticipate",
+      "what": "the prefetch cache: put, hit, miss"
+    },
+    {
+      "benchmark": "orchestrator",
+      "what": "the loop's own overhead per task"
+    },
+    {
+      "benchmark": "pool",
+      "what": "1, 2, 4 and 8 workers on the same 8 tasks"
+    },
+    {
+      "benchmark": "remote",
+      "what": "a remote agent's round trip over HTTP"
+    },
+    {
+      "benchmark": "remote_loop",
+      "what": "the loop in-process against over HTTP"
+    },
+    {
+      "benchmark": "compare",
+      "what": "four levels against one agent, same questions"
+    },
+    {
+      "benchmark": "render",
+      "what": "shell detection, which must be free"
+    },
+    {
+      "benchmark": "ocr",
+      "what": "identifying an image, which needs no binary"
+    },
+    {
+      "benchmark": "beir",
+      "what": "reading a BEIR set and scoring one query"
+    },
+    {
+      "benchmark": "safety",
+      "what": "scanning a page for instructions"
+    },
+    {
+      "benchmark": "fuzz",
+      "what": "rubbish through the parsers, and whether it crashes"
+    },
+    {
+      "benchmark": "graph_real",
+      "what": "the graph parts on a corpus with relations"
+    },
+    {
+      "benchmark": "multistep",
+      "what": "research three companies, then compare"
+    },
+    {
+      "benchmark": "evidence",
+      "what": "merging findings, and what it saves"
+    },
+    {
+      "benchmark": "docx",
+      "what": "reading and writing a .docx"
+    },
+    {
+      "benchmark": "xlsx",
+      "what": "reading and writing a .xlsx"
+    },
+    {
+      "benchmark": "pptx",
+      "what": "building a deck, and whether it opens"
+    },
+    {
+      "benchmark": "pdf",
+      "what": "writing a PDF, and whether it opens"
+    },
+    {
+      "benchmark": "pdf_form",
+      "what": "a fillable form: readable and visible"
+    },
+    {
+      "benchmark": "scan",
+      "what": "finding scanned pages, which must be free"
+    },
+    {
+      "benchmark": "formula",
+      "what": "parsing formulas without computing them"
+    },
+    {
+      "benchmark": "redact",
+      "what": "replacing named entities, and what leaks"
+    },
+    {
+      "benchmark": "media",
+      "what": "storing images as chunks"
+    },
+    {
+      "benchmark": "beir_real",
+      "what": "a real BEIR set, when it is on disk"
+    },
+    {
+      "benchmark": "embedders",
+      "what": "two embedders: throughput, side by side"
+    },
+    {
+      "benchmark": "docvqa",
+      "what": "a fact inside a generated document, retrieved"
+    },
+    {
+      "benchmark": "safety_eval",
+      "what": "the scanner against labelled pairs"
+    },
+    {
+      "benchmark": "heldout",
+      "what": "attacks the patterns were not written for"
+    },
+    {
+      "benchmark": "planted",
+      "what": "a decision through compaction, and a caught loss"
+    },
+    {
+      "benchmark": "names",
+      "what": "who the extractor finds, by name shape"
+    },
+    {
+      "benchmark": "baseline",
+      "what": "vector retrieval against SQLite FTS5 + BM25"
+    },
+    {
+      "benchmark": "news_corpus",
+      "what": "a third genre: what the graph finds in news"
+    },
+    {
+      "benchmark": "answers",
+      "what": "what `ask` says, not what retrieval finds"
+    },
+    {
+      "benchmark": "answer_facts",
+      "what": "the answer against a fact it must contain"
+    },
+    {
+      "benchmark": "identifier_set",
+      "what": "400 items built from the corpus"
+    },
+    {
+      "benchmark": "prose_facts",
+      "what": "the prose signal on Wikipedia, and how often it fires"
+    },
+    {
+      "benchmark": "density",
+      "what": "how often each candidate signal fires"
+    },
+    {
+      "benchmark": "quantity",
+      "what": "a question-dependent signal, and its density"
+    },
+    {
+      "benchmark": "answer_shape",
+      "what": "right and wrong answers, compared by shape"
+    }
+  ],
+  "count": 56
+}

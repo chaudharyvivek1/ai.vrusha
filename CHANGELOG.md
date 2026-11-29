@@ -8,6 +8,44 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 156 — the training folder: measurements, corpora, and three plans · PR #154
+
+- `docs/training/` — **9 files**: two machine-readable indexes and seven documents
+- `tests/test_training_folder.py` — 8 tests
+
+**The folder exists because the measurements are the training signal.** Everything a model run needs,
+in one place, so a training run does not crawl the tree.
+
+| file | machine-readable |
+|---|---|
+| `benchmark-catalogue.json` | **yes** — all 56 benchmarks |
+| `work-log-index.json` | **yes** — all 111 work logs |
+| `MEASUREMENTS.md` | every number with its interval and its source |
+| `DATASETS.md` | every corpus, its size, its licence, how to rebuild it |
+| `PLAN-TRAIN.md` | how to train, with the target stated first |
+| `PLAN-SCALE.md` | a limit and a number for every component |
+| `PLAN-TEST.md` | five gates, each of which has already rejected a real change |
+
+**The target is written before the training: beat 0.149 [0.13, 0.17]. A model scoring 0.16 has beaten
+nothing.**
+
+**The honest inventory:** 1,659 (question, document, fact) triples and **zero answer labels**. A
+cross-encoder can train on the triples with negatives that are free — they are what retrieval already
+returned. **~30,000 rows, no new labelling.**
+
+**The recommendation is product B — a trained selector** — because it is the layer that loses 63% of
+what retrieval delivers, and wave 142 showed a general model fails on this corpus for lack of domain
+knowledge.
+
+**The scaling limits, named:** exact scan at ~10⁵ chunks (10 ms/query), RAM at 10⁶ (1 GB of
+vectors), the graph at ~10⁴ edges, the composer at ~50 candidates.
+
+**The test plan's four instruments all already exist** — interval, paired test, ceiling, bootstrap —
+and **every gate has already rejected a real change.** Six signals tried, four failed, two rejected by
+significant regression, one falsification itself wrong.
+
+---
+
 ## Wave 155 — the audit, and PLAN-V5 · PR #153
 
 - `docs/PLAN-V5.md` — **210 lines: the state, every pending item, and the plan**
