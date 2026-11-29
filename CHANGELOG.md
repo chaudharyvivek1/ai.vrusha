@@ -8,6 +8,45 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 107 — V4 Part 47: who the extractor finds, by name shape · PR #105
+
+- `vrusha/eval_sets/names.py` — every company checked against its own document, by shape
+- `bench/registry.py` — `names`; `docs/benchmarks/48-names.md`
+- `tests/test_names.py` — 7 tests
+
+| shape | exact rate |
+|---|---|
+| single word | **1.00** |
+| two words | **1.00** |
+| prepositional | **1.00** |
+| long | 0.68 |
+| **ampersand** | **0.00** |
+| **overall** | recall **0.921**, exact **0.763** |
+
+**The bias, precisely:**
+
+```
+Mahindra & Mahindra Limited (M&M)  ->  Mahindra Mahindra Limited M M
+Larsen & Toubro Limited (L&T)      ->  Larsen Toubro Limited L T
+```
+
+`&` is a connector, so the run continues past it — and the connector is then dropped from
+the name. **Every ampersand name is mangled and no other shape is.** `&` is the standard
+form for Indian joint ventures and family firms, so an extractor that mangles the shape
+**silently under-represents the companies that use it** — `Mahindra Mahindra` still resolves
+to something plausible.
+
+**Why both numbers are reported:** `Mahindra Mahindra Limited M M` **contains every token**
+of `Mahindra & Mahindra`, so a containment check scores it correct. **The gap between recall
+0.921 and exact 0.763 is the bias**, and reporting only the first would have hidden it —
+the same lesson as wave 106's first-word probe: **the check you write decides what you can
+see.**
+
+**The sample is two ampersand companies.** `0/2` sizes the problem, it does not rate it —
+but the bug is **structural**, and a structural bug does not need a large sample to be real.
+
+---
+
 ## Wave 106 — V4 Part 46: planted facts, and a verifier that earns its name · PR #104
 
 - `vrusha/eval_sets/planted.py` — 5 planted facts (one per kind), `evaluate()`
