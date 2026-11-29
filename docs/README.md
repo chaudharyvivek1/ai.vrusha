@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**24 design documents, 71 work logs, 49 benchmark
+**24 design documents, 72 work logs, 49 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 24 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 71 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 72 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 49 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -168,6 +168,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [formula-sheet-qualifier.md](work/formula-sheet-qualifier.md) | The sheet qualifier on a range |
 | [formula-structured.md](work/formula-structured.md) | Structured table references |
 | [multistep-second-corpus.md](work/multistep-second-corpus.md) | Does the orchestration win generalise? |
+| [name-fix-ampersand.md](work/name-fix-ampersand.md) | The `&` fix — 0.763 → 0.895 exact |
 | [option-1-real-corpus.md](work/option-1-real-corpus.md) | Option 1 — a corpus that is not documentation |
 | [option-1b-resolution-wired.md](work/option-1b-resolution-wired.md) | Option 1b — resolution wired into the graph |
 | [option-1c-bare-suffix.md](work/option-1c-bare-suffix.md) | Option 1c — a bare corporate suffix is not a name |

@@ -89,15 +89,19 @@ def evaluate(folder: str = CORPUS) -> Dict[str, object]:
         entities = [entity.text for entity in prose.extract(text)]
         best, found, exact = "", False, False
         target = re.sub(r"[^a-z ]+", " ", name.lower()).split()
+        # **scan every entity**: the first one containing all the tokens is often the
+        # wrong one. `Mahindra Holdings Limited` contains `mahindra` and `limited` and
+        # came before `Mahindra & Mahindra Limited`, so breaking early scored the right
+        # name as a miss.
         for entity in entities:
             lowered = entity.lower()
-            if all(token in lowered for token in wanted):
+            if not all(token in lowered for token in wanted):
+                continue
+            if not found:
                 found, best = True, entity
-                # `exact` is the number that matters: `Mahindra Mahindra Limited M M`
-                # **contains** every token of `Mahindra & Mahindra` and is still wrong
-                if re.sub(r"[^a-z ]+", " ", lowered).split() == target:
-                    exact = True
-                    break
+            if re.sub(r"[^a-z ]+", " ", lowered).split() == target:
+                exact, best = True, entity
+                break
         results.append(Found(company=name, shape=shape(name), found=found,
                              exact=exact, best=best))
 
