@@ -62,10 +62,12 @@ character is how a slide looks, not what it says.
 | formatting (colour, size, bold) | not written |
 | a `.pptx` made by PowerPoint | the reader targets this writer's subset |
 
-**The last row is the honest limit.** A deck from PowerPoint has layouts, placeholders and
-nested groups; this reader would return its text only if the shapes are the same simple
-`p:sp` with `a:t` runs. It has not been tested against a real PowerPoint file, and the work
-log says so rather than implying otherwise.
+**The last row was the honest limit, and wave 113 narrowed it.** A deck re-saved by
+**LibreOffice** — its own layouts, placeholders and master — reads back correctly: both
+slides, the bullets, the table and the escapes. See `docs/work/pptx-foreign-writer.md`.
+
+**A real PowerPoint file is still untested**, and LibreOffice is a third writer rather than
+that one.
 
 ## Checklist
 

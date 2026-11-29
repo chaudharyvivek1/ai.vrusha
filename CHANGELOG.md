@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 113 — the `.pptx` reader against a foreign writer · PR #111
+
+- `tests/test_pptx_read.py` — 3 more tests, skipped where LibreOffice is absent
+
+**Wave 112 said the reader "has not been tested against a real PowerPoint file".** A
+round-trip through the module's own writer proves nothing about that — it is the same subset
+on both sides.
+
+**LibreOffice re-writes the deck** (`pptx → odp → pptx`), giving a file with its own
+**layouts, placeholders and slide master**:
+
+```
+read:  kind=pptx  chars=69  tables=2  reason=""
+text:  Quarterly review / Revenue grew 12% / Costs flat
+       item | cost / steel | 1200 / Appendix / A backslash \ and a paren ) test
+```
+
+**Every piece survived: both slides, the bullets, the table, and the escaped characters.**
+
+**LibreOffice is not PowerPoint, but it is not this writer either — and that is the property
+that matters.** A reader that only handles its own output is a round-trip, not a reader.
+
+**What this still does not establish:** a real PowerPoint file, nested groups and SmartArt, a
+deck with images only.
+
+**Cost:** 32 seconds for three tests, because LibreOffice starts twice per case. The fixture
+re-saves **once per test** rather than once per session — a shared mutable file is the kind of
+saving that produces order-dependent failures.
+
+---
+
 ## Wave 112 — a `.pptx` reader · PR #110
 
 - `vrusha/docs/pptx.py` — `read()`: titles, bullets and table rows, in slide order
