@@ -1,0 +1,40 @@
+{
+  "code": "pa",
+  "name": "Punjabi",
+  "kind": "natural",
+  "family_id": 2,
+  "script": "Guru",
+  "direction": "ltr",
+  "sentence_end": [
+    "।",
+    ".",
+    "!",
+    "?"
+  ],
+  "stopwords": [
+    "ਅਤੇ",
+    "ਇਹ",
+    "ਕਿ",
+    "ਵਿੱਚ",
+    "ਤੋਂ",
+    "ਇੱਕ",
+    "ਨਹੀਂ",
+    "ਹੈ",
+    "ਵਜੋਂ",
+    "ਉਹ"
+  ],
+  "markers": [
+    "ਅਤੇ",
+    "ਵਿੱਚ",
+    "ਹੈ",
+    "ਕਿ",
+    "ਤੋਂ",
+    "ਇਹ"
+  ],
+  "grammar": {
+    "word_order": "SOV",
+    "morphology": "agglutinative with postpositions",
+    "script_note": "Gurmukhi; Shahmukhi Punjabi is written in Arabic script and needs its own profile",
+    "notes": "Gurmukhi is the script this profile covers; Shahmukhi is not detected here."
+  }
+}

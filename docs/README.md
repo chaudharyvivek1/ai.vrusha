@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**27 design documents, 107 work logs, 55 benchmark
+**28 design documents, 107 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,7 +17,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 27 |
+| `docs/*.md` | **design** — what a subsystem is and why | 28 |
 | `docs/work/` | **evidence** — what a wave built, what broke, what is next | 107 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
@@ -39,6 +39,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [BENCHMARK-LEDGER.md](BENCHMARK-LEDGER.md) | The benchmark ledger — every change, and what it did |
 | [BENCHMARKS.md](BENCHMARKS.md) | Benchmarks |
 | [BOARD.md](BOARD.md) | The blackboard |
+| [DRIVE-SYNC.md](DRIVE-SYNC.md) | The Drive folder — what it holds, and how to keep it current |
 | [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |
 | [EXTRACT.md](EXTRACT.md) | From raw pages to related records |
 | [MASTER-PLAN.md](MASTER-PLAN.md) | Master plan: where this project goes next |

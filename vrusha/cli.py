@@ -47,7 +47,7 @@ from typing import List, Optional
 
 from . import __version__
 from .config import ConfigError, ensure_dirs, load_config, resolve
-from .languages import LanguageError, load_registry
+from .languages import LanguageError, load_registry, user_profile_dir
 from .rules import RuleError, load_rules
 
 
@@ -1620,7 +1620,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"rule set is broken: {exc}")
         return 2
     try:
-        registry = load_registry()
+        registry = load_registry(extra=[user_profile_dir(cfg)])
     except LanguageError as exc:
         print(f"language profiles are broken: {exc}")
         return 2

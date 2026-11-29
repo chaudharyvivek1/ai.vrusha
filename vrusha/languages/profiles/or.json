@@ -1,0 +1,40 @@
+{
+  "code": "or",
+  "name": "Odia",
+  "kind": "natural",
+  "family_id": 2,
+  "script": "Orya",
+  "direction": "ltr",
+  "sentence_end": [
+    "।",
+    ".",
+    "!",
+    "?"
+  ],
+  "stopwords": [
+    "ଏବଂ",
+    "ଏହା",
+    "କି",
+    "ରେ",
+    "ରୁ",
+    "ଏକ",
+    "ନାହିଁ",
+    "ଅଛି",
+    "ଭାବରେ",
+    "ସେ"
+  ],
+  "markers": [
+    "ଏବଂ",
+    "ରେ",
+    "ଅଛି",
+    "କି",
+    "ରୁ",
+    "ଏହା"
+  ],
+  "grammar": {
+    "word_order": "SOV",
+    "morphology": "agglutinative with postpositions",
+    "script_note": "Odia script, round like Bengali but a distinct block",
+    "notes": "Uses the danda as Hindi does."
+  }
+}

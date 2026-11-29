@@ -1,0 +1,40 @@
+{
+  "code": "kn",
+  "name": "Kannada",
+  "kind": "natural",
+  "family_id": 4,
+  "script": "Knda",
+  "direction": "ltr",
+  "sentence_end": [
+    "।",
+    ".",
+    "!",
+    "?"
+  ],
+  "stopwords": [
+    "ಮತ್ತು",
+    "ಇದು",
+    "ಎಂದು",
+    "ಗೆ",
+    "ನಲ್ಲಿ",
+    "ಒಂದು",
+    "ಅಲ್ಲ",
+    "ಇದೆ",
+    "ಆಗಿ",
+    "ಅದು"
+  ],
+  "markers": [
+    "ಮತ್ತು",
+    "ಎಂದು",
+    "ನಲ್ಲಿ",
+    "ಗೆ",
+    "ಇದು",
+    "ಇದೆ"
+  ],
+  "grammar": {
+    "word_order": "SOV",
+    "morphology": "agglutinative with postpositions",
+    "script_note": "Kannada script, distinct from Telugu despite shared ancestry",
+    "notes": "Sandhi joins words that a tokenizer will split; the markers still detect it."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "code": "te",
+  "name": "Telugu",
+  "kind": "natural",
+  "family_id": 4,
+  "script": "Telu",
+  "direction": "ltr",
+  "sentence_end": [
+    "।",
+    ".",
+    "!",
+    "?"
+  ],
+  "stopwords": [
+    "మరియు",
+    "ఇది",
+    "అని",
+    "కు",
+    "లో",
+    "నుంచి",
+    "ఒక",
+    "కాదు",
+    "ఉంది",
+    "గా"
+  ],
+  "markers": [
+    "మరియు",
+    "అని",
+    "లో",
+    "కు",
+    "ఇది",
+    "ఉంది"
+  ],
+  "grammar": {
+    "word_order": "SOV",
+    "morphology": "agglutinative — case and number are suffixes",
+    "script_note": "Telugu script is not shared with the Devanagari languages",
+    "notes": "The danda also ends a sentence in modern Telugu prose."
+  }
+}

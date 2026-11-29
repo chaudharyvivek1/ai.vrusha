@@ -8,6 +8,34 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 149 — seven more language profiles, a user profile directory, and the Drive export · PR #147
+
+- `vrusha/languages/profiles/` — **+7 natural languages**: Telugu, Kannada, Malayalam, Gujarati,
+  Punjabi, Odia, Assamese. **27 profiles, 12 natural** (was 20 / 5)
+- `vrusha/languages/registry.py` — `Registry.load(extra=[...])` and `user_profile_dir()`
+- `tools/drive_export.py` + `docs/DRIVE-SYNC.md` — the export folder and its staleness check
+- `tests/test_drive_export.py` — 5 tests
+
+**The registry was already data-driven** — it globs a directory, so adding a file adds a language.
+**What it could not do is accept one from a user**, because the only directory it read was the one
+inside the package.
+
+**`extra` directories are read after the built-in ones and override by code**, so a user can replace
+a stopword list without editing an installed package. **That is the difference between
+"data-driven" and "extensible".**
+
+**The cache key now includes the extra directories** — a cache that hides a newly added profile is
+worse than no cache.
+
+**The Drive export** rebuilds three zips (database, docs, code) and has a `--check` mode that exits
+1 when they are older than the source. **A folder that is meant to be current is worse than one that
+never claimed to be** — the README claimed "249 tests" for sixty waves and nobody noticed.
+
+**`drive-export/` is git-ignored**, and a test asserts it: otherwise the zips land in the repository
+and the whole exercise is circular.
+
+---
+
 ## Wave 148 — V4 Part 73: every default, verified · PR #146
 
 - `tests/test_answer_facts.py` — 2 tests

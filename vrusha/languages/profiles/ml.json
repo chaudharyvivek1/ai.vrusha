@@ -1,0 +1,39 @@
+{
+  "code": "ml",
+  "name": "Malayalam",
+  "kind": "natural",
+  "family_id": 4,
+  "script": "Mlym",
+  "direction": "ltr",
+  "sentence_end": [
+    ".",
+    "!",
+    "?"
+  ],
+  "stopwords": [
+    "ഒപ്പം",
+    "ഇത്",
+    "എന്ന്",
+    "ന്റെ",
+    "ഇൽ",
+    "ഒരു",
+    "അല്ല",
+    "ഉണ്ട്",
+    "ആയി",
+    "അത്"
+  ],
+  "markers": [
+    "എന്ന്",
+    "ഇത്",
+    "ഉണ്ട്",
+    "ആയി",
+    "ഒരു",
+    "അല്ല"
+  ],
+  "grammar": {
+    "word_order": "SOV",
+    "morphology": "agglutinative — a long word may carry four morphemes",
+    "script_note": "Malayalam script; chillu letters are not combining marks",
+    "notes": "No danda: Malayalam prose uses the full stop."
+  }
+}
