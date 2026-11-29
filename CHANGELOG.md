@@ -8,6 +8,38 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 118 — the work register: status by hand, list generated · PR #116
+
+- `tools/docs_index.py` — `build_work()` and `write_work()`, writing an appendix between
+  two markers in `docs/work/README.md`
+- `tests/test_docs_index.py` — 3 more tests
+
+**Gap 2 closed.**
+
+```
+work logs on disk:        79
+linked from the register:  0
+```
+
+**`docs/work/README.md` listed the forty numbered parts and nothing else.** Every wave log
+from 65 onward — the corpus work, the refactors, the V4 measurements, the fixes — was **on
+disk and unreachable** from the one page that is supposed to be the register.
+
+**The split is the fix:** the `[x]` status is **judgement** and stays hand-written; the
+**list of logs is a fact** and is generated. The markers mean regenerating cannot destroy the
+judgement the file exists to record.
+
+**Three registers, three guards, the same shape:** wave 89 guarded `docs/README.md`, wave 117
+guarded the top-level `README.md`, this guards the third. **All three now fail on a document
+nobody can reach.**
+
+**Two mistakes on the way:** the new functions landed **after** `if __name__ == "__main__"`
+so `write_work` was undefined when `main()` called it — a script with its entry point in the
+middle is a trap; and `--check` compared against the whole file (status included) so it could
+never match. Fixed to check containment.
+
+---
+
 ## Wave 117 — the README, refreshed and guarded · PR #115
 
 - `README.md` — the Status section rewritten; the layout and quickstart corrected

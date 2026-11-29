@@ -56,3 +56,39 @@ def test_the_index_counts_are_in_the_text():
     generated = module.build()
     assert "design documents" in generated
     assert "benchmark" in generated and "work logs" in generated
+
+
+# ---------------------------------------------------------------------------
+# the work-log appendix, which wave 118 found completely missing
+# ---------------------------------------------------------------------------
+
+
+def test_every_work_log_is_linked_from_the_register():
+    """Wave 118: **79 work logs, zero links** from `docs/work/README.md`."""
+    import os as _os
+
+    register = open(_os.path.join(ROOT, "docs", "work", "README.md"),
+                    encoding="utf-8").read()
+    folder = _os.path.join(ROOT, "docs", "work")
+    missing = [name for name in sorted(_os.listdir(folder))
+               if name.endswith(".md") and name != "README.md"
+               and f"({name})" not in register]
+    assert not missing, f"{len(missing)} work logs are not linked: {missing[:5]}"
+
+
+def test_the_work_appendix_is_current():
+    """A new log without regenerating fails here, not in six months."""
+    module = _module()
+    current = open(os.path.join(ROOT, "docs", "work", "README.md"),
+                   encoding="utf-8").read()
+    assert module.build_work() in current, \
+        "docs/work/README.md is stale: run `python tools/docs_index.py`"
+
+
+def test_the_status_table_is_still_hand_written():
+    """The generated part is the **list**; the `[x]` status is judgement and stays."""
+    current = open(os.path.join(ROOT, "docs", "work", "README.md"),
+                   encoding="utf-8").read()
+    assert "[x]" in current or "[~]" in current, "the status table disappeared"
+    assert current.index("[x]") < current.index("generated: work logs"), \
+        "the hand-written status must come before the generated appendix"
