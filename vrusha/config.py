@@ -190,9 +190,20 @@ DEFAULTS: Dict[str, Any] = {
         "max_hits": 5,
     },
     "rerank": {
-        #: `none` until a reranker has been measured against the absence of one.
-        #: Part 15 adds a lexical reranker; Part 16 an optional cross-encoder;
-        #: Part 17 decides.
+        #: **Measured, and it does not earn the default.**
+        #:
+        #: Wave 153 measured both rerankers against `none` on the 40 questions:
+        #:
+        #:     none      recall@5 0.700    11.5 ms
+        #:     lexical   recall@5 0.725    24.5 ms   b=1  c=2  p=1.00
+        #:
+        #: **Two questions fixed, one broken, at 2.1x the latency, and p = 1.00.**
+        #: The cross-encoder was not measured here: it did not finish 40 questions inside a
+        #: 290-second budget, and wave 142 already showed it losing badly for answer
+        #: selection (0.733 -> 0.333).
+        #:
+        #: **The condition that held this back is now satisfied:** a reranker has been measured
+        #: against the absence of one, and the absence won. `none` stays.
         "backend": "none",
     },
     "evaluate": {
