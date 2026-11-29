@@ -225,7 +225,7 @@ answer-layer numbers quotable.
 | **79** | `answer_facts` to 86 | `[x]` **done** — **86 items, ±0.103, 0.465 [0.363, 0.570]** | [wave173](work/wave173-part79-done.md) |
 | **80** | `answer_facts` to 340 | `[~]` **partly, and re-scoped** — 110 items, ±0.091; **per-document reporting beats more pooled items** | [wave174](work/wave174-part80.md) |
 | **81** | a second documentation corpus | `[ ]` not started | — |
-| **82** | the decision on the 63% loss | `[ ]` not started | — |
+| **82** | the decision on the selection loss | `[x]` **done** — accept, then chunking, then a GPU | [DECISION.md](../DECISION.md) |
 
 **3 closed with a reason · 2 open on user material · 4 not started.**
 
