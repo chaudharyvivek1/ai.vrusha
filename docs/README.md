@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**26 design documents, 98 work logs, 55 benchmark
+**27 design documents, 98 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,7 +17,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 26 |
+| `docs/*.md` | **design** — what a subsystem is and why | 27 |
 | `docs/work/` | **evidence** — what a wave built, what broke, what is next | 98 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
@@ -36,6 +36,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [AUDIT-2.md](AUDIT-2.md) | Second audit: the whole package, before the next plan |
 | [BACKENDS.md](BACKENDS.md) | Two engines, one store |
 | [BENCHMARK-CATALOGUE.md](BENCHMARK-CATALOGUE.md) | The benchmark landscape, and which of it this project can use |
+| [BENCHMARK-LEDGER.md](BENCHMARK-LEDGER.md) | The benchmark ledger — every change, and what it did |
 | [BENCHMARKS.md](BENCHMARKS.md) | Benchmarks |
 | [BOARD.md](BOARD.md) | The blackboard |
 | [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |

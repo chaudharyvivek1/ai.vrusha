@@ -8,6 +8,39 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 139 — the benchmark ledger: every change, and its direction · PR #137
+
+- `tools/data/ledger.py` — **32 changes**, each with its benchmark, before, after and direction
+- `tools/bench_ledger.py` — generates `docs/BENCHMARK-LEDGER.md`, with a `--check` mode
+- `tests/test_bench_ledger.py` — 7 tests
+
+**The question: for each change, did the benchmark go up, down, or nowhere?**
+
+| outcome | changes |
+|---|---|
+| **UP** | **7** |
+| **DOWN** | **1** |
+| flat | 5 |
+| new | 9 |
+| no benchmark effect | 10 |
+
+**Of the 13 that moved or could have moved a benchmark: 7 up, 1 down, 5 flat.**
+
+**And only two of the seven `UP` rows are statistically significant** (waves 131 and 136). The
+rest are a count (109, 112), a better ruler (129), or one question inside the noise (126, 130).
+**Seven apparent improvements, two proven** — a ledger that reported the seven without the
+distinction would be a worse document than no ledger.
+
+**The one `DOWN` row is the most useful in the file:** the proper-noun bonus was in the density
+band the rule allows and cost **32 questions against 11** (p = 0.0012) — **the condition the rule
+was missing.**
+
+**Two guards, both learned from earlier failures:** the file is **generated** (a hand-written
+ledger would drift like the README's "249 tests" in wave 117), and a test asserts **every wave in
+the ledger has a work log** — a row for work nobody can read is a claim without a source.
+
+---
+
 ## Wave 138 — V4 Part 64: the synthesis · PR #136
 
 - `docs/ANSWER-SELECTION.md` — **one page**, every number with its wave and its report
