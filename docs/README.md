@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**24 design documents, 62 work logs, 44 benchmark
+**24 design documents, 63 work logs, 44 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 24 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 62 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 63 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 44 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -171,6 +171,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [option-3-multistep.md](work/option-3-multistep.md) | Option 3 — a multi-step goal, and the bug it uncovered |
 | [option-3b-dependency-graph.md](work/option-3b-dependency-graph.md) | Option 3b — the second shape: a dependency graph |
 | [option-3c-graph-on-real-goal.md](work/option-3c-graph-on-real-goal.md) | Option 3c — the graph on the real goal |
+| [optional-deps-check.md](work/optional-deps-check.md) | A static check for optional dependencies |
 | [refactor-one-loop.md](work/refactor-one-loop.md) | Refactor — one loop instead of two |
 | [remote-folded.md](work/remote-folded.md) | `run_remote` folded into the shared loop |
 | [remote-registry-test.md](work/remote-registry-test.md) | A test for the deliberate no-op |

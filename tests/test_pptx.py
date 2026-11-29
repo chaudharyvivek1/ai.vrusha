@@ -39,7 +39,9 @@ def _pages(path, tmp_path):
                    check=True, capture_output=True, timeout=180)
     pdfs = list(output.glob("*.pdf"))
     assert pdfs, "LibreOffice produced no PDF"
-    import fitz
+    # **two** optional dependencies in one test: LibreOffice *and* PyMuPDF. The
+    # `skipif` covers the first; this covers the second.
+    fitz = pytest.importorskip("fitz", reason="reading the PDF needs PyMuPDF")
 
     with fitz.open(pdfs[0]) as document:
         return [page.get_text() for page in document]
