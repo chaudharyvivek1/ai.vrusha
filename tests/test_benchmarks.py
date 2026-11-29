@@ -77,6 +77,7 @@ def test_every_module_is_benchmarked_or_exempt_with_a_reason():
         "vrusha/eval_sets/answers.py": "answer_facts",
         "vrusha/eval_sets/identifiers.py": "identifier_set",
         "vrusha/eval_sets/prose_facts.py": "prose_facts",
+        "vrusha/eval_sets/density.py": "density",
         "vrusha/evaluate.py": "answers",
     }
     exempt = benchmarks.EXEMPT
@@ -99,7 +100,7 @@ def test_the_registry_lists_every_benchmark_it_claims():
     names = [name for name, _function, _what in benchmarks.BENCHMARKS]
     assert names == ["blackboard", "claims", "registry", "address", "rerank",
                      "retrieval", "ingest", "extract", "serve", "index_delta",
-                     "snapshot", "entities", "edges", "communities", "paths", "graphboost", "compaction", "anticipate", "orchestrator", "pool", "remote", "remote_loop", "compare", "render", "ocr", "beir", "safety", "fuzz", "graph_real", "multistep", "evidence", "docx", "xlsx", "pptx", "pdf", "pdf_form", "scan", "formula", "redact", "media", "beir_real", "embedders", "docvqa", "safety_eval", "heldout", "planted", "names", "baseline", "news_corpus", "answers", "answer_facts", "identifier_set", "prose_facts"]
+                     "snapshot", "entities", "edges", "communities", "paths", "graphboost", "compaction", "anticipate", "orchestrator", "pool", "remote", "remote_loop", "compare", "render", "ocr", "beir", "safety", "fuzz", "graph_real", "multistep", "evidence", "docx", "xlsx", "pptx", "pdf", "pdf_form", "scan", "formula", "redact", "media", "beir_real", "embedders", "docvqa", "safety_eval", "heldout", "planted", "names", "baseline", "news_corpus", "answers", "answer_facts", "identifier_set", "prose_facts", "density"]
     assert len(set(names)) == len(names)
 
 

@@ -1673,6 +1673,24 @@ def bench_prose_facts() -> Dict[str, float]:
             "present": 1.0}
 
 
+def bench_density() -> Dict[str, float]:
+    """V4 Part 60: how often each candidate signal fires, on the Wikipedia corpus."""
+    import os as _os
+
+    from vrusha.eval_sets import density
+
+    root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    folder = _os.path.join(root, "examples", "corpora", "wiki-companies")
+    if not _os.path.isdir(folder):
+        return {"present": 0.0}
+    items = density.measure(folder)
+    numbers = {"present": 1.0, "signals": float(len(items))}
+    for item in items:
+        numbers[item.signal] = item.share
+    numbers["usable"] = float(sum(1 for item in items if item.usable))
+    return numbers
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1727,6 +1745,7 @@ BENCHMARKS: List[tuple] = [
     ("answer_facts", bench_answer_facts, "the answer against a fact it must contain"),
     ("identifier_set", bench_identifier_set, "400 items built from the corpus"),
     ("prose_facts", bench_prose_facts, "the prose signal on Wikipedia, and how often it fires"),
+    ("density", bench_density, "how often each candidate signal fires"),
 ]
 
 
