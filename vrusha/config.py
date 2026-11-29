@@ -158,6 +158,11 @@ DEFAULTS: Dict[str, Any] = {
         #: **Both directions confirm wave 59's density rule.** Where the signal fires on half the
         #: sentences it ranks; where it fires on 1% it changes nothing.
         "year_bonus": 1.0,
+        #: added when a sentence contains a capitalised name. Wave 60 measured it at **34.5%** of
+        #: documentation sentences -- the last untested entry in its density table. **Wave 63 is
+        #: the test**, and wave 62's lesson applies: a null here is only evidence if the set is
+        #: big enough to see the effect.
+        "proper_bonus": 0.0,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its
