@@ -1308,6 +1308,32 @@ def bench_beir_real() -> Dict[str, float]:
             "mrr": result["mrr"], "present": 1.0}
 
 
+def bench_embedders() -> Dict[str, float]:
+    """Two embedders on the same text: throughput, and whether the model is present.
+
+    Part 42's finding in one function: **model2vec is ~31x faster than the hash
+    fallback and better on scifact**, so "the cheap option" was never cheap.
+    """
+    from vrusha.config import DEFAULTS
+    from vrusha.store.embed import HashEmbedder, get_embedder
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    texts = [f"document {index} about retrieval augmented generation and vector search"
+             for index in range(300)]
+    numbers: Dict[str, float] = {}
+    for label, embedder in (("hash", HashEmbedder(256)), ("model2vec", get_embedder(cfg))):
+        embedder.encode(texts[:5])           # warm the model
+        started = time.perf_counter()
+        embedder.encode(texts)
+        elapsed = time.perf_counter() - started
+        numbers[f"{label}_per_second"] = len(texts) / max(1e-9, elapsed)
+        numbers[f"{label}_ms"] = elapsed * 1000.0 / len(texts)
+    numbers["model2vec_present"] = 1.0 if "Model2Vec" in type(
+        get_embedder(cfg)).__name__ else 0.0
+    return numbers
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1350,6 +1376,7 @@ BENCHMARKS: List[tuple] = [
     ("redact", bench_redact, "replacing named entities, and what leaks"),
     ("media", bench_media, "storing images as chunks"),
     ("beir_real", bench_beir_real, "a real BEIR set, when it is on disk"),
+    ("embedders", bench_embedders, "two embedders: throughput, side by side"),
 ]
 
 

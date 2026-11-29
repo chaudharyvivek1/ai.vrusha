@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**24 design documents, 60 work logs, 42 benchmark
+**24 design documents, 61 work logs, 43 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 24 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 60 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 42 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 61 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 43 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -102,6 +102,7 @@ does **not** measure.
 | [40-redact.md](benchmarks/40-redact.md) | Redaction |
 | [41-media.md](benchmarks/41-media.md) | Storing images as chunks |
 | [42-beir-scifact.md](benchmarks/42-beir-scifact.md) | scifact, a real BEIR set |
+| [43-embedders.md](benchmarks/43-embedders.md) | Two embedders, side by side |
 
 ## Work logs — the numbered parts
 
@@ -176,3 +177,4 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [technical-predicates.md](work/technical-predicates.md) | A predicate set for technical prose |
 | [v3-audit.md](work/v3-audit.md) | V3, audited before V4 starts |
 | [v4-part-41-beir.md](work/v4-part-41-beir.md) | V4 Part 41 — BEIR on a real dataset |
+| [v4-part-42-embedders.md](work/v4-part-42-embedders.md) | V4 Part 42 — the embedder comparison |
