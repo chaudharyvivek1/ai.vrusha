@@ -8,6 +8,42 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 157 — Stage 1: the tokenizer, and the silent fallback · PR #155
+
+- `vrusha/tokens/bpe.py` — an unknown backend name raises, with a message that names the confusion
+- `tests/test_tokenizer_backend.py` — 5 tests
+
+**Found while starting Stage 1 of `PLAN-TRAIN.md`: `train_tokenizer(backend="tokenizers")` returned a
+`pure` tokenizer without a word.**
+
+The backend is called **`hf`**; `tokenizers` is the *package* name. An unknown name fell through the
+`if chosen == "hf"` check straight to the pure-Python trainer. **Two timeouts before anyone looked** —
+290 s on 1.4 MB, then 280 s on 400 KB.
+
+**The fix:** an unknown backend now fails, and the message names the confusion —
+*"the backend is 'hf', not the package name 'tokenizers'"*. **A wrong name should fail, not quietly
+do the slow thing.**
+
+| | pure (the silent fallback) | **hf (the right one)** |
+|---|---|---|
+| 200 KB | timed out at 280 s | **0.3 s** |
+| 691 KB, 4 genres, 8,192 vocab | — | **4.0 s** |
+
+**Stage 1 measured — fertility per genre, threshold ~4 tokens per word:**
+
+| genre | fertility |
+|---|---|
+| **docs** (technical prose) | **1.745** |
+| arxiv (academic) | 1.601 |
+| wiki (encyclopaedic) | 1.511 |
+| **bbc** (journalistic, lowercase) | **1.407** |
+
+**Every genre is under 2.** Technical prose is highest, as expected — `http.rate_per_host` fragments
+more than ordinary words. **The 0.34 docs-to-bbc gap is the number that matters**: a tokenizer trained
+only on journalism would fragment this project's own documentation measurably worse.
+
+---
+
 ## Wave 156 — the training folder: measurements, corpora, and three plans · PR #154
 
 - `docs/training/` — **9 files**: two machine-readable indexes and seven documents
