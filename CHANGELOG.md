@@ -39,6 +39,13 @@ was missing.**
 ledger would drift like the README's "249 tests" in wave 117), and a test asserts **every wave in
 the ledger has a work log** — a row for work nobody can read is a claim without a source.
 
+**The bug CI caught, and it is a new class:** the ledger data lived in `tools/data/ledger.py`, and
+`.gitignore` has **`data/`** for the SQLite store — so the file was **never committed**. CI failed
+with `ModuleNotFoundError: No module named 'data'` in twenty seconds while the local run passed,
+because the local checkout still had the file. **A pattern written for one directory silently
+excluded a source file.** Moved to `tools/ledger_data.py`, and two tests now check that the file
+is not ignored and is tracked.
+
 ---
 
 ## Wave 138 — V4 Part 64: the synthesis · PR #136

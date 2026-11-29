@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from data.ledger import ROWS  # noqa: E402
+from ledger_data import ROWS  # noqa: E402
 
 
 def _log_text():
@@ -67,3 +67,34 @@ def test_the_significance_table_is_honest():
     """Seven `UP` rows, and the file must say only two are statistically significant."""
     body = open(os.path.join(ROOT, "docs", "BENCHMARK-LEDGER.md"), encoding="utf-8").read()
     assert "Only two of the seven are statistically significant" in body
+
+
+def test_the_ledger_data_is_not_in_an_ignored_directory():
+    """**The bug CI caught.** `.gitignore` has `data/` for the SQLite store, and the ledger data
+    lived in `tools/data/` -- so it was **never committed**, and CI failed with
+    `ModuleNotFoundError: No module named 'data'` while the local run passed.
+
+    **A pattern written for one directory silently excluded a source file.** This test checks the
+    path is not ignored, so it cannot happen again under a different name.
+    """
+    import subprocess as _subprocess
+
+    path = os.path.join(ROOT, "tools", "ledger_data.py")
+    assert os.path.exists(path)
+    result = _subprocess.run(["git", "-C", ROOT, "check-ignore", "-v", path],
+                             capture_output=True, text=True, timeout=60)
+    if result.returncode not in (0, 1):
+        pytest.skip("git is not available")
+    assert result.returncode == 1, f"the ledger data is git-ignored: {result.stdout}"
+
+
+def test_every_tracked_source_file_is_reachable():
+    """The same class of bug, generally: a file the code imports must be tracked by git."""
+    import subprocess as _subprocess
+
+    for name in ("tools/ledger_data.py", "tools/bench_ledger.py", "tools/docs_index.py"):
+        result = _subprocess.run(["git", "-C", ROOT, "ls-files", "--error-unmatch", name],
+                                 capture_output=True, text=True, timeout=60)
+        if result.returncode not in (0, 128):
+            pytest.skip("not a git checkout")
+        assert result.returncode == 0, f"{name} is not tracked"

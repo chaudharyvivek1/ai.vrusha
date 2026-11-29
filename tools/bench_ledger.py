@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from data.ledger import ARROW, ROWS  # noqa: E402
+from ledger_data import ARROW, ROWS  # noqa: E402
 
 TARGET = os.path.join(ROOT, "docs", "BENCHMARK-LEDGER.md")
 

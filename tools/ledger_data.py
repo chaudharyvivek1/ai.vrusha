@@ -1,0 +1,96 @@
+"""Every change this programme made, and what it did to the benchmark.
+
+**The question this file answers: for each change, did the benchmark go up, down, or nowhere?**
+
+Four outcomes, and the distinctions matter:
+
+- `UP` / `DOWN` — the measured number moved, with the evidence in the row
+- `FLAT` — measured, and it did not move
+- `NEW` — this change *added* a measurement rather than moving one
+- `NONE` — a change with no benchmark effect (a fix, a document, a guard)
+
+**`FLAT` is not a failure.** Five of the twenty-nine rows are `FLAT`, and two of those are the
+reason the rule in `docs/ANSWER-SELECTION.md` exists at all.
+"""
+from __future__ import annotations
+
+from typing import List, NamedTuple
+
+
+class Row(NamedTuple):
+    wave: int
+    change: str
+    benchmark: str
+    before: str
+    after: str
+    direction: str          # UP | DOWN | FLAT | NEW | NONE
+    note: str = ""
+
+
+ROWS: List[Row] = [
+    Row(106, "planted facts through compaction", "planted", "—", "5/5 kept, 5/5 caught",
+        "NEW", "a verifier that never fails is not a verifier"),
+    Row(107, "who the extractor finds, by name shape", "names", "—", "recall 0.921, exact 0.763",
+        "NEW", "the gap between the two numbers is the bias"),
+    Row(109, "the `&` fix", "names", "exact 0.763", "exact 0.895", "UP",
+        "ampersand names 0.00 -> 1.00"),
+    Row(110, "the hybrid (FTS5 then vector rerank)", "baseline", "vector 0.725 / 7.8 ms",
+        "hybrid 0.725 / 61.9 ms", "FLAT", "matches at 6x the cost: strictly dominated"),
+    Row(111, "two CI workflows", "—", "—", "—", "NONE",
+        "found LibreOffice missing in CI, so the .pptx tests never ran"),
+    Row(112, "a .pptx reader", "docvqa", "2 files, 2 read", "3 files, 3 read", "UP",
+        "the suffix was advertised and the format was refused"),
+    Row(113, "the reader against LibreOffice", "—", "—", "—", "NONE",
+        "a round-trip through its own writer proves nothing"),
+    Row(114, "QUICKSTART and the review schedule", "—", "—", "—", "NONE", ""),
+    Row(115, "the CLI end to end", "—", "—", "—", "NONE",
+        "found `doctor` exiting 1 on a healthy machine"),
+    Row(116, "the 120-word floor", "—", "—", "—", "NONE",
+        "harvest keeps 120; `ingest --dir` uses 5"),
+    Row(117, "the README, refreshed", "—", "—", "—", "NONE",
+        "claimed 249 tests when the suite had 1048"),
+    Row(118, "the work register, generated", "—", "—", "—", "NONE",
+        "79 work logs, zero linked"),
+    Row(119, "a third corpus: news", "news_corpus", "—", "0 entities on lowercase text", "NEW",
+        "the extractor needs case; 9 entities when cased"),
+    Row(120, "`&` segmentation", "names", "exact 0.895", "exact 0.895", "FLAT",
+        "a narrow rule; no regression, no gain on this corpus"),
+    Row(121, "gap 1 was never a gap", "—", "—", "—", "NONE", "a false gap costs a wave"),
+    Row(122, "the bug hunt", "—", "—", "—", "NONE",
+        "found DEFAULTS with two dead blocks: harvest had only `render`"),
+    Row(123, "what `ask` says", "answers", "—", "accuracy 0.250, citation 0.650", "NEW",
+        "the answer layer had never been measured"),
+    Row(124, "where the answer is lost", "answers", "—", "ceiling 0.675, selection loss 0.63",
+        "NEW", "the material is there and is not used"),
+    Row(125, "semantic selection (cosine)", "answers", "0.250", "0.250", "FLAT",
+        "changes 8 answers, nets zero: p = 0.72, uninformative not inert"),
+    Row(126, "a window of 3 sentences", "answers", "0.250", "0.275", "UP",
+        "one question in forty: p = 1.00, not significant"),
+    Row(127, "the noise floor", "answers", "—", "95% interval 0.275 wide", "NEW",
+        "waves 51 and 52 measured inside the noise"),
+    Row(128, "the paired test", "answers", "—", "semantic p=0.72, window p=1.00", "NEW",
+        "neither change is significant"),
+    Row(129, "a verified fact set", "answer_facts", "0.250 (keyword)", "0.667 (fact)", "UP",
+        "the keyword check was understating the system"),
+    Row(130, "the identifier bonus", "answer_facts", "0.667", "0.733", "UP",
+        "b=0, c=1, p=1.00: the first change with no downside, and not yet proven"),
+    Row(131, "a 400-item set", "identifier_set", "0.117", "0.195", "UP",
+        "b=3, c=34, p<0.0001: the first significant result"),
+    Row(132, "the scope of the bonus", "identifier_set", "—",
+        "density 38.8% docs vs 0.1% Wikipedia", "NEW",
+        "a benchmark's result is only as wide as its corpus"),
+    Row(133, "the prose signal", "prose_facts", "0.100", "0.102", "FLAT",
+        "fires on 92.7% of sentences: p = 1.00"),
+    Row(134, "signal density, measured first", "density", "—", "has_year 49.9% in band", "NEW",
+        "the prediction written before the test"),
+    Row(135, "the year bonus at 400 items", "prose_facts", "0.100", "0.125", "FLAT",
+        "p = 0.16: read as a falsification, and that reading was wrong"),
+    Row(136, "the year bonus at 1,259 items", "prose_facts", "0.110", "0.149", "UP",
+        "b=40, c=89, p<0.0001; inert on docs at b=0, c=0"),
+    Row(137, "the proper-noun bonus", "identifier_set", "0.193", "0.138", "DOWN",
+        "b=32, c=10, p=0.0012: the one change that actively hurts"),
+    Row(138, "the synthesis", "—", "—", "—", "NONE",
+        "the three-condition rule, and every limit on one page"),
+]
+
+ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
