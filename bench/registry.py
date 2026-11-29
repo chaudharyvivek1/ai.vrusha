@@ -1460,13 +1460,16 @@ def bench_baseline() -> Dict[str, float]:
     embedder = get_embedder(cfg)
     ingest_documents(documents, store, cfg, load_rules(), load_registry(), embedder,
                      licence="MIT", verbose=False)
-    report = baseline.compare(store, embedder, cfg, _eval.load_set("docs"), k=5)
+    report = baseline.compare_hybrid(store, embedder, cfg, _eval.load_set("docs"),
+                                     k=5, pool=50)
     store.close()
     return {"questions": float(report["questions"]),
             "vector_recall": report["vector_recall"],
             "baseline_recall": report["baseline_recall"],
+            "hybrid_recall": report["hybrid_recall"],
             "vector_ms": report["vector_ms"],
-            "baseline_ms": report["baseline_ms"]}
+            "baseline_ms": report["baseline_ms"],
+            "hybrid_ms": report["hybrid_ms"]}
 
 
 BENCHMARKS: List[tuple] = [

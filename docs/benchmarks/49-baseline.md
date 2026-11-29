@@ -21,9 +21,27 @@ search · **run:** 2026-11-29
   says "rejected"; the embedder can.
 - **On latency it does not** -- 1.34 ms runs on every keystroke; 7.78 ms does not.
 
-**The honest recommendation is neither "use vrusha" nor "use SQLite":** use FTS5 as the
-first pass and the vector index to rerank the top 50. **That combination is not measured
-here.**
+**~~The honest recommendation is neither "use vrusha" nor "use SQLite": use FTS5 as the
+first pass and the vector index to rerank the top 50.~~**
+
+**Corrected in wave 110 — that combination was measured and it does not pay:**
+
+| pool | hybrid recall@5 | hybrid ms |
+|---|---|---|
+| 5 | 0.525 | 57.7 |
+| 20 | 0.700 | 53.6 |
+| 50 | **0.725** | **61.9** |
+
+**The hybrid never beats vector-only.** At the widest pool it matches recall at 6× the
+latency; at every narrower pool it is worse, because **a reranker can only reorder what the
+first pass returned**. There is no pool where the two ceilings add.
+
+**The honest recommendation now:**
+
+| if your budget is | use |
+|---|---|
+| under ~5 ms per query | **FTS5 alone** — 0.525 at 1.7 ms |
+| anything looser | **the vector index alone** — 0.725 at 10 ms |
 
 ## Where 0.725 comes from
 

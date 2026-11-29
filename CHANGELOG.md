@@ -8,6 +8,41 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 110 — the hybrid, measured: it does not pay · PR #108
+
+- `vrusha/eval_sets/baseline.py` — `hybrid()` and `compare_hybrid()`; **`Index.build()` made
+  idempotent**
+- `bench/registry.py` — the baseline benchmark now reports all three
+- `tests/test_hybrid.py` — 5 tests
+
+| pool | hybrid recall@5 | hybrid ms | vector | FTS5 |
+|---|---|---|---|---|
+| 5 | 0.525 | 57.7 | 0.725 / 10 ms | 0.525 / 1.7 ms |
+| 20 | 0.700 | 53.6 | | |
+| **50** | **0.725** | **61.9** | | |
+
+**The hybrid never beats vector-only.** At the widest pool it **matches** recall at **6× the
+latency**; at every narrower pool it is **worse**.
+
+**Why, and it is structural:** a reranker can only reorder what the first pass returned. FTS5
+reaches 0.525, the embedder reaches 0.725, so restricting the embedder to FTS5's candidates
+**caps it at 0.525** until the pool is most of the corpus. **There is no pool where the two
+ceilings add.**
+
+**Wave 108's recommendation was wrong, and this wave is the correction.** It said *"use FTS5
+as a first pass and the vector index to rerank the top 50"* — a plausible design offered
+without measurement. **The honest recommendation now:** under ~5 ms use **FTS5 alone**
+(0.525 at 1.7 ms); anything looser, **the vector index alone** (0.725 at 10 ms).
+
+**The bug this found, and it was mine:** `Index.build()` used `CREATE VIRTUAL TABLE IF NOT
+EXISTS` and then inserted, so **building twice doubled every row** and `LIMIT 5` returned the
+same chunk five times. The baseline's recall collapsed from 0.525 to 0.225 — visible only
+because the hybrid builds the index a second time. Fixed with `DELETE` before the insert and
+pinned by a test. **An idempotent-looking constructor that is not idempotent is a trap for
+every caller.**
+
+---
+
 ## Wave 109 — the `&` fix: exact rate 0.763 → 0.895 · PR #107
 
 - `vrusha/store/prose.py` — `&` is a token; `_clean()` keeps it; a `(` ends a run
