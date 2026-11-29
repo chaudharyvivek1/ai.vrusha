@@ -12,9 +12,9 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | **DOWN** | **3** | it moved in the wrong direction |
 | flat | 6 | measured, and it did not move |
 | new | 12 | the change *added* a measurement rather than moving one |
-| — | 10 | no benchmark effect (a fix, a document, a guard) |
+| — | 11 | no benchmark effect (a fix, a document, a guard) |
 
-**38 changes.** Of the 16 that moved or could have moved a benchmark: **7 up, 3 down, 6 flat.**
+**39 changes.** Of the 16 that moved or could have moved a benchmark: **7 up, 3 down, 6 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -62,6 +62,7 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 142 | the cross-encoder for selection | `answer_facts` | 0.733 | 0.333 | **DOWN** | b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge |
 | 143 | the union hybrid for retrieval | `baseline` | 0.700 | 0.650 | **DOWN** | 8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates |
 | 144 | intervals on every rate | `—` | — | answer_facts 0.73 [0.48,0.89]; identifier_set 0.17 [0.13,0.20] | new | the 15-question number has a 0.41-wide interval and was quoted as precise |
+| 145 | the headline is the most precise number | `—` | — | README ordered by precision, not by size | — | 0.733 on 15 questions led the page over 0.149 on 1,259 |
 
 ---
 

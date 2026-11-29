@@ -105,6 +105,9 @@ ROWS: List[Row] = [
     Row(144, "intervals on every rate", "—", "—",
         "answer_facts 0.73 [0.48,0.89]; identifier_set 0.17 [0.13,0.20]", "NEW",
         "the 15-question number has a 0.41-wide interval and was quoted as precise"),
+    Row(145, "the headline is the most precise number", "—", "—",
+        "README ordered by precision, not by size", "NONE",
+        "0.733 on 15 questions led the page over 0.149 on 1,259"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
