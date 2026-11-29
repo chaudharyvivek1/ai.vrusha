@@ -41,7 +41,14 @@ jobs:
           # two real bugs in wave 80** (invisible text, a blank slide). They were skipping
           # in CI because the binary was not installed, so those two bugs could come back
           # unnoticed. Found by this workflow's first run.
-          sudo apt-get update -qq && sudo apt-get install -y -qq libreoffice-impress
+          # **Non-fatal on purpose.** Wave 140's run failed on an apt mirror outage
+          # (`Failed to fetch libreoffice-impress … Connection failed`), not on a test.
+          # A network flake in a third-party mirror must not fail the build: the three
+          # `.pptx` tests skip when the binary is missing, and the "Report the skips" step
+          # below surfaces that as a warning instead of a green tick.
+          sudo apt-get update -qq || echo "::warning::apt update failed; LibreOffice tests will skip"
+          sudo apt-get install -y -qq libreoffice-impress \
+            || echo "::warning::LibreOffice unavailable (apt failed); the .pptx tests will skip"
           # torch is 2 GB and the two tests that need it are a checkpoint loader; it is
           # installed on the weekly run only, so a PR does not wait for it
           if [ "${{ github.event_name }}" = "schedule" ]; then
