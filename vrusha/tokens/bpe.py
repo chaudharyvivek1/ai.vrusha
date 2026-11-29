@@ -302,6 +302,14 @@ def train_tokenizer(texts: Iterable[str], vocab_size: int = 8192, min_frequency:
     if not texts:
         raise TokenizerError("no training text")
     chosen = backend
+    # **an unknown backend name used to fall through to the pure-Python trainer silently.**
+    # Wave 157 asked for `backend="tokenizers"` -- the name of the *package*, not the backend --
+    # and got the pure trainer back, which then timed out on a 400 KB corpus. **A wrong name
+    # should fail, not quietly do the slow thing.**
+    if chosen not in ("auto", "hf", "pure"):
+        raise TokenizerError(
+            f"unknown backend {chosen!r}; use 'auto', 'hf' or 'pure' "
+            f"(note: the backend is 'hf', not the package name 'tokenizers')")
     if chosen == "auto":
         try:
             import tokenizers  # noqa: F401
