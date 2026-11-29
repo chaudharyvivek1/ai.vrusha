@@ -231,7 +231,8 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
                    max_chars: int = 1200, embedder=None,
                    window: int = 1, identifier_bonus: float = 0.0,
                    prose_bonus: float = 0.0, year_bonus: float = 0.0,
-                   proper_bonus: float = 0.0, quantity_bonus: float = 0.0) -> ComposedAnswer:
+                   proper_bonus: float = 0.0, quantity_bonus: float = 0.0,
+                   scorer=None) -> ComposedAnswer:
     """Compose an extractive answer from the retrieved hits.
 
     **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
@@ -252,6 +253,72 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
             question=question, answer="",
             refused=True, reason="nothing retrieved above the refusal threshold",
         )
+
+    # **the cross-encoder path (wave 142).** Every candidate sentence is collected first and
+    # scored in one batch, because a cross-encoder costs a forward pass per pair -- one at a
+    # time over sixty sentences is the difference between 200 ms and 6 s.
+    #
+    # This is the mechanism waves 49-66 kept concluding was needed: the bonuses were all
+    # proxies for "a sentence of the right kind", and none of them can see whether a sentence
+    # **answers this question**. A cross-encoder reads the pair, so it can.
+    #
+    # **Wave 142 measured it, and it is significantly worse: 0.733 -> 0.333, b=6, c=0, p=0.041,
+    # at 50x the latency.** The model is trained on web search passages; on technical
+    # documentation about this project it has no signal, while the identifier bonus knows that a
+    # question about a setting wants `http.rate_per_host`.
+    #
+    # **So the proxies were not merely proxies -- they encoded domain knowledge the model does
+    # not have.** The path stays, off by default, because a different corpus could reverse this.
+    candidates: List[tuple] = []
+    if scorer is not None:
+        for index, hit in enumerate(hits, start=1):
+            for sentence in _windows(_sentences(hit.text), window):
+                if len(sentence) >= 30:
+                    candidates.append((index, sentence))
+        if candidates:
+            scores = list(scorer.score(question, [text for _index, text in candidates]))
+            if len(scores) == len(candidates):
+                ranked_by_model = sorted(
+                    ((float(score), index, text, False)
+                     for (index, text), score in zip(candidates, scores)),
+                    key=lambda row: (-row[0], row[1]))
+                chosen_by_model: List[tuple] = []
+                seen_by_model: set = set()
+                total_by_model = 0
+                for score, index, text, is_code in ranked_by_model:
+                    key = text[:80].lower()
+                    if key in seen_by_model:
+                        continue
+                    if total_by_model + len(text) > max_chars:
+                        break
+                    seen_by_model.add(key)
+                    chosen_by_model.append((index, text, is_code))
+                    total_by_model += len(text)
+                if chosen_by_model:
+                    chosen_by_model.sort(key=lambda item: item[0])
+                    parts_by_model: List[str] = []
+                    for index, text, is_code in chosen_by_model:
+                        if is_code:
+                            language = next((h.lang for h in hits[index - 1:index]
+                                             if h.lang), "")
+                            parts_by_model.append(f"```{language}\n{text}\n``` [{index}]")
+                        else:
+                            parts_by_model.append(f"{text} [{index}]")
+                    used_by_model = sorted({index for index, _t, _c in chosen_by_model})
+                    citations_by_model = [
+                        {"index": index, "url": hits[index - 1].url,
+                         "title": hits[index - 1].title,
+                         "address": str(hits[index - 1].address)
+                         if hits[index - 1].address else None,
+                         "licence": hits[index - 1].licence}
+                        for index in used_by_model]
+                    return ComposedAnswer(
+                        question=question,
+                        answer="\n\n".join(parts_by_model),
+                        citations=citations_by_model,
+                        method="extractive-cross-encoder")
+            # a scorer that returns the wrong number of scores is a bug, not a result:
+            # fall through to the word path rather than silently returning nothing
 
     question_terms = _terms(question)
     # **the semantic path**: cosine against the question instead of shared words

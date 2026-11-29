@@ -134,11 +134,23 @@ def ask(
         from .generate.compose import asks_for_quantity
         if not asks_for_quantity(question):
             quantity_bonus = 0.0
+    # **the cross-encoder for sentence selection (wave 142).** `query.answer_scorer`
+    # defaults to `none`; setting it to `cross-encoder` needs `onnxruntime`.
+    answer_scorer = None
+    if str((cfg or {}).get("query", {}).get("answer_scorer", "none")) == "cross-encoder":
+        try:
+            from .rerank import _OnnxScorer
+            candidate_scorer = _OnnxScorer()
+            if candidate_scorer.available():
+                answer_scorer = candidate_scorer
+        except Exception:                     # noqa: BLE001 - an extra is optional
+            answer_scorer = None
+
     composed: ComposedAnswer = compose_answer(
         question, retrieval.hits, cfg, embedder=embedder if semantic else None,
         window=window, identifier_bonus=identifier_bonus, prose_bonus=prose_bonus,
         year_bonus=year_bonus, proper_bonus=proper_bonus,
-        quantity_bonus=quantity_bonus)
+        quantity_bonus=quantity_bonus, scorer=answer_scorer)
     return Answer(
         question=question,
         text=composed.answer or "I do not have this in the store.",

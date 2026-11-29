@@ -8,6 +8,43 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 142 — V4 Part 67: the cross-encoder, and why the proxies were better · PR #140
+
+- `vrusha/generate/compose.py` — a `scorer=` path that ranks candidate sentences with a model
+- `vrusha/answer.py`, `vrusha/config.py` — `query.answer_scorer`, **`none` by default**
+- `tests/test_answer_scorer.py` — 5 tests
+
+**Wave 66 concluded that only a cross-encoder could see whether a sentence answers the question.**
+One already existed in the repository — ONNX, no torch, 23 MB — and had never been wired into
+answer selection. **This wave wired it in and measured it.**
+
+| answer scorer | accuracy | ms per answer |
+|---|---|---|
+| **none** (word path + bonuses) | **0.733** | **90** |
+| **cross-encoder** | **0.333** | 4,563 |
+
+```
+mcnemar: b = 6   c = 0   p = 0.041   significant
+```
+
+**Six answers broken, none fixed. A significant regression at 50× the latency.**
+
+**Why:** the model is `ms-marco-MiniLM-L-6-v2`, trained on web search passages. On technical
+documentation about this project it has no signal. **The identifier bonus knows something the model
+does not** — that a question about a setting wants `http.rate_per_host`.
+
+**So wave 66's conclusion has to be withdrawn:**
+
+> **The proxies were not merely proxies. They encoded domain knowledge the model does not have.**
+
+**A cheap lexical rule that knows the vocabulary of its corpus beat a general-purpose model by 2.2×
+on accuracy and 50× on latency.** Not a reason to prefer lexical rules in general — **a reason to
+measure before replacing a working heuristic with a model.**
+
+**The path stays, off by default**, because another corpus could reverse this.
+
+---
+
 ## Wave 141 — V4 Part 66: two structural hypotheses, both wrong · PR #139
 
 - `vrusha/eval_sets/shape.py` — compares the **shape** of right and wrong answers
