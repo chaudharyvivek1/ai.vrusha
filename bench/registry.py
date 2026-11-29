@@ -1274,6 +1274,40 @@ def bench_media() -> Dict[str, float]:
             "captioned": float(counts["captioned"])}
 
 
+def bench_beir_real() -> Dict[str, float]:
+    """A real BEIR set, if it is on disk. Skipped (zeros) when it is not.
+
+    The dataset is **not** in the repository -- 8 MB of corpus does not belong in a
+    git history. `python -m bench.registry` reports zeros when it is absent, and the
+    work log says where to get it.
+    """
+    import os as _os
+
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.eval_sets import beir
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    folder = _os.environ.get("VRUSHA_BEIR", "/tmp/scifact")
+    if not _os.path.exists(_os.path.join(folder, "corpus.jsonl")):
+        return {"dataset": 0.0, "documents": 0.0, "queries_judged": 0.0,
+                "recall": 0.0, "ndcg": 0.0, "mrr": 0.0, "present": 0.0}
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    dataset = beir.load(folder, name=_os.path.basename(folder))
+    result = beir.evaluate(store, get_embedder(cfg), cfg, dataset, k=10, limit=100)
+    store.close()
+    return {"documents": float(result["documents"]),
+            "queries_judged": float(result["queries_judged"]),
+            "recall": result["recall"], "ndcg": result["ndcg"],
+            "mrr": result["mrr"], "present": 1.0}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1315,6 +1349,7 @@ BENCHMARKS: List[tuple] = [
     ("formula", bench_formula, "parsing formulas without computing them"),
     ("redact", bench_redact, "replacing named entities, and what leaks"),
     ("media", bench_media, "storing images as chunks"),
+    ("beir_real", bench_beir_real, "a real BEIR set, when it is on disk"),
 ]
 
 

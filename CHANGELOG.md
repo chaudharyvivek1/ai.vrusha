@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 97 — V4 Part 41: BEIR on a real dataset · PR #95
+
+- `vrusha/eval_sets/beir.py` — `evaluate()`: ingest a BEIR corpus and score retrieval
+  against its judgements
+- `bench/registry.py` — `beir_real`, which reports zeros when the dataset is absent
+- `docs/benchmarks/42-beir-scifact.md`
+
+**The download was never blocked — the dataset had moved.** Wave 62's 404s were file
+names, not permissions: `BeIR/scifact` now holds **parquet** (`corpus/corpus-00000-of-00001.parquet`)
+and no judgements. `mteb/scifact` carries the same data as `corpus.jsonl`,
+`queries.jsonl` and `qrels/test.tsv` — **the exact format the loader already read, with no
+change to it**.
+
+**The first outside-dataset measurement in this project:**
+
+| | |
+|---|---|
+| dataset | scifact — **5,183 documents, 339 judgements** |
+| judged queries run | 200 |
+| **recall@10** | **0.694** |
+| **nDCG@10** | **0.478** |
+| wall clock | 179 s |
+
+**The honest caveat:** the embedder was the **hash fallback**, because model2vec is not
+installed on this pod. Published BM25 on scifact reports nDCG@10 ≈ 0.66, so **0.478 is well
+below a lexical baseline** — the expected shape for a hash embedder, which matches
+substrings rather than meaning.
+
+**One error, caught by a test:** the benchmark registry compares against an explicit list
+and `beir_real` was not added to it. **A list updated by hand is a list that drifts** —
+the same failure wave 89's docs index had.
+
+---
+
 ## Wave 96 — V3 audited before V4 starts · PR #94
 
 - `tests/test_pdf.py` — the dependency test now parses the module with `ast` instead of
