@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 134 — V4 Part 60: measure the density before building the signal · PR #132
+
+- `vrusha/eval_sets/density.py` — seven candidate signals measured on three corpora
+- `tests/test_density.py` — 6 tests
+
+**Wave 59's rule: a bonus helps when it fires on a minority of candidates, does nothing when it
+fires on all of them, and nothing when it fires on none.** So the next signal is chosen by
+density — and density costs one pass over the corpus, not a wave of guessing.
+
+| signal | wiki-companies | bbc-news | docs |
+|---|---|---|---|
+| first_sentence | 1.5% | 0.4% | 2.4% |
+| **has_year** | **49.9%** ✅ | 3.2% | 1.1% |
+| has_percentage | 0.8% | 0.0% | 0.0% |
+| has_superlative | 10.8% | 8.1% | 7.3% |
+| has_quote | 2.8% | 0.0% | 8.9% |
+| **has_rare_proper_noun** | 74.5% | 0.0% | **34.5%** ✅ |
+| has_number_and_unit | 12.7% | 0.7% | 0.3% |
+
+**The falsifiable prediction: `has_year` fires on 49.9% of Wikipedia sentences — almost exactly
+the identifier signal's 45% on documentation, which worked. So the rule predicts a year bonus
+should produce a significant effect.** That prediction is written down **before** the test. **If
+it fails, the rule is wrong and density is not what makes a signal rank. Either outcome is a
+result.**
+
+**The bug this found:** `first_sentence` read **0.0%** on every corpus — the index counted across
+the flattened sentence list, so only the first sentence of the first document scored. **A density
+of zero is exactly what the rule predicts for a dead signal**, so the number looked like a
+*finding* when it was a **bug**. **A prediction that explains a zero is dangerous**, because it
+makes the bug look like confirmation. Third time in this programme a measurement broke at its
+first element (waves 106, 107, 109).
+
+---
+
 ## Wave 133 — V4 Part 59: the prose signal, and why it cannot rank · PR #131
 
 - `vrusha/eval_sets/prose_facts.py` — a fact set built from the Wikipedia corpus

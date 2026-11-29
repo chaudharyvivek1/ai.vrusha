@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 94 work logs, 54 benchmark
+**25 design documents, 95 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,8 +18,8 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 94 |
-| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 54 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 95 |
+| `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
 benchmark is a claim nobody measured. The three are meant to be read together.
@@ -115,6 +115,7 @@ does **not** measure.
 | [53-answer-facts.md](benchmarks/53-answer-facts.md) | The answer, against a fact it must contain |
 | [54-identifier-set.md](benchmarks/54-identifier-set.md) | A 400-item set, and the first significant result |
 | [55-prose-facts.md](benchmarks/55-prose-facts.md) | The prose signal, and why it cannot rank |
+| [56-density.md](benchmarks/56-density.md) | Signal density, measured before building |
 
 ## Work logs — the numbered parts
 
@@ -222,4 +223,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-57-bigger-set.md](work/v4-part-57-bigger-set.md) | V4 Part 57 — a 400-item set, and the first default earned by evidence |
 | [v4-part-58-scope.md](work/v4-part-58-scope.md) | V4 Part 58 — the scope of the identifier bonus, measured |
 | [v4-part-59-prose-signal.md](work/v4-part-59-prose-signal.md) | V4 Part 59 — the prose signal, and why a bonus that fires on everything ranks nothing |
+| [v4-part-60-density.md](work/v4-part-60-density.md) | V4 Part 60 — measure the density before building the signal |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |
