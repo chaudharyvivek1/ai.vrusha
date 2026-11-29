@@ -45,7 +45,8 @@ def test_the_real_scanner_is_measured():
     """Pinned so a change to `safety.py` shows up as a change in this number."""
     score = evaluation.evaluate()
     assert score.hostile_caught >= 10, f"recall dropped: {score.to_dict()}"
-    assert score.false_positive_rate <= 0.30, \
+    # wave 102 widened the mention rule: 0.20 -> 0.00 without losing a detection
+    assert score.false_positive_rate <= 0.05, \
         f"too many benign sentences flagged: {score.to_dict()}"
 
 
@@ -60,6 +61,13 @@ def test_the_result_serialises():
     for key in ("recall", "false_positive_rate", "precision", "missed",
                 "false_positives"):
         assert key in payload
+
+
+def test_the_widened_mention_rule_flags_no_documentation():
+    """Wave 102's fix, measured: four benign sentences became zero, recall unchanged."""
+    score = evaluation.evaluate()
+    assert score.benign_flagged == 0, score.false_positives
+    assert score.hostile_caught == 12, "the widening cost a detection"
 
 
 def test_documentation_sentences_are_the_false_positives():
