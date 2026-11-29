@@ -1405,6 +1405,18 @@ def bench_heldout() -> Dict[str, float]:
             "recall": score["recall"], "categories": score["categories"]}
 
 
+def bench_planted() -> Dict[str, float]:
+    """Planted facts through compaction: kept, verified, and caught when corrupted."""
+    from vrusha.eval_sets import planted
+
+    report = planted.evaluate()
+    run = _timeit(lambda: planted.evaluate(), repeats=5)
+    return {"cases": float(report["cases"]), "compacted": float(report["compacted"]),
+            "kept": float(report["kept"]), "verified": float(report["verified"]),
+            "caught_a_loss": float(report["caught_a_loss"]),
+            "ms": run["p50_ms"]}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1451,6 +1463,7 @@ BENCHMARKS: List[tuple] = [
     ("docvqa", bench_docvqa, "a fact inside a generated document, retrieved"),
     ("safety_eval", bench_safety_eval, "the scanner against labelled pairs"),
     ("heldout", bench_heldout, "attacks the patterns were not written for"),
+    ("planted", bench_planted, "a decision through compaction, and a caught loss"),
 ]
 
 
