@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 81 work logs, 50 benchmark
+**25 design documents, 82 work logs, 50 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 81 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 82 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 50 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -171,6 +171,7 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [evidence-aggregator.md](work/evidence-aggregator.md) | A cross-stage evidence aggregator |
 | [formula-sheet-qualifier.md](work/formula-sheet-qualifier.md) | The sheet qualifier on a range |
 | [formula-structured.md](work/formula-structured.md) | Structured table references |
+| [gap-1-not-a-gap.md](work/gap-1-not-a-gap.md) | Gap 1 was not a gap |
 | [hybrid-measured.md](work/hybrid-measured.md) | The hybrid, measured — and it does not pay |
 | [ingest-floor.md](work/ingest-floor.md) | The 120-word floor — harvest keeps it, an explicit ingest does not |
 | [multistep-second-corpus.md](work/multistep-second-corpus.md) | Does the orchestration win generalise? |
