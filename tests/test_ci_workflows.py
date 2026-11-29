@@ -45,6 +45,13 @@ def test_the_extras_workflow_installs_the_ones_the_suite_skips_on():
         assert extra in body, f"extras.yml does not install {extra}"
 
 
+def test_the_extras_workflow_installs_libreoffice():
+    """The `.pptx` "does it open" tests caught two real bugs in wave 80 and were
+    skipping in CI because the binary was missing."""
+    body = _read("extras.yml")
+    assert "libreoffice" in body.lower()
+
+
 def test_the_extras_workflow_runs_the_whole_suite():
     assert "pytest tests/" in _read("extras.yml")
 
