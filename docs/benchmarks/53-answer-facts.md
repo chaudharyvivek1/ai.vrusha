@@ -9,7 +9,7 @@
 | questions | 15 |
 | answered | **15** |
 | **correct** | **7** |
-| `accuracy` | **0.467** |
+| `accuracy` | **0.667** |
 
 ## Why this set exists
 
@@ -21,7 +21,7 @@ keywords with **facts** -- a string a correct answer must contain, and why.
 |---|---|---|
 | example | `rate`, `limit` | `http.rate_per_host` |
 | why required | not stated | **stated per item** |
-| accuracy | 0.250 | **0.467** |
+| accuracy | 0.250 | **0.667** |
 
 **The keyword check was understating the system by nearly half.**
 
@@ -47,6 +47,25 @@ what must a script have before it will run  missing 'allow-scripts'
 
 **The system finds the passage that explains the concept and does not surface the identifier a
 reader would need.** A sharper diagnosis than "the answers are wrong".
+
+## Wave 130: preferring the identifier
+
+Every miss was an identifier (`http.rate_per_host`, `http.max_redirects`, `allow-scripts`), so a
+bonus was added for sentences that name one:
+
+| bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** (default) | **0.667** | -- | -- | -- |
+| 0.5 - 2.0 | **0.733** | 0 | 1 | 1.00 |
+
+**One question gained, none lost** -- `b = 0` means the bonus **never made an answer worse on
+this set**. That is the first change in seven parts that is not a trade.
+
+**And it is still not significant**: one discordant pair gives p = 1.00. **A change that never
+hurts and once helps is a good candidate, not a proven improvement**, and the knob stays off.
+
+**The set is biased toward the fix** -- all 15 items are about settings and flags, which is
+exactly what the bonus targets. **This set cannot say whether the bonus helps in general.**
 
 ## What this does not measure
 
