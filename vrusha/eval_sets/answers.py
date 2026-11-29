@@ -394,6 +394,91 @@ ITEMS: Tuple[AnswerItem, ...] = (
         "docs/PROGRAM.md",
         "the path is the answer to a question about where a design lives"),
     AnswerItem(
+        "what class is the small language model",
+        "MODEL.md",
+        "TinyLM",
+        "the class name is how a reader finds the model in the code"),
+    AnswerItem(
+        "which module holds the language model",
+        "MODEL.md",
+        "vrusha/generate/model.py",
+        "the module path is the answer to a question about where code lives"),
+    AnswerItem(
+        "which command trains the model",
+        "MODEL.md",
+        "vrusha train",
+        "the command is what a reader types"),
+    AnswerItem(
+        "which flag selects a training preset",
+        "MODEL.md",
+        "--preset",
+        "the flag is the answer; describing presets is not"),
+    AnswerItem(
+        "what file records the training run",
+        "MODEL.md",
+        "train_log.jsonl",
+        "the filename is what a reader opens to judge a run"),
+    AnswerItem(
+        "which command samples from a checkpoint",
+        "MODEL.md",
+        "vrusha generate --prompt",
+        "the command is what a reader types to see output"),
+    AnswerItem(
+        "what extension does a saved checkpoint have",
+        "MODEL.md",
+        ".pt",
+        "the extension is the answer to a question about the artefact"),
+    AnswerItem(
+        "what error is raised when a checkpoint cannot be loaded",
+        "MODEL.md",
+        "CheckpointError",
+        "the exception name is what a caller catches"),
+    AnswerItem(
+        "which function writes a checkpoint",
+        "MODEL.md",
+        "save_checkpoint",
+        "the function name is the answer to a question about the mechanism"),
+    AnswerItem(
+        "which flag continues training from a checkpoint",
+        "MODEL.md",
+        "--resume",
+        "the flag is the answer to a question about how to continue a run"),
+    AnswerItem(
+        "what file always points at the newest checkpoint",
+        "MODEL.md",
+        "latest.pt",
+        "the filename is how a reader finds the current weights"),
+    AnswerItem(
+        "what pattern names each saved step",
+        "MODEL.md",
+        "step_NNNNNN.pt",
+        "the pattern is the answer; describing step files is not"),
+    AnswerItem(
+        "what torch version was the throughput measured on",
+        "MODEL.md",
+        "torch 2.15.0+cpu",
+        "the version is part of the measurement and a reader comparing runs needs it"),
+    AnswerItem(
+        "which command answers a question from the store",
+        "MODEL.md",
+        "vrusha query",
+        "the command is what a reader types"),
+    AnswerItem(
+        "what keyword argument must be set to load weights safely",
+        "MODEL.md",
+        "weights_only=True",
+        "the exact argument is the safety property, and a reader needs its spelling"),
+    AnswerItem(
+        "what keyword argument allows arbitrary objects when loading",
+        "MODEL.md",
+        "weights_only=False",
+        "the unsafe form is named so a reader knows what not to do"),
+    AnswerItem(
+        "what does a checkpoint hold besides weights",
+        "MODEL.md",
+        "allow_pickle=True",
+        "the loading argument is what decides whether arbitrary objects are accepted"),
+    AnswerItem(
         "how is a page compressed when fetched",
         "OPERATIONS.md",
         "gzip",

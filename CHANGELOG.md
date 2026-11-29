@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 173 — Part 79 complete: 86 items, ±0.10, and the convergence that was not one · PR #171
+
+- `vrusha/eval_sets/answers.py` — **69 → 86 items, Part 79's target**
+
+| | items | accuracy | 95% interval | width |
+|---|---|---|---|---|
+| wave 71 | 15 | **0.733** | [0.48, 0.89] | 0.41 |
+| wave 146 | 31 | 0.645 | [0.47, 0.79] | 0.32 |
+| wave 169 | 45 | 0.578 | [0.433, 0.710] | 0.277 |
+| wave 170 | 57 | 0.509 | [0.383, 0.634] | 0.251 |
+| wave 171 | 69 | 0.507 | [0.392, 0.622] | 0.230 |
+| **wave 173** | **86** | **0.465** | **[0.363, 0.570]** | **0.206** |
+
+**Part 79's target was 86 items for ±0.10. This is 86 items and ±0.103.**
+
+**And the convergence wave 171 reported was premature — wave 171 said so itself: *"likely — one flat
+sample, not proof."* It was not proof.** Adding 17 items from `MODEL.md` moved the number **0.507 →
+0.465**, a fall of **0.042** — larger than the 0.002 that looked like a plateau.
+
+**Five falls in six samples, from 0.733 to 0.465 — every step from adding items, none from changing
+code.**
+
+**What Part 79 buys: the interval, ±0.103, which is what the part was for. What it costs: the number,
+down from 0.733 to 0.465.** The system is weaker than any earlier sample suggested, **and the estimate
+is now tight enough to say so.**
+
+**And this wave does not call 0.465 a floor** — that was wave 171's error, and repeating it would be
+the same mistake one sample later.
+
+---
+
 ## Wave 172 — every document corrected to the converged number · PR #170
 
 - `README.md`, `docs/ANSWER-SELECTION.md`, `docs/training/MEASUREMENTS.md`,
