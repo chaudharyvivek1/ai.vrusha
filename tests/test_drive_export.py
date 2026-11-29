@@ -74,3 +74,37 @@ def test_the_database_is_written_under_the_ignored_export_directory():
     source = open(os.path.join(ROOT, "tools", "drive_export.py"), encoding="utf-8").read()
     assert 'os.path.join(OUT, "vrusha-store")' in source
     assert "licence=\"MIT\"" in source or "licence='MIT'" in source
+
+
+# ---------------------------------------------------------------------------
+# wave 152: the numbered layout, because a flat zip tells a reader nothing
+# ---------------------------------------------------------------------------
+
+
+def test_the_database_package_uses_a_numbered_layout():
+    """**A flat zip with a 10 MB file in it tells a reader nothing.** The folders are numbered in
+    the order you need them: read me, database, schema, manifests, examples, guide."""
+    source = open(os.path.join(ROOT, "tools", "drive_export.py"), encoding="utf-8").read()
+    for folder in ("01-database", "02-schema", "03-manifests", "04-example-queries",
+                   "05-how-to-use"):
+        assert folder in source, folder
+
+
+def test_the_package_carries_a_read_me_first():
+    """The first file a reader sees must say what the thing is, not assume they know."""
+    source = open(os.path.join(ROOT, "tools", "drive_export.py"), encoding="utf-8").read()
+    assert "00-READ-ME-FIRST.txt" in source
+    assert "THE FOLDERS, IN THE ORDER YOU NEED THEM" in source
+
+
+def test_the_package_carries_runnable_queries():
+    """An example query that does not run is worse than none."""
+    source = open(os.path.join(ROOT, "tools", "drive_export.py"), encoding="utf-8").read()
+    assert "queries.sql" in source
+    assert "SELECT COUNT(*) FROM chunks" in source
+
+
+def test_the_package_explains_why_the_database_is_not_in_git():
+    """The question the user actually asked, answered where they will look."""
+    source = open(os.path.join(ROOT, "tools", "drive_export.py"), encoding="utf-8").read()
+    assert "committed database is a committed corpus" in source

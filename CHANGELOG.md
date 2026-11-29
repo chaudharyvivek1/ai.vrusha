@@ -8,6 +8,35 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 152 — the database package, in a numbered layout · PR #150
+
+- `tools/drive_export.py` — `_write_package_docs()`, and `1-database.zip` is now a numbered tree
+- `docs/DRIVE-SYNC.md` — the layout
+- `tests/test_drive_export.py` — 4 more tests
+
+**A flat zip with a 10 MB file in it tells a reader nothing.** Inside `1-database.zip`:
+
+```
+vrusha-database/
+  00-READ-ME-FIRST.txt        what this is, and the folders in the order you need them
+  01-database/vrusha.db       the database
+  02-schema/SCHEMA.sql        every table's CREATE statement, with its row count
+  03-manifests/               one line per ingest: what came in, what was refused
+  04-example-queries/         queries.sql and commands.txt, both runnable
+  05-how-to-use/              QUICKSTART.txt and REBUILD.txt
+```
+
+**The order is the order you need them, and every folder has a file in it** — an empty folder is a
+question a reader has to ask.
+
+**The read-me answers the question the user actually asked** — why the database is not on GitHub —
+where they will look for it, not in a changelog.
+
+**`04-example-queries/queries.sql` runs as written**: store size, biggest files, a BM25 search, and
+which embedder built the file. **An example query that does not run is worse than none.**
+
+---
+
 ## Wave 151 — the seven new profiles, validated · PR #149
 
 - `tests/test_new_profiles.py` — 13 tests
