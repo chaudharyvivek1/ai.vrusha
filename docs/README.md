@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 90 work logs, 52 benchmark
+**25 design documents, 91 work logs, 52 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 25 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 90 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 91 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 52 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -216,4 +216,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-53-noise.md](work/v4-part-53-noise.md) | V4 Part 53 — the benchmark could not see the differences it was measuring |
 | [v4-part-54-paired.md](work/v4-part-54-paired.md) | V4 Part 54 — the paired test, and what it settles |
 | [v4-part-55-facts.md](work/v4-part-55-facts.md) | V4 Part 55 — a checkable answer set, and the 9 items that were wrong |
+| [v4-part-56-identifier.md](work/v4-part-56-identifier.md) | V4 Part 56 — preferring the identifier, and what one question is worth |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

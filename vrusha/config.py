@@ -133,6 +133,10 @@ DEFAULTS: Dict[str, Any] = {
         #: default**; waves 124-125 showed that two different scorers fail identically at
         #: 0.250, so wave 126 tested the unit instead of the scorer.
         "answer_window": 1,
+        #: added to a sentence's score when it names a setting, a flag or a literal. **Off
+        #: by default**; wave 129 found every miss was an identifier (`http.rate_per_host`,
+        #: `allow-scripts`) and wave 130 measured whether preferring them helps.
+        "identifier_bonus": 0.0,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its

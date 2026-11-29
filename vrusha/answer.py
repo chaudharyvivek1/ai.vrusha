@@ -121,9 +121,11 @@ def ask(
     # the trade before making it a default.
     semantic = bool((cfg or {}).get("query", {}).get("semantic_selection", False))
     window = int((cfg or {}).get("query", {}).get("answer_window", 1) or 1)
+    identifier_bonus = float(
+        (cfg or {}).get("query", {}).get("identifier_bonus", 0.0) or 0.0)
     composed: ComposedAnswer = compose_answer(
         question, retrieval.hits, cfg, embedder=embedder if semantic else None,
-        window=window)
+        window=window, identifier_bonus=identifier_bonus)
     return Answer(
         question=question,
         text=composed.answer or "I do not have this in the store.",

@@ -93,6 +93,31 @@ def _score(sentence: str, question_terms: Dict[str, int]) -> float:
     return overlap / math.sqrt(len(words))
 
 
+def _score_with_identifier(sentence: str, question_terms: Dict[str, int],
+                           bonus: float) -> float:
+    """`_score` plus a bonus for naming something concrete.
+
+    Wave 129 measured the failures: the answer found the passage that explains the concept
+    and left out the identifier a reader would need. **A reader asking "how do I stop the
+    crawler" wants `http.rate_per_host`, not a paragraph about pacing.**
+    """
+    base = _score(sentence, question_terms)
+    if base <= 0:
+        return 0.0
+    return base + (bonus if has_identifier(sentence) else 0.0)
+
+
+#: A setting, a flag or a backticked name -- the things wave 129's fact set found missing.
+#: **The answer layer explained the concept and omitted the identifier**, so every miss was
+#: `http.rate_per_host`, `http.max_redirects` or `allow-scripts`.
+_IDENTIFIER = re.compile(r"`[^`]{2,60}`|--[a-z][a-z0-9-]{1,30}|\b[a-z][a-z0-9_]*\.[a-z][a-z0-9_]+\b")
+
+
+def has_identifier(text: str) -> bool:
+    """Does this sentence name a setting, a flag, or a literal?"""
+    return bool(_IDENTIFIER.search(text))
+
+
 def _windows(sentences: List[str], size: int) -> List[str]:
     """Consecutive groups of `size` sentences, overlapping by one.
 
@@ -114,7 +139,7 @@ def _windows(sentences: List[str], size: int) -> List[str]:
 
 def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = None,
                    max_chars: int = 1200, embedder=None,
-                   window: int = 1) -> ComposedAnswer:
+                   window: int = 1, identifier_bonus: float = 0.0) -> ComposedAnswer:
     """Compose an extractive answer from the retrieved hits.
 
     **`embedder` switches sentence selection from words to meaning.** Wave 124 measured the
@@ -165,7 +190,7 @@ def compose_answer(question: str, hits: Sequence[Hit], cfg: Optional[dict] = Non
                 score = float(embedder.encode_one(sentence) @ query_vector)
                 ranked.append((score, index, sentence, False))
                 continue
-            score = _score(sentence, question_terms)
+            score = _score_with_identifier(sentence, question_terms, identifier_bonus)
             if score > 0:
                 ranked.append((score, index, sentence, False))
 

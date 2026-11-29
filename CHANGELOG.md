@@ -8,6 +8,45 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 130 — V4 Part 56: preferring the identifier · PR #128
+
+- `vrusha/generate/compose.py` — `has_identifier()` and a bonus for sentences that name a
+  setting, a flag or a literal
+- `vrusha/answer.py`, `vrusha/config.py` — `query.identifier_bonus`, **0.0 by default**
+- `tests/test_identifier_bonus.py` — 6 tests
+
+Wave 129 found every miss was an **identifier**: `http.rate_per_host`, `http.max_redirects`,
+`allow-scripts`. The answer found the passage that explains the concept and left out the name a
+reader would type.
+
+| bonus | accuracy | b | c | p |
+|---|---|---|---|---|
+| **0.0** (default) | **0.667** | — | — | — |
+| 0.5 – 2.0 | **0.733** | 0 | 1 | 1.00 |
+
+**One question gained, none lost.** `b = 0` means **the bonus never made an answer worse on this
+set** — the first change in seven parts that is not a trade. Every previous one was a coin flip:
+the semantic path fixed 4 and broke 4; the window fixed 4 and broke 3.
+
+**And it is still not significant** — one discordant pair gives p = 1.00. **A change that never
+hurts and once helps is a good candidate, not a proven improvement**, and the knob stays off.
+
+**The guard that keeps it honest:** the bonus is added **only** to a sentence that already
+shares a term with the question. Without that, every page containing a flag would become an
+answer.
+
+**A number that moved and is not fully explained:** an earlier run of the same fact set read
+**0.467**; this wave reproduces **0.667 three times, deterministically**. The likely cause is
+that the earlier run predates the last three item fixes, but the ordering is not certain from
+the record. **It is written down rather than smoothed over** — a benchmark whose number moves by
+three questions without a cause is one nobody should trust.
+
+**The set's bias, named:** all 15 items are about settings and flags, which is exactly what the
+bonus targets. **This set cannot say whether the identifier bonus helps in general; only that it
+does not hurt on these 15.**
+
+---
+
 ## Wave 129 — V4 Part 55: a checkable answer set · PR #127
 
 - `vrusha/eval_sets/answers.py` — **15 items**, each naming a `fact` and why it is required
