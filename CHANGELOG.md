@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 176 — two failure modes, in different documents · PR #174
+
+- `docs/work/wave176-two-failure-modes.md` — measurement only
+
+| document | n | ceiling | answer | **loss** |
+|---|---|---|---|---|
+| `OPERATIONS.md` | 9 | 1.000 | 0.667 | 0.333 |
+| `PASSES.md` | 8 | 1.000 | 0.625 | 0.375 |
+| **`ADDRESS.md`** | 27 | **0.926** | 0.407 | **0.519** |
+| `ARCHITECTURE.md` | 8 | 0.875 | 0.500 | 0.375 |
+| `ANN.md` | 9 | 0.778 | 0.556 | **0.222** |
+| **`MODEL.md`** | 17 | 0.765 | 0.294 | **0.471** |
+| `EXTRACT.md` | 13 | 0.615 | 0.385 | **0.231** |
+| **`AGENTS.md`** | 12 | **0.500** | **0.083** | 0.417 |
+
+**Pooled: ceiling 0.806, answer 0.408, loss 0.398.**
+
+**Finding 1 — the loss does not track the ceiling.** `ADDRESS.md` has the best retrieval (0.926) and the
+worst loss (0.519); `AGENTS.md` has the worst retrieval (0.500) and a middling loss (0.417).
+**Retrieval quality does not predict composition quality.**
+
+**Finding 2 — `ADDRESS.md` localises wave 50's 0.63 selection loss.** The fact is in the retrieved
+passage 25 times of 27, and the composed answer contains it 11 times. **14 of the 110 misses are here,
+and they are composition failures, not retrieval failures.**
+
+**Finding 3 — two documents, two different fixes.** `ADDRESS.md` needs better selection; `AGENTS.md`
+needs better retrieval. **A pooled number cannot say that.**
+
+**And the measurement error this wave made and caught: the first run reported 0.000 for every document
+because `result.answer` does not exist — the field is `result.text`.** A table of zeros is a broken
+instrument, not a finding. **Third time this session a measurement error nearly shipped.**
+
+---
+
 ## Wave 175 — per document: the spread is in retrieval, and it is enormous · PR #173
 
 - `docs/work/wave175-per-document.md` — measurement only, no code change

@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**29 design documents, 128 work logs, 55 benchmark
+**29 design documents, 129 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 29 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 128 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 129 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -261,4 +261,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [wave173-part79-done.md](work/wave173-part79-done.md) | Part 79 complete — 86 items, ±0.10, and the convergence that was not one |
 | [wave174-part80.md](work/wave174-part80.md) | Part 80 — 110 items, and the falls are a corpus effect |
 | [wave175-per-document.md](work/wave175-per-document.md) | Per document — the spread is in retrieval, and it is enormous |
+| [wave176-two-failure-modes.md](work/wave176-two-failure-modes.md) | Per document — two failure modes, and they live in different documents |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

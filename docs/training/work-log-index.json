@@ -1,5 +1,5 @@
 {
-  "count": 128,
+  "count": 129,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -508,6 +508,10 @@
     {
       "file": "wave175-per-document.md",
       "title": "Per document \u2014 the spread is in retrieval, and it is enormous"
+    },
+    {
+      "file": "wave176-two-failure-modes.md",
+      "title": "Per document \u2014 two failure modes, and they live in different documents"
     },
     {
       "file": "work-register-generated.md",
