@@ -8,6 +8,37 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 138 — V4 Part 64: the synthesis · PR #136
+
+- `docs/ANSWER-SELECTION.md` — **one page**, every number with its wave and its report
+- `tests/test_answer_selection_doc.py` — 7 tests, so the page cannot drift from the config
+
+**Fifteen waves on one question — given the right passage, does the answer quote the right
+sentence? — now fit on one page.**
+
+**The state, in four numbers:** the answer is in a retrieved chunk **0.675** of the time; it comes
+out **0.667** on a verified fact set, **0.195** on the 400-item identifier set, **0.149** on the
+1,259-item prose set. **They are four different questions, not a progression**, and the page says
+so.
+
+**The rule — three conditions, all required:**
+
+1. **fire on a minority** — a bonus on almost every candidate moves them all equally
+2. **be what the question asks for** — otherwise it ranks on something irrelevant
+3. **not compete with a better signal** — otherwise it dilutes it
+
+**Two defaults survived** (`identifier_bonus` 0.5, `year_bonus` 1.0, both p < 0.0001) and **four
+were rejected with reasons** (`semantic_selection`, `answer_window`, `prose_bonus`, `proper_bonus`).
+
+**The measurement limits are on the page, not in a footnote:** the 40-question interval is **0.275
+wide**, **302** questions are needed for ±10 points, and **a null needs a power calculation** —
+wave 61 read p = 0.16 as a falsification and was wrong.
+
+**The page is tested against the config**, because a page that says which knobs are on will drift
+the moment one changes — the same failure as the README's "249 tests" in wave 117.
+
+---
+
 ## Wave 137 — V4 Part 63: a signal in the band that makes things worse · PR #135
 
 - `vrusha/generate/compose.py` — `has_proper_noun()` and `proper_bonus`

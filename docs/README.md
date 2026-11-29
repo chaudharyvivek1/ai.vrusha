@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**25 design documents, 98 work logs, 55 benchmark
+**26 design documents, 98 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,7 +17,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 25 |
+| `docs/*.md` | **design** — what a subsystem is and why | 26 |
 | `docs/work/` | **evidence** — what a wave built, what broke, what is next | 98 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
@@ -31,6 +31,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [ADDRESS.md](ADDRESS.md) | The address |
 | [AGENTS.md](AGENTS.md) | The agent fabric: four levels, sixty-four workers, one blackboard |
 | [ANN.md](ANN.md) | The vector index |
+| [ANSWER-SELECTION.md](ANSWER-SELECTION.md) | Which sentence gets quoted, and why |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture |
 | [AUDIT-2.md](AUDIT-2.md) | Second audit: the whole package, before the next plan |
 | [BACKENDS.md](BACKENDS.md) | Two engines, one store |

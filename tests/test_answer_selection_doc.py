@@ -1,0 +1,70 @@
+"""The synthesis page, checked against the code.
+
+`docs/ANSWER-SELECTION.md` claims two defaults are on and four are off. **A page that says which
+knobs are on will drift from the config the moment either changes** -- the same failure as the
+README's "249 tests" (wave 117). So the claims are tested.
+"""
+import os
+import re
+import sys
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from vrusha.config import DEFAULTS
+
+PAGE = os.path.join(ROOT, "docs", "ANSWER-SELECTION.md")
+
+
+def _page():
+    return open(PAGE, encoding="utf-8").read()
+
+
+def test_the_page_exists_and_links_its_sources():
+    body = _page()
+    for name in ("v4-part-50-selection.md", "v4-part-53-noise.md",
+                 "v4-part-55-facts.md", "v4-part-57-bigger-set.md",
+                 "v4-part-62-settled.md", "v4-part-63-band-signal-can-hurt.md"):
+        assert name in body, f"the page does not cite {name}"
+
+
+def test_the_two_working_defaults_are_on():
+    """The page says these are on; the config must agree."""
+    assert DEFAULTS["query"]["identifier_bonus"] > 0
+    assert DEFAULTS["query"]["year_bonus"] > 0
+
+
+def test_the_rejected_knobs_are_off():
+    """The page says these are off, with reasons."""
+    assert DEFAULTS["query"]["semantic_selection"] is False
+    assert DEFAULTS["query"]["answer_window"] == 1
+    assert DEFAULTS["query"]["prose_bonus"] == 0.0
+    assert DEFAULTS["query"]["proper_bonus"] == 0.0
+
+
+def test_the_page_states_the_measurement_limits():
+    """A page of numbers without the interval invites the mistake waves 51 and 52 made."""
+    body = _page()
+    assert "0.275" in body, "the 40-question interval is not stated"
+    assert "302" in body and "1,210" in body, "the questions-needed arithmetic is missing"
+    assert "power calculation" in body.lower()
+
+
+def test_the_page_names_what_is_weak():
+    body = _page()
+    assert "0.667" in body
+    assert "loses 63%" in body or "0.63" in body
+
+
+def test_the_page_says_the_sets_are_corpus_bound():
+    body = _page()
+    assert "scope" in body.lower()
+    assert "generalisation" in body.lower() or "generalization" in body.lower()
+
+
+def test_the_page_has_no_placeholder_text():
+    body = _page()
+    for marker in ("TODO", "FIXME", "XXX", "TBD"):
+        assert marker not in body, marker
