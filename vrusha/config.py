@@ -144,6 +144,10 @@ DEFAULTS: Dict[str, Any] = {
         #: items; wave 53 said the set was too small to see anything; **this is what the
         #: bigger set bought.**
         "identifier_bonus": 0.5,
+        #: added when a sentence names a **quantity or a proper noun** -- what natural prose
+        #: names. Wave 132 measured the identifier bonus at 0.1% of Wikipedia sentences, so
+        #: it is inert there; wave 133 measured this one.
+        "prose_bonus": 0.0,
     },
     "graph": {
         #: Off by default: a graph boost that has not been measured against its

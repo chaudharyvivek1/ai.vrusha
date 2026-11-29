@@ -123,9 +123,10 @@ def ask(
     window = int((cfg or {}).get("query", {}).get("answer_window", 1) or 1)
     identifier_bonus = float(
         (cfg or {}).get("query", {}).get("identifier_bonus", 0.0) or 0.0)
+    prose_bonus = float((cfg or {}).get("query", {}).get("prose_bonus", 0.0) or 0.0)
     composed: ComposedAnswer = compose_answer(
         question, retrieval.hits, cfg, embedder=embedder if semantic else None,
-        window=window, identifier_bonus=identifier_bonus)
+        window=window, identifier_bonus=identifier_bonus, prose_bonus=prose_bonus)
     return Answer(
         question=question,
         text=composed.answer or "I do not have this in the store.",
