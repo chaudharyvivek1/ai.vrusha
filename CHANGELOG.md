@@ -8,6 +8,40 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 129 — V4 Part 55: a checkable answer set · PR #127
+
+- `vrusha/eval_sets/answers.py` — **15 items**, each naming a `fact` and why it is required
+- `bench/registry.py` — `answer_facts`; `docs/benchmarks/53-answer-facts.md`
+- `tests/test_answer_facts.py` — 6 tests
+
+**Waves 124–128 measured 0.250 with a keyword check and closed with the honest limit: a paired
+test raises the power of a measure, not the measure.** This set replaces keywords with
+**facts** — a string a correct answer must contain, and why.
+
+| set | accuracy |
+|---|---|
+| keyword set | 0.250 |
+| **fact set** | **0.467** |
+
+**The keyword check was understating the system by nearly half.** Wave 52's first explanation —
+*"a correct answer could say 'throttled per host' and score zero"* — was right.
+
+**The first version of this set had 9 of 15 facts that were not in the document at all.**
+`rate limit` is the right *idea*; the document says `http.rate_per_host`. **I wrote them from
+memory.** An item whose target does not exist **measures nothing**, and its score is worse than
+no score because it looks like a measurement — wave 106's lesson inverted (there the probe was
+always true; here it was never present).
+
+**The fix is a test, not care:** `test_every_fact_is_present_in_its_own_document` would have
+caught all nine on the first run.
+
+**What the corrected set shows — the misses are all named settings and flags:**
+`http.rate_per_host`, `http.max_redirects`, `allow-scripts`. **The system finds the passage that
+explains the concept and does not surface the identifier a reader would need** — a sharper
+diagnosis than "the answers are wrong".
+
+---
+
 ## Wave 128 — V4 Part 54: the paired test, and what it settles · PR #126
 
 - `vrusha/evaluate.py` — `mcnemar()`, and per-question `outcomes` kept in the report
