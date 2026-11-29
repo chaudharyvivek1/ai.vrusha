@@ -318,7 +318,7 @@ not. `python -m bench.registry` prints the interval beside every number.
 |---|---|---|---|
 | **answer, 1,259 questions** | **0.149** | **[0.13, 0.17]** | the most precise number here |
 | **answer, 400 questions** | **0.168** | **[0.13, 0.20]** | |
-| answer, 31 questions | 0.645 | **[0.47, 0.79]** | **±0.16 wide — quote the two above instead** |
+| answer, **69 questions** | **0.507** | **[0.392, 0.622]** | **±0.12 wide, converged** — the 0.733 this page used to lead with was the first fifteen items |
 | retrieval, 40 questions | **0.725** | [0.57, 0.84] | model2vec; the hash fallback is 0.52 |
 | retrieval, **scifact** (outside labels) | recall@10 **0.694** | [0.65, 0.74] | hash embedder — the weak one |
 | the same, model2vec | nDCG@10 **0.604** | *not a proportion* | within 0.06 of published BM25 |
@@ -329,7 +329,7 @@ not. `python -m bench.registry` prints the interval beside every number.
 | orchestration | **3/3 companies in 921 chars** | *3 of 3* | against 2/3 in 22,970 — and 8× slower |
 
 **The first three rows are the same measurement on three set sizes, and the ordering is the
-lesson:** the number that looks best (0.733) is the one you can trust least, and the number that
+lesson:** the number that looks best is the one you can trust least — the 0.733 that led this page for a hundred waves was **fifteen easy items**, and it converged to 0.507 on 69. The number that
 looks worst (0.149) is the one with a ±0.02 interval.
 
 ### What is not built

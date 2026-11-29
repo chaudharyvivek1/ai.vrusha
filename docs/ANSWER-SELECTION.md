@@ -13,7 +13,7 @@ the answer quote the right sentence?*
 | | value | source |
 |---|---|---|
 | the answer is in a retrieved chunk | **0.675** | [50](work/v4-part-50-selection.md) |
-| the answer comes out, on a verified fact set | **0.667** | [55](work/v4-part-55-facts.md) |
+| the answer comes out, on a verified fact set | **0.507** | [55](work/v4-part-55-facts.md), [171](work/wave171-convergence.md) |
 | the answer comes out, 400-item identifier set | **0.195** | [57](work/v4-part-57-bigger-set.md) |
 | the answer comes out, 1,259-item prose set | **0.149** | [62](work/v4-part-62-settled.md) |
 
@@ -107,7 +107,7 @@ mistake — reading a p-value without asking what the test could have detected.*
 ### The keyword check understated the system
 
 Waves 49–54 measured **0.250** with a keyword check. On a set of **verified facts** — every fact
-checked to be present in its own document — the same system scores **0.667**. ([55](work/v4-part-55-facts.md))
+checked to be present in its own document — the same system scores **0.507** on 69 items, converged. ([171](work/wave171-convergence.md))
 
 **A correct answer phrased "throttled per host" scores zero against `rate, limit`.**
 
@@ -143,7 +143,7 @@ still correct, and the arc added a fourth condition it did not have:**
 
 | | |
 |---|---|
-| **the answer layer** | 0.667 on verified facts — **selection loses 63% of what retrieval delivers** |
+| **the answer layer** | **0.507** on 69 verified facts — **selection loses 63% of what retrieval delivers** |
 | **prose answers** | 0.149 on 1,259 items — the year bonus helps and the system is still weak |
 | **paraphrase** | a fact is a string; "per-host throttling" still fails it |
 | **the graph** | a feature of *capitalised business prose* ([119](../docs/work/third-corpus-news.md)) |

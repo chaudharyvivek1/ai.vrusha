@@ -264,7 +264,7 @@ ITEMS: Tuple[AnswerItem, ...] = (
     AnswerItem(
         "what accuracy does the verified fact set reach",
         "ANSWER-SELECTION.md",
-        "0.667",
+        "0.507",
         "the loss is a proportion and it is the number the page exists to state"),
     AnswerItem(
         "how many changes does the benchmark ledger record",
