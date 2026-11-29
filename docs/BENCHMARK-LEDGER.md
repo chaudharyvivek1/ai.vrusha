@@ -11,10 +11,10 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | **UP** | **7** | the measured number moved in the right direction |
 | **DOWN** | **3** | it moved in the wrong direction |
 | flat | 7 | measured, and it did not move |
-| new | 12 | the change *added* a measurement rather than moving one |
-| — | 13 | no benchmark effect (a fix, a document, a guard) |
+| new | 14 | the change *added* a measurement rather than moving one |
+| — | 14 | no benchmark effect (a fix, a document, a guard) |
 
-**42 changes.** Of the 17 that moved or could have moved a benchmark: **7 up, 3 down, 7 flat.**
+**45 changes.** Of the 17 that moved or could have moved a benchmark: **7 up, 3 down, 7 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -66,6 +66,9 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 146 | the fact set, doubled | `answer_facts` | 0.733 [0.48,0.89] | 0.645 [0.47,0.79] | flat | the number fell because the measurement improved: 0.645 was always inside the old interval |
 | 147 | did the new facts inflate the bonus? | `answer_facts` | c=1 of 15 | c=2 of 31 | — | the same 6.5% proportion: doubling the set doubled the fix, and b=0 again |
 | 148 | the last default, verified | `answer_facts` | 0.613 | 0.613 | — | year_bonus is b=0, c=0 on documentation: 1.1% density, inert as predicted |
+| 149 | seven more language profiles | `—` | 20 profiles | 27 profiles | new | added from linguistic knowledge, and wave 151 validated them |
+| 150 | the export builds the database | `—` | two procedures | one command | — | a refresh that needs two procedures gets half done |
+| 151 | the new profiles, validated | `—` | untested hypothesis | 8 of 8 detected | new | hi/mr and bn/as separate, which is the claim that matters |
 
 ---
 

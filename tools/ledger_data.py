@@ -116,6 +116,12 @@ ROWS: List[Row] = [
         "the same 6.5% proportion: doubling the set doubled the fix, and b=0 again"),
     Row(148, "the last default, verified", "answer_facts", "0.613", "0.613", "NONE",
         "year_bonus is b=0, c=0 on documentation: 1.1% density, inert as predicted"),
+    Row(149, "seven more language profiles", "—", "20 profiles", "27 profiles", "NEW",
+        "added from linguistic knowledge, and wave 151 validated them"),
+    Row(150, "the export builds the database", "—", "two procedures", "one command", "NONE",
+        "a refresh that needs two procedures gets half done"),
+    Row(151, "the new profiles, validated", "—", "untested hypothesis", "8 of 8 detected", "NEW",
+        "hi/mr and bn/as separate, which is the claim that matters"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
