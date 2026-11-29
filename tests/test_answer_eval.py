@@ -51,6 +51,16 @@ class Item:
         self.note = ""
 
 
+def test_the_ceiling_and_the_selection_loss_are_reported(indexed):
+    """**The number that names the problem.** A high ceiling with a low accuracy is a
+    selection failure, not a retrieval one."""
+    store, cfg, embedder = indexed
+    report = answers(store, embedder, cfg,
+                     [Item("what is the rate limit", "policy.md", ("rate", "limit"))])
+    assert "ceiling" in report and "selection_loss" in report
+    assert report["ceiling"] >= report["accuracy"]
+
+
 def test_the_metrics_are_all_reported(indexed):
     store, cfg, embedder = indexed
     report = answers(store, embedder, cfg,

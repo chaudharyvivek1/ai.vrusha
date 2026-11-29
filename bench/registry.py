@@ -1542,7 +1542,9 @@ def bench_answers() -> Dict[str, float]:
             "answered": float(report["answered"]), "correct": float(report["correct"]),
             "accuracy": report["accuracy"],
             "citation_rate": report["citation_rate"],
-            "accuracy_given_evidence": report["accuracy_given_evidence"]}
+            "accuracy_given_evidence": report["accuracy_given_evidence"],
+            "ceiling": report["ceiling"],
+            "selection_loss": report["selection_loss"]}
 
 
 BENCHMARKS: List[tuple] = [
