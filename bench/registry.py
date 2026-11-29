@@ -1741,6 +1741,39 @@ def bench_quantity() -> Dict[str, float]:
             "present": 1.0}
 
 
+def bench_answer_shape() -> Dict[str, float]:
+    """V4 Part 66: is there a shape difference between a right and a wrong answer?"""
+    import os as _os
+
+    from vrusha import evaluate as _eval
+    from vrusha.config import DEFAULTS, ensure_dirs, resolve
+    from vrusha.eval_sets import shape
+    from vrusha.harvest.fetch import Document
+    from vrusha.ingest import ingest_documents
+    from vrusha.languages import load_registry
+    from vrusha.rules import load_rules
+    from vrusha.store.db import Store
+    from vrusha.store.embed import get_embedder
+
+    cfg = {key: (dict(value) if isinstance(value, dict) else value)
+           for key, value in DEFAULTS.items()}
+    cfg["paths"] = dict(DEFAULTS["paths"])
+    cfg["paths"]["root"] = tempfile.mkdtemp()
+    ensure_dirs(cfg)
+    store = Store(resolve(cfg, "db"))
+    folder = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                           "docs")
+    documents = [Document(url=f"docs/{name}", title=name, status=200,
+                          text=open(_os.path.join(folder, name), encoding="utf-8").read())
+                 for name in sorted(_os.listdir(folder)) if name.endswith(".md")]
+    embedder = get_embedder(cfg)
+    ingest_documents(documents, store, cfg, load_rules(), load_registry(), embedder,
+                     licence="MIT", verbose=False)
+    report = shape.compare(store, embedder, cfg, _eval.load_set("docs"))
+    store.close()
+    return {key: float(value) for key, value in report.items()}
+
+
 BENCHMARKS: List[tuple] = [
     ("blackboard", bench_blackboard, "append, delta read, replay"),
     ("claims", bench_claims, "claim arbitration, summary"),
@@ -1797,6 +1830,7 @@ BENCHMARKS: List[tuple] = [
     ("prose_facts", bench_prose_facts, "the prose signal on Wikipedia, and how often it fires"),
     ("density", bench_density, "how often each candidate signal fires"),
     ("quantity", bench_quantity, "a question-dependent signal, and its density"),
+    ("answer_shape", bench_answer_shape, "right and wrong answers, compared by shape"),
 ]
 
 

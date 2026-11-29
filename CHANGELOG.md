@@ -8,6 +8,47 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 141 — V4 Part 66: two structural hypotheses, both wrong · PR #139
+
+- `vrusha/eval_sets/shape.py` — compares the **shape** of right and wrong answers
+- `tests/test_answer_shape.py` — 4 tests
+
+Waves 49–65 tried six signals and did not move the selection loss. Before a seventh, this wave
+asked: **is there a *shape* difference between a right answer and a wrong one?**
+
+**Hypothesis 1 — single-chunk assembly: wrong.**
+
+```
+citations per answer: {3: 13, 4: 14, 5: 11, 6: 2}
+```
+
+**Answers already cite 3–6 chunks.** A fact split across two retrieved chunks can be assembled,
+and usually is.
+
+**Hypothesis 2 — dilution: wrong.**
+
+| | n | mean answer length |
+|---|---|---|
+| **correct** | 10 | **982 chars** |
+| wrong | 30 | 1024 chars |
+
+**A 4% difference — the same length.** Truncating would not help.
+
+**What the eliminations leave is narrow, and it is not a shape problem:**
+
+> **No signal available in the text identifies the sentence that answers the question.**
+
+Every bonus tried — identifier, year, quantity, proper noun — is a **proxy** for "this sentence is
+the kind a reader wants". None is "this sentence contains the answer", because **that property is
+not visible in the words of a single sentence.** It is a relation between the question and the
+sentence, and only a cross-encoder, a QA training set, or an extractive QA model sees it — each a
+dependency this project deliberately avoids.
+
+**This is why the answer layer has not moved: the right signal is not lexical, and every cheap
+signal is.**
+
+---
+
 ## Wave 140 — V4 Part 65: a question-dependent signal · PR #138
 
 - `vrusha/eval_sets/quantity.py` — 600 questions that **ask for a number**, built from the corpus
