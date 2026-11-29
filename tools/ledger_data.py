@@ -95,6 +95,9 @@ ROWS: List[Row] = [
         "found tools/data/ was git-ignored, so the file was never committed"),
     Row(140, "a question-dependent signal", "quantity", "0.220", "0.225", "FLAT",
         "b=0, c=3, p=0.25; condition 3 solved by design, condition 1 fails at 63.4% density"),
+    Row(141, "the shape of a right answer", "—", "—",
+        "cites 3-6 chunks; 982 vs 1024 chars", "NEW",
+        "two hypotheses eliminated: not single-chunk, not dilution"),
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}

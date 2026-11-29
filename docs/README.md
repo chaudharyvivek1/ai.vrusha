@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**27 design documents, 99 work logs, 55 benchmark
+**27 design documents, 100 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -18,7 +18,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 | register | holds | count |
 |---|---|---|
 | `docs/*.md` | **design** — what a subsystem is and why | 27 |
-| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 99 |
+| `docs/work/` | **evidence** — what a wave built, what broke, what is next | 100 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
 A design document without a work log is a plan nobody ran. A work log without a
@@ -230,4 +230,5 @@ Corpus work, refactors, comparisons and tests that were not a numbered part.
 | [v4-part-62-settled.md](work/v4-part-62-settled.md) | V4 Part 62 — the 2,000-item set, and the falsification that was itself wrong |
 | [v4-part-63-band-signal-can-hurt.md](work/v4-part-63-band-signal-can-hurt.md) | V4 Part 63 — a signal in the density band that makes things worse |
 | [v4-part-65-quantity.md](work/v4-part-65-quantity.md) | V4 Part 65 — a question-dependent signal: two conditions solved, one still fails |
+| [v4-part-66-shape.md](work/v4-part-66-shape.md) | V4 Part 66 — two structural hypotheses, both wrong |
 | [work-register-generated.md](work/work-register-generated.md) | The work register: status by hand, list generated |

@@ -11,10 +11,10 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | **UP** | **7** | the measured number moved in the right direction |
 | **DOWN** | **1** | it moved in the wrong direction |
 | flat | 6 | measured, and it did not move |
-| new | 10 | the change *added* a measurement rather than moving one |
+| new | 11 | the change *added* a measurement rather than moving one |
 | — | 10 | no benchmark effect (a fix, a document, a guard) |
 
-**34 changes.** Of the 14 that moved or could have moved a benchmark: **7 up, 1 down, 6 flat.**
+**35 changes.** Of the 14 that moved or could have moved a benchmark: **7 up, 1 down, 6 flat.**
 
 **The flat rows are not failures.** Two of them (`semantic selection`, `the prose signal`) are the reason the three-condition rule in [ANSWER-SELECTION.md](ANSWER-SELECTION.md) exists — a flat result is what taught us when a bonus cannot rank.
 
@@ -58,6 +58,7 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | 138 | the synthesis | `—` | — | — | — | the three-condition rule, and every limit on one page |
 | 139 | the benchmark ledger | `—` | — | 32 changes, 7 up / 1 down / 5 flat | new | found tools/data/ was git-ignored, so the file was never committed |
 | 140 | a question-dependent signal | `quantity` | 0.220 | 0.225 | flat | b=0, c=3, p=0.25; condition 3 solved by design, condition 1 fails at 63.4% density |
+| 141 | the shape of a right answer | `—` | — | cites 3-6 chunks; 982 vs 1024 chars | new | two hypotheses eliminated: not single-chunk, not dilution |
 
 ---
 
