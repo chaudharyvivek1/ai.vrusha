@@ -48,6 +48,35 @@ be answered by any of forty passages. **That is why the absolute number is low, 
 relative comparison is clean:** every item is equally vague, so the only thing that differs
 between the two runs is the bonus.
 
+## Wave 132: the scope, measured
+
+Wave 131's result was measured on this project's own documentation. The second-corpus test was
+run, and the answer is a boundary rather than a yes:
+
+```
+docs                          items: 400
+examples/corpora/wiki-companies   items: 0
+examples/corpora/bbc-news         items: 0
+```
+
+| corpus | sentences | with an identifier | share |
+|---|---|---|---|
+| **docs (documentation)** | 1,251 | 486 | **38.8%** |
+| wiki-companies | 2,657 | **2** | **0.1%** |
+| bbc-news | 289 | **2** | 0.7% |
+| arxiv-abstracts | 194 | **1** | 0.5% |
+
+**The five natural-prose matches are domain names** (`nearbuy.com`, `fbi.gov`, `github.com`),
+not settings.
+
+**So the claim is not "the identifier bonus improves answers" -- it is "the identifier bonus
+improves answers when the corpus names settings, flags and literals".** In documentation that is
+38.8% of sentences; in Wikipedia it is 0.1%, where the bonus is **inert -- neither helpful nor
+harmful**.
+
+**A benchmark's result is only as wide as its corpus.** This draws the edge of that width rather
+than leaving it to be assumed.
+
 ## What this does not measure
 
 Answer *quality* (a good paraphrase scores zero) - the hand-written set (different question) - a

@@ -37,9 +37,21 @@ class IdentifierItem:
 
 
 def _sections(text: str) -> List[Tuple[str, str]]:
-    """`(heading, body)` pairs."""
+    """`(heading, body)` pairs.
+
+    **Markdown headings when there are any; the first line otherwise.** The second case is
+    what makes this set buildable from the plain-text corpora -- a Wikipedia article opens
+    with its subject, and a news article opens with its lead, so both give a usable topic.
+    Without this the set could only ever be built from this project's own documentation, and
+    a benchmark that can only be built from one corpus cannot test generalisation.
+    """
     out: List[Tuple[str, str]] = []
     marks = list(_HEADING.finditer(text))
+    if not marks:
+        first = text.strip().split("\n", 1)[0].strip()
+        if first:
+            out.append((first[:70], text))
+        return out
     for index, mark in enumerate(marks):
         end = marks[index + 1].start() if index + 1 < len(marks) else len(text)
         out.append((mark.group(2).strip(), text[mark.end():end]))
