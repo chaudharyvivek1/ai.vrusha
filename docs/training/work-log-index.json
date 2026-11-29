@@ -1,0 +1,449 @@
+{
+  "count": 111,
+  "logs": [
+    {
+      "file": "ampersand-segmentation.md",
+      "title": "`&` segmentation \u2014 a name, or two companies"
+    },
+    {
+      "file": "bug-hunt-wave122.md",
+      "title": "The bug hunt \u2014 426 lint findings, and the one that mattered"
+    },
+    {
+      "file": "ci-extras.md",
+      "title": "Two CI workflows, and why the pair is the check"
+    },
+    {
+      "file": "conflict-detection.md",
+      "title": "Conflict detection \u2014 reporting, not resolving"
+    },
+    {
+      "file": "ddg-blocked.md",
+      "title": "\"No results\" and \"blocked\" are different failures"
+    },
+    {
+      "file": "docs-index.md",
+      "title": "The documentation index, generated"
+    },
+    {
+      "file": "evidence-aggregator.md",
+      "title": "A cross-stage evidence aggregator"
+    },
+    {
+      "file": "formula-sheet-qualifier.md",
+      "title": "The sheet qualifier on a range"
+    },
+    {
+      "file": "formula-structured.md",
+      "title": "Structured table references"
+    },
+    {
+      "file": "gap-1-not-a-gap.md",
+      "title": "Gap 1 was not a gap"
+    },
+    {
+      "file": "hybrid-measured.md",
+      "title": "The hybrid, measured \u2014 and it does not pay"
+    },
+    {
+      "file": "ingest-floor.md",
+      "title": "The 120-word floor \u2014 harvest keeps it, an explicit ingest does not"
+    },
+    {
+      "file": "languages-and-drive-export.md",
+      "title": "Seven more languages, a user profile directory, and the Drive export"
+    },
+    {
+      "file": "multistep-second-corpus.md",
+      "title": "Does the orchestration win generalise?"
+    },
+    {
+      "file": "name-fix-ampersand.md",
+      "title": "The `&` fix \u2014 0.763 \u2192 0.895 exact"
+    },
+    {
+      "file": "new-profiles-validated.md",
+      "title": "The seven new profiles, validated against a sentence each"
+    },
+    {
+      "file": "option-1-real-corpus.md",
+      "title": "Option 1 \u2014 a corpus that is not documentation"
+    },
+    {
+      "file": "option-1b-resolution-wired.md",
+      "title": "Option 1b \u2014 resolution wired into the graph"
+    },
+    {
+      "file": "option-1c-bare-suffix.md",
+      "title": "Option 1c \u2014 a bare corporate suffix is not a name"
+    },
+    {
+      "file": "option-2-graph-boost.md",
+      "title": "Option 2 \u2014 the graph boost, on a corpus that has a graph"
+    },
+    {
+      "file": "option-2b-denser-graph.md",
+      "title": "Option 2b \u2014 a denser graph, and the boost still does nothing"
+    },
+    {
+      "file": "option-3-multistep.md",
+      "title": "Option 3 \u2014 a multi-step goal, and the bug it uncovered"
+    },
+    {
+      "file": "option-3b-dependency-graph.md",
+      "title": "Option 3b \u2014 the second shape: a dependency graph"
+    },
+    {
+      "file": "option-3c-graph-on-real-goal.md",
+      "title": "Option 3c \u2014 the graph on the real goal"
+    },
+    {
+      "file": "optional-deps-check.md",
+      "title": "A static check for optional dependencies"
+    },
+    {
+      "file": "part-01-metrics.md",
+      "title": "Part 1 \u2014 the metrics"
+    },
+    {
+      "file": "part-02-eval-set.md",
+      "title": "Part 2 (and 3) \u2014 the 40-question set, and the loader that refuses a bad one"
+    },
+    {
+      "file": "part-04-cost.md",
+      "title": "Part 4 \u2014 cost accounting"
+    },
+    {
+      "file": "part-06-docx.md",
+      "title": "Part 6 \u2014 `.docx` read and write"
+    },
+    {
+      "file": "part-07-xlsx.md",
+      "title": "Part 7 \u2014 `.xlsx` read and write"
+    },
+    {
+      "file": "part-08-pptx.md",
+      "title": "Part 8 \u2014 `.pptx` build"
+    },
+    {
+      "file": "part-09-pdf.md",
+      "title": "Part 9 \u2014 PDF generation"
+    },
+    {
+      "file": "part-10-pdf-form.md",
+      "title": "Part 10 \u2014 PDF form fill"
+    },
+    {
+      "file": "part-11-ocr.md",
+      "title": "Part 11 \u2014 OCR on a scanned page"
+    },
+    {
+      "file": "part-12-formula.md",
+      "title": "Part 12 \u2014 spreadsheet formulas as data"
+    },
+    {
+      "file": "part-13-redact.md",
+      "title": "Part 13 \u2014 redaction, and Phase 1 closed"
+    },
+    {
+      "file": "part-14-rerank-seam.md",
+      "title": "Part 14 \u2014 the reranker seam"
+    },
+    {
+      "file": "part-15-lexical-rerank.md",
+      "title": "Part 15 (and 17) \u2014 the lexical reranker, and the decision"
+    },
+    {
+      "file": "part-16-cross-encoder.md",
+      "title": "Part 16 \u2014 the optional cross-encoder, and the honest verdict"
+    },
+    {
+      "file": "part-18-delta-index.md",
+      "title": "Part 18 \u2014 delta segments: an append must not rewrite the index"
+    },
+    {
+      "file": "part-19-upsert-delete.md",
+      "title": "Part 19 \u2014 upsert and delete: the newest mention wins"
+    },
+    {
+      "file": "part-20-compaction.md",
+      "title": "Part 20 \u2014 compaction, and a lock that can be broken"
+    },
+    {
+      "file": "part-21-snapshots.md",
+      "title": "Part 21 \u2014 versioned snapshots, and Phase 3 closed"
+    },
+    {
+      "file": "part-22-prose-entities.md",
+      "title": "Part 22 \u2014 entities from prose"
+    },
+    {
+      "file": "part-23-relations.md",
+      "title": "Part 23 \u2014 relations with evidence"
+    },
+    {
+      "file": "part-24-communities.md",
+      "title": "Part 24 \u2014 communities by label propagation"
+    },
+    {
+      "file": "part-25-paths.md",
+      "title": "Part 25 \u2014 multi-hop paths"
+    },
+    {
+      "file": "part-26-graphboost.md",
+      "title": "Part 26 \u2014 bounded graph ranking, and Phase 4 closed"
+    },
+    {
+      "file": "part-27-compaction.md",
+      "title": "Parts 27\u201328 \u2014 compaction, and a summary you can check"
+    },
+    {
+      "file": "part-29-offload.md",
+      "title": "Part 29 \u2014 offload"
+    },
+    {
+      "file": "part-30-anticipate.md",
+      "title": "Part 30 \u2014 anticipation, and Phase 5 closed"
+    },
+    {
+      "file": "part-31-orchestrator.md",
+      "title": "Part 31 \u2014 the orchestration loop"
+    },
+    {
+      "file": "part-32-pool.md",
+      "title": "Part 32 \u2014 the bounded worker pool"
+    },
+    {
+      "file": "part-33-remote.md",
+      "title": "Part 33 \u2014 remote agents, and the bug that stopped it"
+    },
+    {
+      "file": "part-33-run-view.md",
+      "title": "Part 33 \u2014 `GET /run/<id>`, the tree and the critical path"
+    },
+    {
+      "file": "part-34-remote-loop.md",
+      "title": "Part 34 \u2014 the loop over HTTP"
+    },
+    {
+      "file": "part-35-compare.md",
+      "title": "Part 35 \u2014 four levels against one agent, and Phase 6 closed"
+    },
+    {
+      "file": "part-36-render.md",
+      "title": "Part 36 \u2014 JavaScript-rendered pages"
+    },
+    {
+      "file": "part-37-media.md",
+      "title": "Part 37 \u2014 an image as a chunk with a caption and a source"
+    },
+    {
+      "file": "part-37-ocr.md",
+      "title": "Part 37 \u2014 images: metadata measured, text a seam"
+    },
+    {
+      "file": "part-38-beir.md",
+      "title": "Part 38 \u2014 external datasets, and Phase 7 closed"
+    },
+    {
+      "file": "part-39-closed.md",
+      "title": "Part 39, closed \u2014 10,000 mutated inputs"
+    },
+    {
+      "file": "part-39-safety.md",
+      "title": "Part 39 \u2014 the injection surface"
+    },
+    {
+      "file": "part-40-fuzz.md",
+      "title": "Part 40 \u2014 fuzzing, and the programme closed"
+    },
+    {
+      "file": "pptx-foreign-writer.md",
+      "title": "The `.pptx` reader against a foreign writer"
+    },
+    {
+      "file": "pptx-reader.md",
+      "title": "A `.pptx` reader \u2014 the writer shipped without one"
+    },
+    {
+      "file": "readme-refresh.md",
+      "title": "The README, refreshed \u2014 and guarded"
+    },
+    {
+      "file": "refactor-one-loop.md",
+      "title": "Refactor \u2014 one loop instead of two"
+    },
+    {
+      "file": "remote-folded.md",
+      "title": "`run_remote` folded into the shared loop"
+    },
+    {
+      "file": "remote-registry-test.md",
+      "title": "A test for the deliberate no-op"
+    },
+    {
+      "file": "rerank-measured.md",
+      "title": "The rerankers, measured against no reranker"
+    },
+    {
+      "file": "second-corpus-arxiv.md",
+      "title": "A corpus that is not Wikipedia"
+    },
+    {
+      "file": "technical-predicates.md",
+      "title": "A predicate set for technical prose"
+    },
+    {
+      "file": "third-corpus-news.md",
+      "title": "A third corpus: news, and the limit it found"
+    },
+    {
+      "file": "v3-audit.md",
+      "title": "V3, audited before V4 starts"
+    },
+    {
+      "file": "v4-part-41-beir.md",
+      "title": "V4 Part 41 \u2014 BEIR on a real dataset"
+    },
+    {
+      "file": "v4-part-42-embedders.md",
+      "title": "V4 Part 42 \u2014 the embedder comparison"
+    },
+    {
+      "file": "v4-part-43-docvqa.md",
+      "title": "V4 Part 43 \u2014 DocVQA-shaped: a fact inside a document this project wrote"
+    },
+    {
+      "file": "v4-part-44-safety-eval.md",
+      "title": "V4 Part 44 \u2014 the safety scanner, measured"
+    },
+    {
+      "file": "v4-part-44b-mention.md",
+      "title": "Widening the mention rule \u2014 0.20 \u2192 0.00 false positives"
+    },
+    {
+      "file": "v4-part-44c-misses.md",
+      "title": "The eight misses \u2014 0.60 \u2192 1.00 recall"
+    },
+    {
+      "file": "v4-part-45-heldout.md",
+      "title": "V4 Part 45 \u2014 held-out attacks, and the number that reframes wave 103"
+    },
+    {
+      "file": "v4-part-45b-normalise.md",
+      "title": "Normalising before matching \u2014 encoding 1/4 \u2192 4/4"
+    },
+    {
+      "file": "v4-part-46-planted.md",
+      "title": "V4 Part 46 \u2014 planted facts, and a verifier that earns its name"
+    },
+    {
+      "file": "v4-part-47-bias.md",
+      "title": "V4 Part 47 \u2014 who the extractor finds, by name shape"
+    },
+    {
+      "file": "v4-part-48-baseline.md",
+      "title": "V4 Part 48 \u2014 the baseline table, and V4 closed"
+    },
+    {
+      "file": "v4-part-49-answers.md",
+      "title": "V4 Part 49 \u2014 what `ask` says, measured for the first time"
+    },
+    {
+      "file": "v4-part-50-selection.md",
+      "title": "V4 Part 50 \u2014 where the answer is lost"
+    },
+    {
+      "file": "v4-part-51-semantic.md",
+      "title": "V4 Part 51 \u2014 semantic selection, measured, and it does not help"
+    },
+    {
+      "file": "v4-part-52-window.md",
+      "title": "V4 Part 52 \u2014 the unit, not the scorer"
+    },
+    {
+      "file": "v4-part-53-noise.md",
+      "title": "V4 Part 53 \u2014 the benchmark could not see the differences it was measuring"
+    },
+    {
+      "file": "v4-part-54-paired.md",
+      "title": "V4 Part 54 \u2014 the paired test, and what it settles"
+    },
+    {
+      "file": "v4-part-55-facts.md",
+      "title": "V4 Part 55 \u2014 a checkable answer set, and the 9 items that were wrong"
+    },
+    {
+      "file": "v4-part-56-identifier.md",
+      "title": "V4 Part 56 \u2014 preferring the identifier, and what one question is worth"
+    },
+    {
+      "file": "v4-part-57-bigger-set.md",
+      "title": "V4 Part 57 \u2014 a 400-item set, and the first default earned by evidence"
+    },
+    {
+      "file": "v4-part-58-scope.md",
+      "title": "V4 Part 58 \u2014 the scope of the identifier bonus, measured"
+    },
+    {
+      "file": "v4-part-59-prose-signal.md",
+      "title": "V4 Part 59 \u2014 the prose signal, and why a bonus that fires on everything ranks nothing"
+    },
+    {
+      "file": "v4-part-60-density.md",
+      "title": "V4 Part 60 \u2014 measure the density before building the signal"
+    },
+    {
+      "file": "v4-part-61-falsified.md",
+      "title": "V4 Part 61 \u2014 the prediction failed, and that is the result"
+    },
+    {
+      "file": "v4-part-62-settled.md",
+      "title": "V4 Part 62 \u2014 the 2,000-item set, and the falsification that was itself wrong"
+    },
+    {
+      "file": "v4-part-63-band-signal-can-hurt.md",
+      "title": "V4 Part 63 \u2014 a signal in the density band that makes things worse"
+    },
+    {
+      "file": "v4-part-65-quantity.md",
+      "title": "V4 Part 65 \u2014 a question-dependent signal: two conditions solved, one still fails"
+    },
+    {
+      "file": "v4-part-66-shape.md",
+      "title": "V4 Part 66 \u2014 two structural hypotheses, both wrong"
+    },
+    {
+      "file": "v4-part-67-cross-encoder.md",
+      "title": "V4 Part 67 \u2014 the cross-encoder, and why the proxies were better"
+    },
+    {
+      "file": "v4-part-68-union.md",
+      "title": "V4 Part 68 \u2014 the union hybrid, and the rule that covers both hybrids"
+    },
+    {
+      "file": "v4-part-69-intervals.md",
+      "title": "V4 Part 69 \u2014 no rate leaves the registry without its interval"
+    },
+    {
+      "file": "v4-part-70-precise-headline.md",
+      "title": "V4 Part 70 \u2014 the headline is the most precise number, not the highest"
+    },
+    {
+      "file": "v4-part-71-more-items.md",
+      "title": "V4 Part 71 \u2014 doubling the fact set, and the number that moved down"
+    },
+    {
+      "file": "v4-part-72-bias-check.md",
+      "title": "V4 Part 72 \u2014 did the new facts inflate the bonus?"
+    },
+    {
+      "file": "v4-part-73-defaults-verified.md",
+      "title": "V4 Part 73 \u2014 every default, verified on the fact set"
+    },
+    {
+      "file": "work-register-generated.md",
+      "title": "The work register: status by hand, list generated"
+    }
+  ]
+}
