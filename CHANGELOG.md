@@ -8,6 +8,38 @@ Format: **what changed** · **new files** · **the bug the tests or the demo fou
 
 ---
 
+## Wave 145 — V4 Part 70: the headline is the most precise number · PR #143
+
+- `README.md` — every rate carries its interval, and the rows are ordered by **precision**
+- `tests/test_readme_intervals.py` — 4 tests
+
+**Wave 69 put an interval on every rate and immediately exposed this:** the README led with
+**0.733 on fifteen questions** — interval **[0.48, 0.89]**, ±0.2 wide — while **0.149 on 1,259
+questions** has an interval of **[0.13, 0.17]**.
+
+> **A headline that quotes the least precise number because it is the largest is a claim chosen
+> for effect, not for accuracy.**
+
+| | number | 95% interval | |
+|---|---|---|---|
+| **answer, 1,259 questions** | **0.149** | **[0.13, 0.17]** | the most precise number here |
+| **answer, 400 questions** | **0.168** | **[0.13, 0.20]** | |
+| answer, 15 questions | 0.733 | **[0.48, 0.89]** | **±0.2 wide — quote the two above instead** |
+
+**The first three rows are the same measurement on three set sizes, and the ordering is the
+lesson:** the number that looks best is the one you can trust least.
+
+**Non-proportions are named, not blank:** nDCG says **"not a proportion"**, the hybrid verdict says
+**"measured, not a rate"**. **A blank in an interval column is a lie of omission.**
+
+**A test now fails on any bare percentage in the table** — every number must carry an interval or a
+stated reason it cannot have one.
+
+**The honest next step this makes unavoidable: `answer_facts` needs more items.** The set with the
+best-looking number is the one that needs the most work.
+
+---
+
 ## Wave 144 — V4 Part 69: no rate leaves the registry without its interval · PR #142
 
 - `bench/registry.py` — `wilson()`, `with_intervals()`, and the interval printed beside every rate

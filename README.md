@@ -310,15 +310,27 @@ offline, and how you replay a search that mattered.
 Every number has a report in [`docs/benchmarks/`](docs/benchmarks/) saying how it was
 obtained and **what it does not measure**. The honest highlights:
 
-| | number | caveat |
-|---|---|---|
-| retrieval, 40 questions | **recall@5 0.725** | model2vec; the hash fallback is 0.52 |
-| retrieval, **scifact** (outside labels) | recall@10 **0.694**, nDCG@10 **0.478** | hash embedder — the weak one |
-| the same, model2vec | nDCG@10 **0.604** | within 0.06 of published BM25 |
-| against SQLite FTS5 | **0.725 vs 0.525**, but 7.8 ms vs **1.3 ms** | the vector index wins on quality, loses on latency |
-| the hybrid of the two | **does not pay** | matches vector at 6× the cost |
-| safety scanner | recall **1.00** on 20 in-domain pairs | **0.25 on held-out attacks** — the honest number |
-| orchestration | compare step sees **3/3 companies in 921 chars** | against 2/3 in 22,970 — and 8× slower |
+**Every rate below carries a 95% interval**, because wave 69 showed that a bare proportion is
+not a measurement — a 0.73 on fifteen questions and a 0.15 on twelve hundred look similar and are
+not. `python -m bench.registry` prints the interval beside every number.
+
+| | number | 95% interval | caveat |
+|---|---|---|---|
+| **answer, 1,259 questions** | **0.149** | **[0.13, 0.17]** | the most precise number here |
+| **answer, 400 questions** | **0.168** | **[0.13, 0.20]** | |
+| answer, 15 questions | 0.733 | **[0.48, 0.89]** | **±0.2 wide — quote the two above instead** |
+| retrieval, 40 questions | **0.725** | [0.57, 0.84] | model2vec; the hash fallback is 0.52 |
+| retrieval, **scifact** (outside labels) | recall@10 **0.694** | [0.65, 0.74] | hash embedder — the weak one |
+| the same, model2vec | nDCG@10 **0.604** | *not a proportion* | within 0.06 of published BM25 |
+| against SQLite FTS5 | **0.725 vs 0.525** | [0.57,0.84] vs [0.38,0.67] | but 7.8 ms vs **1.3 ms** |
+| the hybrid (either direction) | **does not pay** | *measured, not a rate* | intersection capped by the first pass; union by the ranker |
+| the cross-encoder | **0.733 → 0.333** | p = 0.041 | **worse**, at 50× the latency |
+| safety scanner | recall **1.00** on 20 in-domain pairs | [0.84, 1.00] | **0.25 on held-out attacks** — the honest number |
+| orchestration | **3/3 companies in 921 chars** | *3 of 3* | against 2/3 in 22,970 — and 8× slower |
+
+**The first three rows are the same measurement on three set sizes, and the ordering is the
+lesson:** the number that looks best (0.733) is the one you can trust least, and the number that
+looks worst (0.149) is the one with a ±0.02 interval.
 
 ### What is not built
 
