@@ -334,6 +334,66 @@ ITEMS: Tuple[AnswerItem, ...] = (
         "ast",
         "the tree walk is the mechanism, and the module name is the answer"),
     AnswerItem(
+        "what is the distance formula used for addresses",
+        "ADDRESS.md",
+        "1/(1+d)",
+        "the formula is the answer; naming it 'a distance' does not let a reader compute it"),
+    AnswerItem(
+        "what is the metric property that makes address distance usable",
+        "ADDRESS.md",
+        "d(a,b) = d(b,a)",
+        "symmetry is the property, and the equation is how it is stated"),
+    AnswerItem(
+        "what is the maximum segment value in an address",
+        "ADDRESS.md",
+        "MAX_SEGMENT",
+        "the constant is named in the code and the name is how a reader finds it"),
+    AnswerItem(
+        "what column records every address assignment",
+        "ADDRESS.md",
+        "address_log",
+        "the table name is what a reader queries"),
+    AnswerItem(
+        "what column joins an address to its chunk",
+        "ADDRESS.md",
+        "chunk_id",
+        "the column is the join key and a reader needs its exact name"),
+    AnswerItem(
+        "what does an address sort preserve across a reflow",
+        "ADDRESS.md",
+        "sort.stability",
+        "stability is the property and the term is how it is recorded"),
+    AnswerItem(
+        "which command prints the address of a chunk",
+        "ADDRESS.md",
+        "vrusha address 2.1.3",
+        "the command is what a reader types to see an address"),
+    AnswerItem(
+        "which flag restricts a query to a subtree",
+        "ADDRESS.md",
+        "--address",
+        "the flag is the answer; describing subtree restriction is not"),
+    AnswerItem(
+        "which field groups chunks into one document family",
+        "ADDRESS.md",
+        "family_id",
+        "the field name is what a reader filters on"),
+    AnswerItem(
+        "what is the absolute-difference form used to compute distance",
+        "ADDRESS.md",
+        "|1 - 2|",
+        "the form is the arithmetic and a reader comparing implementations needs it"),
+    AnswerItem(
+        "which module owns address arithmetic",
+        "ADDRESS.md",
+        "vrusha/store/address.py",
+        "the module path is the answer to a question about where code lives"),
+    AnswerItem(
+        "what document records the agent fabric design",
+        "AGENTS.md",
+        "docs/PROGRAM.md",
+        "the path is the answer to a question about where a design lives"),
+    AnswerItem(
         "how is a page compressed when fetched",
         "OPERATIONS.md",
         "gzip",

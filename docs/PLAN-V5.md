@@ -222,7 +222,7 @@ answer-layer numbers quotable.
 | **76** | search backends | `[-]` **closed** — needs an API key | [wave167](work/wave167-seam-audit.md) |
 | **77** | real PowerPoint | `[ ]` **open** — needs one `.pptx` from the user | — |
 | **78** | the 7 languages | `[ ]` **open** — needs text in those languages | — |
-| **79** | `answer_facts` to 86 | `[~]` **partly** — 31 → **57** items, ±0.16 → **±0.13** | [wave169](work/wave169-part79.md), [wave170](work/wave170-part79b.md) |
+| **79** | `answer_facts` to 86 | `[~]` **partly** — 31 → **69** items, ±0.16 → **±0.12**, converged at 0.507 | [wave169](work/wave169-part79.md), [wave170](work/wave170-part79b.md), [wave171](work/wave171-convergence.md) |
 | **80** | `answer_facts` to 340 | `[ ]` not started — ±0.05 | — |
 | **81** | a second documentation corpus | `[ ]` not started | — |
 | **82** | the decision on the 63% loss | `[ ]` not started | — |
