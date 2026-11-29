@@ -1,5 +1,5 @@
 {
-  "count": 111,
+  "count": 112,
   "logs": [
     {
       "file": "ampersand-segmentation.md",
@@ -296,6 +296,10 @@
     {
       "file": "third-corpus-news.md",
       "title": "A third corpus: news, and the limit it found"
+    },
+    {
+      "file": "tokenizer-stage1.md",
+      "title": "Stage 1 \u2014 the tokenizer, and the silent fallback that blocked it"
     },
     {
       "file": "v3-audit.md",
