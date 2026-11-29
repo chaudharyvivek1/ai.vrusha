@@ -4,7 +4,7 @@
 
 | file | what is in it |
 |---|---|
-| `1-database.zip` | **the working database** — 253 documents, 1,489 chunks, 1,489 vectors |
+| `1-database.zip` | **the working database**, in a numbered layout — see below |
 | `2-docs.zip` | 105 work logs · 58 benchmark reports · 30 design documents |
 | `3-code.zip` | source, tests, benchmarks, tools, config, examples |
 | `0-INDEX.md` | the cheat sheet: every number with its interval |
@@ -43,6 +43,23 @@ behind says so** instead of looking authoritative.
 
 **So the database is built, not committed** — `vrusha ingest --dir <files> --licence MIT` — and the
 folder carries the built one.
+
+## The database package — a numbered layout
+
+**A flat zip with a 10 MB file in it tells a reader nothing.** Inside `1-database.zip`:
+
+```
+vrusha-database/
+  00-READ-ME-FIRST.txt        what this is, and the folders in the order you need them
+  01-database/vrusha.db       the database
+  02-schema/SCHEMA.sql        every table's CREATE statement, with its row count
+  03-manifests/               one line per ingest: what came in, what was refused
+  04-example-queries/         queries.sql and commands.txt, both runnable
+  05-how-to-use/              QUICKSTART.txt and REBUILD.txt
+```
+
+**The order is the order you need them**, and every folder has a file in it — an empty folder is a
+question a reader has to ask.
 
 ## The database build, and why it is opt-in
 
