@@ -397,6 +397,7 @@ tests/            1048 tests, including one per audit finding
 | [PLAN-V3.md](docs/PLAN-V3.md) · [PLAN-V4.md](docs/PLAN-V4.md) | the two plans, 40 and 8 parts, and what each had to prove |
 | [benchmarks/](docs/benchmarks/) | 50 reports: every number, its method, and what it does not measure |
 | [REVIEW-SCHEDULE.md](docs/REVIEW-SCHEDULE.md) | the file-by-file review, and the gaps it found |
+| [ANSWER-SELECTION.md](docs/ANSWER-SELECTION.md) | **which sentence gets quoted, and the three conditions a signal must meet** |
 
 **The one line worth knowing:** a design document without a work log is a plan nobody ran;
 a work log without a benchmark is a claim nobody measured.
