@@ -26,6 +26,17 @@ from vrusha.store.db import Store
 from vrusha.store.embed import HashEmbedder
 from vrusha.store.query import retrieve
 
+#: Reading a PDF needs PyMuPDF, an **optional** reader. CI installs only numpy, pytest and
+#: charset-normalizer, so the PDF half of this file skips there -- the same pattern as
+#: Pillow in wave 61 and wave 94, in a third place.
+HAS_PDF = True
+try:
+    import fitz  # noqa: F401
+except ImportError:                          # pragma: no cover - depends on the machine
+    HAS_PDF = False
+
+needs_pdf = pytest.mark.skipif(not HAS_PDF, reason="reading a PDF needs PyMuPDF")
+
 #: (format, the fact, the question that should find it)
 FACTS = [
     ("docx", "Revenue for the quarter was 1,00,000 rupees.",
@@ -88,8 +99,14 @@ def pipeline(tmp_path):
 def test_every_format_is_read(pipeline):
     _store, _cfg, readings = pipeline
     counts = read.summary(readings)
-    assert counts["files"] == 3 and counts["read"] == 3
-    assert {item.kind for item in readings} == {"docx", "xlsx", "pdf"}
+    assert counts["files"] == 3
+    expected = 3 if HAS_PDF else 2
+    assert counts["read"] == expected, \
+        f"{counts['read']} of 3 read; reasons: {counts['reasons']}"
+    kinds = {item.kind for item in readings}
+    assert {"docx", "xlsx"} <= kinds
+    if HAS_PDF:
+        assert "pdf" in kinds
 
 
 def test_a_fact_in_a_docx_is_retrieved(pipeline):
@@ -106,6 +123,7 @@ def test_a_fact_in_an_xlsx_is_retrieved(pipeline):
     assert "steel" in text.lower() and "1200" in text
 
 
+@needs_pdf
 def test_a_fact_in_a_pdf_is_retrieved(pipeline):
     store, cfg, _readings = pipeline
     found = retrieve(store, HashEmbedder(64), FACTS[2][2], cfg, top_k=3)
@@ -113,14 +131,15 @@ def test_a_fact_in_a_pdf_is_retrieved(pipeline):
     assert "licence" in text.lower()
 
 
-def test_all_three_facts_are_retrievable_from_one_store(pipeline):
-    """The real question: can a pipeline see three formats at once."""
+def test_all_facts_are_retrievable_from_one_store(pipeline):
+    """The real question: can a pipeline see several formats at once."""
     store, cfg, _readings = pipeline
+    facts = FACTS if HAS_PDF else [item for item in FACTS if item[0] != "pdf"]
     hits = 0
-    for _kind, _fact, question in FACTS:
+    for _kind, _fact, question in facts:
         if retrieve(store, HashEmbedder(64), question, cfg, top_k=3).hits:
             hits += 1
-    assert hits == 3
+    assert hits == len(facts)
 
 
 def test_an_unreadable_file_says_why(tmp_path):

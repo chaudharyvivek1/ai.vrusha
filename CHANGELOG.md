@@ -42,6 +42,12 @@ was invisible to the pipeline that was supposed to read it.
 form appearance streams (wave 82), PDF text wrapping (wave 99). **A writer's output must be
 read back by a reader that was not written for it.**
 
+**CI failed on this PR, and for the third time it was an optional dependency.** CI has no
+PyMuPDF, so the PDF reader returned a reason instead of text and `3 files, 2 read` failed
+there while passing locally. Pillow cost waves 61 and 94; PyMuPDF cost this one. **A
+written lesson without a check is not a check** — what is missing is a CI job that runs the
+suite *without* the optional extras.
+
 **V4 Phase A is closed:** 41 (BEIR), 42 (embedders), 43 (DocVQA-shaped).
 
 ---

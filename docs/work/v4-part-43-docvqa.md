@@ -60,6 +60,17 @@ Fixed with `wrap()` — a width heuristic that errs narrow — and `T*` leading.
 **Three formats, three "present but invisible" bugs.** That is now a pattern worth naming:
 *a writer's output must be read back by a reader that was not written for it.*
 
+## The CI failure, and it is the same lesson a third time
+
+CI failed on this PR: `3 files, 2 read` — because **CI has no PyMuPDF**, so the PDF reader
+returned a `reason` instead of text. Locally it passed, because PyMuPDF is installed here.
+
+That is the **third** optional-dependency failure in this project: Pillow in wave 61, Pillow
+again in wave 94, PyMuPDF now. Each time the fix was `importorskip` or a tolerant assertion,
+and each time the lesson was written down. **A written lesson without a check is not a
+check** — the missing piece is a test that runs the suite *without* the optional extras
+installed, and that is worth more than a fourth note.
+
 ## What this does not do
 
 | limitation | why |
