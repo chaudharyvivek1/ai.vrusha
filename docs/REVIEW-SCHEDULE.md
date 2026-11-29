@@ -86,7 +86,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 | # | gap | severity |
 |---|---|---|
 | 1 | **`vrusha.egg-info/` exists in the working tree** (not committed) — a `pip install -e .` artifact | cosmetic |
-| 2 | **`docs/work/README.md` is hand-maintained** while `docs/README.md` is generated — the checklist can still drift | medium |
+| ~~2~~ | ~~`docs/work/README.md` is hand-maintained~~ — **closed in wave 118**: the status stays hand-written, the list of 79 logs is generated and tested | ✅ |
 | ~~3~~ | ~~no test runs the CLI end to end~~ — **closed in wave 115**: `tests/test_cli_e2e.py`, 10 tests | ✅ |
 | ~~4~~ | ~~the 120-word ingest floor refuses a one-line document~~ — **closed in wave 116**: harvest keeps 120, `ingest --dir` uses 5 | ✅ |
 | 5 | **`&` segmentation is still open** — `Tata Steel & Wipro` is one run | low |
@@ -101,7 +101,7 @@ Each row is one sitting. **Read the file, then run its tests, then run its comma
 1. ~~**A CLI end-to-end test** (gap 3)~~ — **done in wave 115.**
 2. ~~**The 120-word floor** (gap 4)~~ — **done in wave 116.**
 3. ~~**`README.md` refresh** (gap 8)~~ — **done in wave 117.**
-4. **`docs/work/README.md` generated** (gap 2) — the same fix `docs/README.md` already has.
+4. ~~**`docs/work/README.md` generated** (gap 2)~~ — **done in wave 118.**
 5. Then the sittings above, in order.
 
 ## What this schedule is not
