@@ -1,0 +1,23 @@
+{
+  "schema_version": "1",
+  "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
+  "cycle_no": 13,
+  "last_cycle": {
+    "id": 13,
+    "cycle_no": 13,
+    "agent": "hour-15",
+    "started_at": "2026-12-23T15:38:41Z",
+    "ended_at": "2026-12-23T15:41:48Z",
+    "status": "done",
+    "summary": "p0-ledger-split: ledger rows carry config+n, validate() enforces the pair, 58 of 58 'unrecorded' stated in the doc; suite 1510/8/0 of 1518 fresh clone; 5 reader findings queued; PR 176 refused on (a)+(b); mirror repaired",
+    "deleted_at": null
+  },
+  "tasks_open": 11,
+  "tasks_done": 10,
+  "tasks_failed": 1,
+  "notes": 51,
+  "blobs": 0,
+  "addresses": 0,
+  "events": 43,
+  "generated_at": "2026-12-23T15:43:21Z"
+}

@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**30 design documents, 129 work logs, 55 benchmark
+**38 design documents, 129 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,7 +17,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 30 |
+| `docs/*.md` | **design** — what a subsystem is and why | 38 |
 | `docs/work/` | **evidence** — what a wave built, what broke, what is next | 129 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
@@ -32,6 +32,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [AGENTS.md](AGENTS.md) | The agent fabric: four levels, sixty-four workers, one blackboard |
 | [ANN.md](ANN.md) | The vector index |
 | [ANSWER-SELECTION.md](ANSWER-SELECTION.md) | Which sentence gets quoted, and why |
+| [ARCHITECTURE-WEEK1.md](ARCHITECTURE-WEEK1.md) | The week — architecture for 168 unattended hours |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture |
 | [AUDIT-2.md](AUDIT-2.md) | Second audit: the whole package, before the next plan |
 | [BACKENDS.md](BACKENDS.md) | Two engines, one store |
@@ -39,11 +40,16 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [BENCHMARK-LEDGER.md](BENCHMARK-LEDGER.md) | The benchmark ledger — every change, and what it did |
 | [BENCHMARKS.md](BENCHMARKS.md) | Benchmarks |
 | [BOARD.md](BOARD.md) | The blackboard |
+| [BRAIN.md](BRAIN.md) | The brain: durable state for an agent that forgets every hour |
 | [DECISION.md](DECISION.md) | The decision — what to do about the answer layer |
 | [DRIVE-SYNC.md](DRIVE-SYNC.md) | The Drive folder — what it holds, and how to keep it current |
+| [DRIVE.md](DRIVE.md) | The Drive contract — one folder, nine rooms, nothing that can drift |
 | [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |
 | [EXTRACT.md](EXTRACT.md) | From raw pages to related records |
+| [LANES.md](LANES.md) | The lanes — nine schedules, three tiers, two pens |
+| [MASTER-PLAN-V6.md](MASTER-PLAN-V6.md) | MASTER-PLAN-V6 — the ecosystem, built one hour at a time |
 | [MASTER-PLAN.md](MASTER-PLAN.md) | Master plan: where this project goes next |
+| [MASTER-PROMPT.md](MASTER-PROMPT.md) | The master prompt — one hour, one task, nothing lost |
 | [MATH.md](MATH.md) | Formulae, as formulae |
 | [MODEL.md](MODEL.md) | The model |
 | [OPERATIONS.md](OPERATIONS.md) | Operations |
@@ -51,10 +57,12 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [PLAN-V3.md](PLAN-V3.md) | Plan V3: the review, the repo, and a deeper plan than either |
 | [PLAN-V4.md](PLAN-V4.md) | Plan V4 — from "we built it" to "we can prove it" |
 | [PLAN-V5.md](PLAN-V5.md) | PLAN-V5 — the state, and what comes next |
+| [PLAN-V7.md](PLAN-V7.md) | PLAN-V7 — the evidence reorders the work |
 | [PROGRAM.md](PROGRAM.md) | The program, in parts |
 | [RESEARCH.md](RESEARCH.md) | Research: a question, an answer, and every source that made it |
 | [REVIEW-SCHEDULE.md](REVIEW-SCHEDULE.md) | The review schedule — file by file, in order |
 | [RULES.md](RULES.md) | The ten levels |
+| [SCOPE.md](SCOPE.md) | Scope — what this can win at, and what it cannot |
 | [SERVE.md](SERVE.md) | The JSON API |
 | [SURVEY.md](SURVEY.md) | The AI repo survey |
 | [TOOLS.md](TOOLS.md) | Tools: dubforge, forge3d, cutforge |

@@ -1,0 +1,348 @@
+{
+  "events": [
+    {
+      "id": 1,
+      "cycle_no": 1,
+      "ts": "2026-12-23T04:09:39Z",
+      "kind": "progress",
+      "subject": "cycle-1",
+      "body": "{\"agent\": \"bootstrap\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 2,
+      "cycle_no": null,
+      "ts": "2026-12-23T04:09:39Z",
+      "kind": "progress",
+      "subject": "m0-set-goal",
+      "body": "{\"status\": \"done\", \"summary\": \"goal, branch, plan and prompt recorded in meta\"}"
+    },
+    {
+      "id": 3,
+      "cycle_no": 1,
+      "ts": "2026-12-23T04:09:39Z",
+      "kind": "progress",
+      "subject": "cycle-1",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"goal, branch, plan and prompt recorded in meta; 5 tasks queued for the loop\"}"
+    },
+    {
+      "id": 4,
+      "cycle_no": null,
+      "ts": "2026-12-23T04:33:53Z",
+      "kind": "progress",
+      "subject": "m0-set-goal",
+      "body": "{\"status\": \"done\", \"summary\": \"brain goal set/show added to brain/cli.py (meta.goal, empty refused with exit 2); tokenizers check made optional in vrusha/doctor.py; tests/test_brain_loop.py +3, tests/test_cli_e2e.py +1; pytest tests/ -q: 1391 passed, 6 skipped, 0 failed\"}"
+    },
+    {
+      "id": 5,
+      "cycle_no": null,
+      "ts": "2026-12-23T05:01:35Z",
+      "kind": "decision",
+      "subject": "state-repair",
+      "body": "{\"fix\": \"brain/export.py import_snapshot + `python -m brain import --dir`; export no longer truncates\", \"lost\": \"cycle_no 1->0, 3 events -> 1; recovered from the delivered snapshot\", \"not_fabricated\": \"the scheduled hour ran outside any cycle; no cycle row was invented for it\", \"what\": \"cycle 1 and its journal entries restored from the pre-run snapshot\", \"why\": \"brain had no import path, so the first scheduled hour started on an empty database\"}"
+    },
+    {
+      "id": 6,
+      "cycle_no": 2,
+      "ts": "2026-12-23T05:16:46Z",
+      "kind": "progress",
+      "subject": "cycle-2",
+      "body": "{\"agent\": \"hour-05\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 7,
+      "cycle_no": null,
+      "ts": "2026-12-23T05:18:02Z",
+      "kind": "progress",
+      "subject": "m0-first-cycle",
+      "body": "{\"status\": \"done\", \"summary\": \"Loop verified end to end from a fresh clone: import reproduced the manifest counts exactly, cycle 2 opened, task leased, 1402/1408 tests pass, JSON server answers all five read routes. No code change was needed - the gap the first hour hit is closed.\"}"
+    },
+    {
+      "id": 8,
+      "cycle_no": 2,
+      "ts": "2026-12-23T05:18:03Z",
+      "kind": "progress",
+      "subject": "cycle-2",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"verified the loop end to end from a bare clone: store restored to manifest, cycle opened, task claimed, 1402 tests green, JSON server read path live\"}"
+    },
+    {
+      "id": 9,
+      "cycle_no": null,
+      "ts": "2026-12-23T05:29:27Z",
+      "kind": "finding",
+      "subject": "hour-05-duplicate",
+      "body": "{\"commits\": [\"3d5b8c3\", \"local\"], \"cycles\": [2, 2], \"red_on_arrival\": \"tests/test_docs_index.py 2 failed\", \"repaired\": true}"
+    },
+    {
+      "id": 10,
+      "cycle_no": 3,
+      "ts": "2026-12-23T05:37:49Z",
+      "kind": "progress",
+      "subject": "cycle-3",
+      "body": "{\"agent\": \"hour-05\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 11,
+      "cycle_no": null,
+      "ts": "2026-12-23T05:40:33Z",
+      "kind": "progress",
+      "subject": "m0-hour-guard",
+      "body": "{\"status\": \"done\", \"summary\": \"brain/guard.py adds a read-only 'python -m brain guard' that refuses an hour already claimed on origin/ai-dev (newest cycle started inside this UTC hour, or a ref snapshot newer than the local clone), exits 0 on refusal so the scheduler does not retry, and creates no brain.db because the CLI dispatches it before db.init; cycle.begin now raises CycleExists for a cycle_no already in the store (exit 4). Proved by tests/test_brain_hour_guard.py (16 tests) and pytest tests/ -q: 1424 passed, 6 skipped, 0 failed of 1430.\"}"
+    },
+    {
+      "id": 12,
+      "cycle_no": 3,
+      "ts": "2026-12-23T05:40:33Z",
+      "kind": "progress",
+      "subject": "cycle-3",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-hour-guard: read-only hour guard on the branch plus CycleExists backstop; 1424 passed, 6 skipped, 0 failed of 1430\"}"
+    },
+    {
+      "id": 13,
+      "cycle_no": 4,
+      "ts": "2026-12-23T06:41:56Z",
+      "kind": "progress",
+      "subject": "cycle-4",
+      "body": "{\"agent\": \"hour-06\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 14,
+      "cycle_no": null,
+      "ts": "2026-12-23T06:43:38Z",
+      "kind": "progress",
+      "subject": "m0-wire-guard",
+      "body": "{\"status\": \"done\", \"summary\": \"docs/MASTER-PROMPT.md rev 7: STEP 1 gains 'python -m brain guard --strict' with the rc-3 -> exit 0 refusal; 3 tests in tests/test_brain_hour_guard.py pin the doc text and the code's rc; 1441 passed, 6 skipped, 0 failed of 1447. Wiring into the live cron remains open as m0-paste-guard-into-cron.\"}"
+    },
+    {
+      "id": 15,
+      "cycle_no": 4,
+      "ts": "2026-12-23T06:43:38Z",
+      "kind": "progress",
+      "subject": "cycle-4",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-wire-guard: STEP 1 of the master prompt now calls the hour guard, three doc-pinning tests added, 1441 passed of 1447; live cron paste queued as m0-paste-guard-into-cron\"}"
+    },
+    {
+      "id": 16,
+      "cycle_no": null,
+      "ts": "2026-12-23T07:38:38Z",
+      "kind": "error",
+      "subject": "m0-paste-guard-into-cron",
+      "body": "{\"status\": \"blocked\", \"summary\": \"Blocked, not failed: docs/MASTER-PROMPT.md rev 7 carries the STEP 1 guard line and brain/guard.py is tested, but the live builder cron still has no guard, and this lane has no cron tool and may never edit a cron. A person or the master lane must paste STEP 1 of docs/MASTER-PROMPT.md rev 7 verbatim (validated against docs/LANES.md section 6 guardrail 2) and record the applied text in a plan- note. Held at the head of the queue it starves the builder; see note queue-head-not-builder-work.\"}"
+    },
+    {
+      "id": 17,
+      "cycle_no": 5,
+      "ts": "2026-12-23T07:38:48Z",
+      "kind": "progress",
+      "subject": "cycle-5",
+      "body": "{\"agent\": \"hour-07\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 18,
+      "cycle_no": null,
+      "ts": "2026-12-23T07:38:59Z",
+      "kind": "error",
+      "subject": "m1-ingest-10k",
+      "body": "{\"status\": \"blocked\", \"summary\": \"Blocked on an input that does not exist yet, not failed. Needs 10,000 chunks of real text; a fresh clone has no corpus (data/, raw/, kb/ are gitignored and absent) and only this repo's 233 docs/*.md, which are the system's own prose. How many chunks those yield at the store's chunking is the question the researcher lane has been asked twice and has not answered. Released once first (attempts=1) and it came straight back at the head of the queue, which is what the blocked state is for. Unblocked by m1-corpus-supply: a corpus plus a measured chunk count.\"}"
+    },
+    {
+      "id": 19,
+      "cycle_no": null,
+      "ts": "2026-12-23T07:41:23Z",
+      "kind": "progress",
+      "subject": "m0-export-drop-guard",
+      "body": "{\"status\": \"done\", \"summary\": \"brain/export.py counts rows before writing: shrinking_tables() compares the snapshot already in the target directory against the store (soft-deleted rows included, since the snapshot omits them) and snapshot() raises SnapshotShrinks before makedirs unless allow_drop; 'brain export' prints the per-table delta on stderr and exits 5, --allow-drop writes. 8 tests in tests/test_brain_export_drop.py; pytest tests/ -q: 1449 passed, 6 skipped, 0 failed of 1455.\"}"
+    },
+    {
+      "id": 20,
+      "cycle_no": 5,
+      "ts": "2026-12-23T07:41:23Z",
+      "kind": "progress",
+      "subject": "cycle-5",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md\"}"
+    },
+    {
+      "id": 21,
+      "cycle_no": 6,
+      "ts": "2026-12-23T08:40:40Z",
+      "kind": "progress",
+      "subject": "cycle-6",
+      "body": "{\"agent\": \"hour-08\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 22,
+      "cycle_no": null,
+      "ts": "2026-12-23T08:46:24Z",
+      "kind": "progress",
+      "subject": "m2-tokenizer",
+      "body": "{\"status\": \"done\", \"summary\": \"8192 byte-level BPE: indexed trainer (equal merges to the naive reference, asserted), 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] n=16 files, suite 1458/1464\"}"
+    },
+    {
+      "id": 23,
+      "cycle_no": 6,
+      "ts": "2026-12-23T08:46:29Z",
+      "kind": "progress",
+      "subject": "cycle-6",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md\"}"
+    },
+    {
+      "id": 24,
+      "cycle_no": 7,
+      "ts": "2026-12-23T09:39:12Z",
+      "kind": "progress",
+      "subject": "cycle-7",
+      "body": "{\"agent\": \"hour-09\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 25,
+      "cycle_no": null,
+      "ts": "2026-12-23T09:43:48Z",
+      "kind": "progress",
+      "subject": "m1-corpus-supply",
+      "body": "{\"status\": \"done\", \"summary\": \"The chunk supply is measured, reconciled against research-08-45, and named: 314 repo markdown documents give 2,131 chunks (6.787/doc, n=314, CI [5.635, 7.939]) and 35 Project Gutenberg books give 7,910 more (226/book, n=3, range 123-350) = 10,041 chunks in 29.8 MB and 14.9 M tokens. Bytes/token measured with the 8192 BPE: 2.461 repo [2.446, 2.476] n=237, 2.013 books [1.983, 2.043] n=3 - so 4-chars-per-token halves the estimate and one ratio cannot price a mixed corpus. Gutenberg chosen over scifact because public domain needs no licence decision, which unblocks m1-ingest-10k now instead of waiting on the researcher's open evaluate() question. m1-ingest-10k's spec now carries a chunk, byte and token floor and a duplicated-book test for refs; it is released from blocked to pending. New verb brain task edit (8 tests) because the queue could not correct a falsified spec.\"}"
+    },
+    {
+      "id": 26,
+      "cycle_no": 7,
+      "ts": "2026-12-23T09:43:51Z",
+      "kind": "progress",
+      "subject": "cycle-7",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488\"}"
+    },
+    {
+      "id": 27,
+      "cycle_no": 8,
+      "ts": "2026-12-23T10:38:08Z",
+      "kind": "progress",
+      "subject": "cycle-8",
+      "body": "{\"agent\": \"hour-10\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 28,
+      "cycle_no": null,
+      "ts": "2026-12-23T10:38:47Z",
+      "kind": "decision",
+      "subject": "p0-scifact-full",
+      "body": "{\"escalated\": \"the full SciFact judged set is unobtainable from the endpoints this tree names: ukp.informatik.tu-darmstadt.de returns curl rc=35 (SSL), huggingface.co/datasets/BeIR and zenodo both 404, and allenai/scifact's master tree carries no qrels at all (raw data/qrels/test.tsv, data/corpus.jsonl, data/claims_test.jsonl all 404). raw.githubusercontent.com returns 200, so the proxy is not the wall; the path is.\", \"next\": \"resolve a reachable mirror by path instead of guessing: locate a repository that actually carries scifact's qrels/test.tsv plus its 5,183-document corpus, fetch that raw URL (raw.githubusercontent.com is measured reachable at HTTP 200), and only then run the benchmark; if no such repository exists, commit the judged set as a fixture under vrusha/eval_sets/beir-scifact with its origin recorded\"}"
+    },
+    {
+      "id": 29,
+      "cycle_no": 8,
+      "ts": "2026-12-23T10:39:01Z",
+      "kind": "progress",
+      "subject": "cycle-8",
+      "body": "{\"event\": \"end\", \"status\": \"abandoned\", \"summary\": \"p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way\"}"
+    },
+    {
+      "id": 30,
+      "cycle_no": 9,
+      "ts": "2026-12-23T11:34:18Z",
+      "kind": "progress",
+      "subject": "cycle-9",
+      "body": "{\"agent\": \"hour-11\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 31,
+      "cycle_no": null,
+      "ts": "2026-12-23T11:37:12Z",
+      "kind": "progress",
+      "subject": "p0-scifact-full",
+      "body": "{\"status\": \"done\", \"summary\": \"Full judged set obtained from the mteb mirror (curl 200 on all three files) and run end to end: nDCG@10 0.450633 at n=300, 95% CI [0.405036, 0.496229], 5,183 docs / 4,839 chunks, 23 s ingest + 7 s retrieval, deterministic across two runs. First-100 subset in the same run: 0.4906 [0.4133, 0.5679]. Caveat recorded in the metric note: the embedder was the HashEmbedder fallback, model2vec absent, so this is the default-install floor and not yet the number to compare against BM25 0.665; the 60.35% does not reproduce at either n. Script committed as scripts/scifact_full.py.\"}"
+    },
+    {
+      "id": 32,
+      "cycle_no": 9,
+      "ts": "2026-12-23T11:37:12Z",
+      "kind": "progress",
+      "subject": "cycle-9",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"p0-scifact-full done on the full judged set: nDCG@10 0.450633 at n=300 [0.405036, 0.496229] with the hash embedder (model2vec absent, so a floor not the comparable number); dataset fetched from the mteb mirror that the last hour's four endpoints missed; 4 reader notes ingested into 4 brain notes and 3 tasks queued (m0-handoff-order p78, m0-suite-split-fresh-clone p60, m0-eval-names-embedder p55); PR 176 refused at the gate on condition (c) conflicting; plan-10-27 committed as current.md; suite 1486 passed / 8 skipped\"}"
+    },
+    {
+      "id": 33,
+      "cycle_no": 10,
+      "ts": "2026-12-23T12:41:38Z",
+      "kind": "progress",
+      "subject": "cycle-10",
+      "body": "{\"agent\": \"hour-12\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 34,
+      "cycle_no": 10,
+      "ts": "2026-12-23T12:43:32Z",
+      "kind": "progress",
+      "subject": "cycle-10",
+      "body": "{\"event\": \"end\", \"status\": \"abandoned\", \"summary\": \"m1-ingest-10k carried over at the books half: repo-half probe measured 7.65 chunks/doc over n=235 [7.09,8.20] in 3.4 s, token floor unmeasurable without data/tokens/tokenizer.json; PR 176 refused at the gate on (b) no reviewer verdict; plan-12-27 committed as current.md; suite 1486 passed / 8 skipped\"}"
+    },
+    {
+      "id": 35,
+      "cycle_no": 11,
+      "ts": "2026-12-23T13:36:39Z",
+      "kind": "progress",
+      "subject": "cycle-11",
+      "body": "{\"agent\": \"hour-13\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 36,
+      "cycle_no": null,
+      "ts": "2026-12-23T13:43:04Z",
+      "kind": "error",
+      "subject": "m1-ingest-10k",
+      "body": "{\"status\": \"failed\", \"summary\": \"Three-unit floor MET (16,324 unique chunks, 54,171,136 chars, 27,617,274 tokens at n=200 CI [27,141,350,28,110,187]); repo sub-floor 1,988 vs 2,000 short by 12 because the tree has 240 tracked md files not the 314 the spec was calibrated on; refs de-duplication REFUTED - the same book ingested twice wrote 199 new chunk rows each time (14,365 -> 14,763 book chunks, 228 sha groups with >1 active chunk) while documents.content_hash did detect the repeat. Defect queued as m1-ingest-dedup p55; stale sub-floor queued as m1-repo-subfloor-ratio p40.\"}"
+    },
+    {
+      "id": 37,
+      "cycle_no": 11,
+      "ts": "2026-12-23T13:43:04Z",
+      "kind": "progress",
+      "subject": "cycle-11",
+      "body": "{\"event\": \"end\", \"status\": \"failed\", \"summary\": \"m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped\"}"
+    },
+    {
+      "id": 38,
+      "cycle_no": 12,
+      "ts": "2026-12-23T14:33:11Z",
+      "kind": "progress",
+      "subject": "cycle-12",
+      "body": "{\"agent\": \"hour-14\", \"event\": \"begin\", \"promoted\": [\"p0-composition-metric\"]}"
+    },
+    {
+      "id": 39,
+      "cycle_no": null,
+      "ts": "2026-12-23T14:38:43Z",
+      "kind": "progress",
+      "subject": "p0-composition-metric",
+      "body": "{\"status\": \"done\", \"summary\": \"vrusha/composition.py scores each question into one of four buckets with ONE instrument: the item's verified fact, SQuAD-normalised, as a contiguous whole-token run, asked of the context the composer was handed (top_k=8) and of the answer body. scripts/composition_metric.py is committed and re-runnable. Measured on 110 items over 225 ingested docs: ceiling 0.3636 n=110 [0.2798,0.4567], answer_rate 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750], buckets 31/9/0/70. Retires wave 176's 0.806-vs-0.408 as an instrument artefact. Suite 1504 passed / 8 skipped / 0 failed of 1512; 18 new tests in tests/test_composition_metric.py.\"}"
+    },
+    {
+      "id": 40,
+      "cycle_no": 12,
+      "ts": "2026-12-23T14:38:45Z",
+      "kind": "progress",
+      "subject": "cycle-12",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512\"}"
+    },
+    {
+      "id": 41,
+      "cycle_no": 13,
+      "ts": "2026-12-23T15:38:41Z",
+      "kind": "progress",
+      "subject": "cycle-13",
+      "body": "{\"agent\": \"hour-15\", \"event\": \"begin\", \"promoted\": [\"p0-ledger-split\"]}"
+    },
+    {
+      "id": 42,
+      "cycle_no": null,
+      "ts": "2026-12-23T15:41:48Z",
+      "kind": "progress",
+      "subject": "p0-ledger-split",
+      "body": "{\"status\": \"done\", \"summary\": \"Every ledger row now carries config and n; validate() refuses a number without its configuration, and the doc states that 58 of 58 rows are 'unrecorded' rather than implying comparability. 6 new tests; suite 1510 passed / 8 skipped / 0 failed of 1518 on a fresh clone (0.994730, Wilson [0.989635, 0.997327]). Remaining work is data entry, queued as m0-ledger-config-backfill.\"}"
+    },
+    {
+      "id": 43,
+      "cycle_no": 13,
+      "ts": "2026-12-23T15:41:48Z",
+      "kind": "progress",
+      "subject": "cycle-13",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"p0-ledger-split: ledger rows carry config+n, validate() enforces the pair, 58 of 58 'unrecorded' stated in the doc; suite 1510/8/0 of 1518 fresh clone; 5 reader findings queued; PR 176 refused on (a)+(b); mirror repaired\"}"
+    }
+  ]
+}

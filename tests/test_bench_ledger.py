@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from ledger_data import ROWS  # noqa: E402
+from ledger_data import ROWS, UNRECORDED, Row, validate  # noqa: E402
 
 
 def _log_text():
@@ -98,3 +98,46 @@ def test_every_tracked_source_file_is_reachable():
         if result.returncode not in (0, 128):
             pytest.skip("not a git checkout")
         assert result.returncode == 0, f"{name} is not tracked"
+
+
+def _row(**overrides):
+    fields = dict(wave=999, change="a change", benchmark="b", before="0.1", after="0.2",
+                  direction="UP", note="a note")
+    fields.update(overrides)
+    return Row(**fields)
+
+
+def test_every_row_carries_a_configuration_and_a_sample_size():
+    """The columns exist on every row, including the 165 waves that predate them."""
+    for row in ROWS:
+        assert row.config and row.config.strip(), row.wave
+        assert row.n is None or (isinstance(row.n, int) and row.n > 0), row.wave
+
+
+def test_a_number_without_its_configuration_is_refused():
+    """The defect the split exists to stop: 0.4506 measured on a subset with no config
+    recorded, sitting in a table next to 0.6035 measured on something else."""
+    with pytest.raises(ValueError, match="not comparable"):
+        validate([_row(n=300)])
+
+
+def test_a_configuration_without_its_sample_size_is_refused():
+    with pytest.raises(ValueError, match="only useful next to the sample size"):
+        validate([_row(config="model2vec, scifact, top_k=10")])
+
+
+def test_a_blank_configuration_is_refused():
+    with pytest.raises(ValueError, match="blank"):
+        validate([_row(config="   ")])
+
+
+def test_a_row_that_states_both_is_accepted():
+    validate([_row(config="model2vec, scifact, top_k=10", n=300)])
+
+
+def test_the_ledger_doc_carries_the_two_columns_and_says_what_is_unrecorded():
+    body = open(os.path.join(ROOT, "docs", "BENCHMARK-LEDGER.md"), encoding="utf-8").read()
+    assert "| wave | change | benchmark | config | n |" in body
+    assert "## The configuration, and what is not recorded" in body
+    unrecorded = sum(1 for row in ROWS if row.config == UNRECORDED)
+    assert f"**{unrecorded} of {len(ROWS)} rows say `unrecorded`" in body

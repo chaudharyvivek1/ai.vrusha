@@ -14,12 +14,13 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from ledger_data import ARROW, ROWS  # noqa: E402
+from ledger_data import ARROW, ROWS, UNRECORDED, validate  # noqa: E402
 
 TARGET = os.path.join(ROOT, "docs", "BENCHMARK-LEDGER.md")
 
 
 def build() -> str:
+    validate(ROWS)
     up = [row for row in ROWS if row.direction == "UP"]
     down = [row for row in ROWS if row.direction == "DOWN"]
     flat = [row for row in ROWS if row.direction == "FLAT"]
@@ -57,12 +58,45 @@ def build() -> str:
         "",
         "## Every change, in order",
         "",
-        "| wave | change | benchmark | before | after | result | note |",
-        "|---|---|---|---|---|---|---|",
+        "| wave | change | benchmark | config | n | before | after | result | note |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for row in ROWS:
-        lines.append(f"| {row.wave} | {row.change} | `{row.benchmark}` | {row.before} | "
+        lines.append(f"| {row.wave} | {row.change} | `{row.benchmark}` | {row.config} | "
+                     f"{row.n if row.n is not None else '—'} | {row.before} | "
                      f"{row.after} | {ARROW[row.direction]} | {row.note} |")
+
+    unrecorded_config = [row for row in ROWS if row.config == UNRECORDED]
+    unrecorded_n = [row for row in ROWS if row.n is None]
+    lines += [
+        "",
+        "---",
+        "",
+        "## The configuration, and what is not recorded",
+        "",
+        "A number without its configuration is not comparable to another number, and the "
+        "external audit found this file mixing measurements taken in different "
+        "configurations and at different sample sizes. So every row now carries the two "
+        "columns that make a comparison checkable — `config` (embedder, model, corpus, "
+        "`top_k`: whatever moved) and `n` (the sample size behind the number).",
+        "",
+        f"**{len(unrecorded_config)} of {len(ROWS)} rows say `{UNRECORDED}` for the "
+        f"configuration, and {len(unrecorded_n)} of {len(ROWS)} say nothing for `n`.** That "
+        "is the honest state of 165 waves of history, and it is written as a word rather "
+        "than left blank on purpose: a blank reads as a row nobody filled in, while "
+        f"`{UNRECORDED}` reads as the finding it is.",
+        "",
+        "**The rule, from here on.** `tools/ledger_data.py::validate` refuses a row that "
+        "names a sample size without a configuration, or a configuration without a sample "
+        "size. The two travel together, because either one alone is the defect this "
+        "section exists to record. `python tools/bench_ledger.py` calls it, so a new row "
+        "cannot be added without answering both.",
+        "",
+        f"**What remains is data entry, not code:** {len(unrecorded_config)} historical "
+        "rows need their configuration read back out of `docs/work/` and `docs/benchmarks/`. "
+        "That is one row at a time, with the log open, and it is a separate task — guessing "
+        "a configuration to fill the column would be worse than the empty column it replaced.",
+    ]
 
     lines += ["", "---", "", "## Where the benchmark went DOWN", ""]
     if down:
@@ -131,6 +165,8 @@ def build() -> str:
         "logs, and a test checks each wave has a log |",
         "| it does not weigh the changes | a `NONE` row for a bug fix can matter more than an "
         "`UP` row for one question |",
+        "| the configuration is `unrecorded` on most rows | the column exists so the gap is "
+        "visible; filling it is data entry against `docs/work/`, not a computation |",
         "| the direction is the author's judgement | a reviewer could disagree whether 0.250 → "
         "0.275 at p = 1.00 is `UP`; it is marked `UP` and the note says not significant |",
     ]

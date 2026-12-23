@@ -180,3 +180,21 @@ def test_the_same_document_is_refused_by_a_harvest(tmp_path):
     assert report.stored == 0
     assert "minimum 120" in str(report.by_reason)
     store.close()
+
+
+def test_the_fallback_checks_are_optional_so_a_cpu_box_is_healthy(tmp_path):
+    """`tokenizers` and `torch` have working fallbacks, so neither may fail `doctor`.
+
+    Both are reported, both say what is lost, and neither may stop
+    `vrusha doctor && next-step` — which is exactly what happened on a CPU-only
+    sandbox while the `tokenizers` check was required by mistake.
+    """
+    import vrusha.doctor as doctor
+    from vrusha.config import load_config
+
+    cfg = load_config()
+    cfg["paths"]["root"] = str(tmp_path)
+    checks = {check["name"]: check for check in doctor.run_doctor(cfg)}
+    for name in ("torch", "tokenizers"):
+        assert name in checks, f"doctor stopped reporting {name}"
+        assert checks[name]["optional"] is True, f"{name} is not optional"

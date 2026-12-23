@@ -1,0 +1,134 @@
+{
+  "cycles": [
+    {
+      "id": 13,
+      "cycle_no": 13,
+      "agent": "hour-15",
+      "started_at": "2026-12-23T15:38:41Z",
+      "ended_at": "2026-12-23T15:41:48Z",
+      "status": "done",
+      "summary": "p0-ledger-split: ledger rows carry config+n, validate() enforces the pair, 58 of 58 'unrecorded' stated in the doc; suite 1510/8/0 of 1518 fresh clone; 5 reader findings queued; PR 176 refused on (a)+(b); mirror repaired",
+      "deleted_at": null
+    },
+    {
+      "id": 12,
+      "cycle_no": 12,
+      "agent": "hour-14",
+      "started_at": "2026-12-23T14:33:11Z",
+      "ended_at": "2026-12-23T14:38:45Z",
+      "status": "done",
+      "summary": "p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512",
+      "deleted_at": null
+    },
+    {
+      "id": 11,
+      "cycle_no": 11,
+      "agent": "hour-13",
+      "started_at": "2026-12-23T13:36:39Z",
+      "ended_at": "2026-12-23T13:43:04Z",
+      "status": "failed",
+      "summary": "m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped",
+      "deleted_at": null
+    },
+    {
+      "id": 10,
+      "cycle_no": 10,
+      "agent": "hour-12",
+      "started_at": "2026-12-23T12:41:38Z",
+      "ended_at": "2026-12-23T12:43:32Z",
+      "status": "abandoned",
+      "summary": "m1-ingest-10k carried over at the books half: repo-half probe measured 7.65 chunks/doc over n=235 [7.09,8.20] in 3.4 s, token floor unmeasurable without data/tokens/tokenizer.json; PR 176 refused at the gate on (b) no reviewer verdict; plan-12-27 committed as current.md; suite 1486 passed / 8 skipped",
+      "deleted_at": null
+    },
+    {
+      "id": 9,
+      "cycle_no": 9,
+      "agent": "hour-11",
+      "started_at": "2026-12-23T11:34:18Z",
+      "ended_at": "2026-12-23T11:37:12Z",
+      "status": "done",
+      "summary": "p0-scifact-full done on the full judged set: nDCG@10 0.450633 at n=300 [0.405036, 0.496229] with the hash embedder (model2vec absent, so a floor not the comparable number); dataset fetched from the mteb mirror that the last hour's four endpoints missed; 4 reader notes ingested into 4 brain notes and 3 tasks queued (m0-handoff-order p78, m0-suite-split-fresh-clone p60, m0-eval-names-embedder p55); PR 176 refused at the gate on condition (c) conflicting; plan-10-27 committed as current.md; suite 1486 passed / 8 skipped",
+      "deleted_at": null
+    },
+    {
+      "id": 8,
+      "cycle_no": 8,
+      "agent": "hour-10",
+      "started_at": "2026-12-23T10:38:08Z",
+      "ended_at": "2026-12-23T10:39:01Z",
+      "status": "abandoned",
+      "summary": "p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way",
+      "deleted_at": null
+    },
+    {
+      "id": 7,
+      "cycle_no": 7,
+      "agent": "hour-09",
+      "started_at": "2026-12-23T09:39:12Z",
+      "ended_at": "2026-12-23T09:43:51Z",
+      "status": "done",
+      "summary": "m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488",
+      "deleted_at": null
+    },
+    {
+      "id": 6,
+      "cycle_no": 6,
+      "agent": "hour-08",
+      "started_at": "2026-12-23T08:40:40Z",
+      "ended_at": "2026-12-23T08:46:29Z",
+      "status": "done",
+      "summary": "m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md",
+      "deleted_at": null
+    },
+    {
+      "id": 5,
+      "cycle_no": 5,
+      "agent": "hour-07",
+      "started_at": "2026-12-23T07:38:48Z",
+      "ended_at": "2026-12-23T07:41:23Z",
+      "status": "done",
+      "summary": "m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md",
+      "deleted_at": null
+    },
+    {
+      "id": 4,
+      "cycle_no": 4,
+      "agent": "hour-06",
+      "started_at": "2026-12-23T06:41:56Z",
+      "ended_at": "2026-12-23T06:43:38Z",
+      "status": "done",
+      "summary": "m0-wire-guard: STEP 1 of the master prompt now calls the hour guard, three doc-pinning tests added, 1441 passed of 1447; live cron paste queued as m0-paste-guard-into-cron",
+      "deleted_at": null
+    },
+    {
+      "id": 3,
+      "cycle_no": 3,
+      "agent": "hour-05",
+      "started_at": "2026-12-23T05:37:49Z",
+      "ended_at": "2026-12-23T05:40:33Z",
+      "status": "done",
+      "summary": "m0-hour-guard: read-only hour guard on the branch plus CycleExists backstop; 1424 passed, 6 skipped, 0 failed of 1430",
+      "deleted_at": null
+    },
+    {
+      "id": 2,
+      "cycle_no": 2,
+      "agent": "hour-05",
+      "started_at": "2026-12-23T05:16:46Z",
+      "ended_at": "2026-12-23T05:18:03Z",
+      "status": "done",
+      "summary": "verified the loop end to end from a bare clone: store restored to manifest, cycle opened, task claimed, 1402 tests green, JSON server read path live",
+      "deleted_at": null
+    },
+    {
+      "id": 1,
+      "cycle_no": 1,
+      "agent": "bootstrap",
+      "started_at": "2026-12-23T04:09:39Z",
+      "ended_at": "2026-12-23T04:09:39Z",
+      "status": "done",
+      "summary": "goal, branch, plan and prompt recorded in meta; 5 tasks queued for the loop",
+      "deleted_at": null
+    }
+  ]
+}

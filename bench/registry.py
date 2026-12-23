@@ -52,6 +52,7 @@ EXEMPT: Dict[str, str] = {
     "vrusha/store/db.py": "the substrate; every other benchmark measures it in use",
     "vrusha/store/embed.py": "measured by bench/embedders.py, which compares three embedders on quality",
     "vrusha/store/chunk.py": "pure text splitting; `ingest` measures it in place",
+    "vrusha/composition.py": "the four-way gap is measured by scripts/composition_metric.py on the 110-item answer set in 5 s, not by a registry benchmark",
     "vrusha/store/records.py": "measured by `extract`",
     "vrusha/store/extract.py": "measured by `extract`",
     "vrusha/store/pdf.py": "measured by `extract` on the PDF fixture",
