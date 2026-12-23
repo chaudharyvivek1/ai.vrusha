@@ -271,8 +271,19 @@ def add_note(conn: sqlite3.Connection, slug: str, title: str, body: str,
 
 
 def notes(conn: sqlite3.Connection, limit: int = 10) -> List[sqlite3.Row]:
+    """Newest first by `created_at`, not by `id`.
+
+    `id` is an insertion counter, and `export.import_snapshot` re-inserts notes
+    without one, so a round trip through the snapshot renumbers every row. Ordering
+    by `id` therefore made "newest" mean "whatever the last import wrote first":
+    on 2026-12-23 an export moved cycle 7's suite metric from id 24 to id 1 and it
+    fell out of the eight-row window the handoff renders. `created_at` is written
+    by the store and survives the round trip; `id DESC` only breaks ties inside a
+    timestamp that is stored to the second.
+    """
     return conn.execute(
-        "SELECT * FROM notes WHERE deleted_at IS NULL ORDER BY id DESC LIMIT ?", (limit,)
+        "SELECT * FROM notes WHERE deleted_at IS NULL "
+        "ORDER BY created_at DESC, id DESC LIMIT ?", (limit,)
     ).fetchall()
 
 
@@ -296,13 +307,17 @@ def add_metric(conn: sqlite3.Connection, name: str, value: float, unit: str = ""
 
 def metrics(conn: sqlite3.Connection, name: Optional[str] = None,
             limit: int = 50) -> List[sqlite3.Row]:
+    # Same rule as `notes()`: `created_at DESC` first, because an import renumbers
+    # `id` and a renumbering that reorders "recent numbers" is a memory that lies.
     if name:
         return conn.execute(
-            "SELECT * FROM metrics WHERE name = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?",
+            "SELECT * FROM metrics WHERE name = ? AND deleted_at IS NULL "
+            "ORDER BY created_at DESC, id DESC LIMIT ?",
             (name, limit),
         ).fetchall()
     return conn.execute(
-        "SELECT * FROM metrics WHERE deleted_at IS NULL ORDER BY id DESC LIMIT ?", (limit,)
+        "SELECT * FROM metrics WHERE deleted_at IS NULL "
+        "ORDER BY created_at DESC, id DESC LIMIT ?", (limit,)
     ).fetchall()
 
 
