@@ -7,6 +7,12 @@ code is, where the state is, what to do in what order, and what is forbidden.
 Paste the block below into the scheduler unchanged. Section 2 explains each clause,
 because a prompt nobody understands gets edited by accident.
 
+**Revision 5 — 2026-12-23.** The carry-over. A task that does not fit its slot now
+stops at 50 minutes, writes down exactly where it stopped, releases the task and
+lets the next hour resume it. Revision 4 had the builder holding the hour while the
+readers fired fifteen minutes into it; the readers now observe the last *finished*
+hour instead of a live one. §2 says why.
+
 **Revision 4 — 2026-12-23.** Sub-agents raised from 4 to 8, and the hour now
 reads what the other lanes wrote. `docs/LANES.md` is the schedule contract: the
 builder owns the branch, the master owns the crons, and nobody else writes
@@ -110,6 +116,24 @@ Hard limits:
 If the task is a single file edit, skip this step entirely. Parallel writers on one
 branch is how a rebase eats an hour's work.
 
+STEP 5c — IF THE TASK DOES NOT FIT, CARRY IT OVER
+Your window is 55 minutes, not fifteen. A task that needs forty gets forty. At 50
+minutes, stop on purpose and hand it over — do not race the clock, and never commit
+half a change to keep it:
+  python -m brain note add --title "<slug>, hour N of ?" \
+    --body "stopped at <exact point>. safe state: <checkpoint or file>. next
+            concrete step: <the command>"
+  python -m brain release --slug <slug> --reason "<where you stopped>"
+  python -m brain cycle end --cycle-no <n> --status abandoned --summary "<one line>"
+  python -m brain export --dir brain/state && git push origin ai-dev
+Three things must be in that note, because they are the three the next hour cannot
+re-derive: where you stopped, what state is safe to resume from, and the next
+concrete step.
+Release is not fail. Release returns the task to the queue and the next claim
+resumes it; fail is for a task that cannot be done as specified. `attempts` counts
+hours spent, not failures — a task claimed five times with five progress notes is
+progressing, and five claims with no notes is stuck.
+
 STEP 6 — VERIFY BEFORE YOU CLAIM ANYTHING IS DONE
   python -m pytest tests/ -q
 Everything must pass, including the tests that existed before you started. A
@@ -169,6 +193,8 @@ RULES THAT DO NOT BEND
 - Never commit a database, a checkpoint, a corpus or a secret. `*.db`, `models/`
   and `checkpoints/` are already ignored — keep it that way.
 - Never let a sub-agent write. Parallel writers on one branch is a lost hour.
+- Never commit work in progress to keep it. A red branch costs the next hour its
+  whole budget in unbreaking it; progress lives in a note and a checkpoint.
 - Know which lane you are. You are the BUILDER: you own the branch and the store,
   and you never edit the crons. docs/LANES.md is the contract between lanes.
 - Never report a number without n and a 95% interval.
@@ -267,6 +293,15 @@ itself.
 
 **"Four lines, no more."** The report is read by a person on a phone. Four lines is
 what fits, and the detail is already in the store.
+
+**Carry-over, not timeout.** *(added in revision 5)* Revision 4 gave the builder
+the hour and scheduled the reviewer fifteen minutes into it, so the reviewer was
+auditing a commit that often did not exist yet. Two things were wrong and only one
+was the schedule. The schedule now has readers observing the last *finished* hour;
+the prompt now has the builder stopping at 50 minutes on purpose, writing down
+where it stopped, and releasing the task rather than racing a clock or committing
+half a change. A long task is normal here — M5 training is eight hours of work — and
+the mechanism for a long task is a note plus a checkpoint, never a broken commit.
 
 **Sub-agents: 8, not 4.** *(corrected in revision 4)* Revision 3 capped them at
 four, reasoning from this machine's two cores. That was the wrong reasoning: a
