@@ -1,0 +1,14 @@
+{
+  "cycles": [
+    {
+      "id": 1,
+      "cycle_no": 1,
+      "agent": "bootstrap",
+      "started_at": "2026-12-23T04:09:39Z",
+      "ended_at": "2026-12-23T04:09:39Z",
+      "status": "done",
+      "summary": "goal, branch, plan and prompt recorded in meta; 5 tasks queued for the loop",
+      "deleted_at": null
+    }
+  ]
+}

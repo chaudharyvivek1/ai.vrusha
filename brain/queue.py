@@ -1,0 +1,163 @@
+"""The task queue: one task per hour, claimed with a lease.
+
+The problem this solves is specific. Every hour a *new* agent starts with no
+memory. If two hours overlap, or a run dies halfway, a boolean `claimed` flag
+would either double-run the task or strand it forever. A lease fixes both: the
+claim expires on its own, and the next hour picks the task back up.
+
+Three decisions worth stating:
+
+**Priority, then age.** `priority DESC, id ASC` — an urgent task jumps the queue,
+and among equals the oldest wins, so nothing starves.
+
+**An expired lease is released, not deleted.** The claim is dropped back to
+`pending` with `attempts` already incremented, so a task that keeps dying is
+visible in `attempts` instead of looking untouched.
+
+**`attempts` never resets.** A task that has failed five times is a design
+problem, and the number is the evidence.
+"""
+from __future__ import annotations
+
+import sqlite3
+from typing import Any, Dict, List, Optional
+
+from . import db
+
+#: A task claimed but not finished inside this window is up for grabs again.
+DEFAULT_LEASE_SECONDS = 3600
+
+#: The closed set of task states. A reader filters on these, so free-form states
+#: would make the filter useless.
+STATES = ("pending", "active", "done", "failed", "blocked")
+
+
+def add_task(conn: sqlite3.Connection, slug: str, title: str, spec: str = "",
+             level: str = "L3", parent_slug: Optional[str] = None,
+             priority: int = 50) -> Dict[str, Any]:
+    """Add a task, or return the existing one if the slug is taken.
+
+    Idempotent on `slug` because the planner runs every hour and re-declaring a
+    task it already declared must not create a second copy of it.
+    """
+    existing = get(conn, slug)
+    if existing is not None:
+        return existing
+    if not 0 <= priority <= 100:
+        raise ValueError(f"priority {priority} is outside 0..100")
+    now = db.utcnow()
+    conn.execute(
+        "INSERT INTO tasks (slug, title, spec, level, parent_slug, state, priority, "
+        "created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)",
+        (slug, title, spec, level, parent_slug, priority, now, now),
+    )
+    return get(conn, slug)  # type: ignore[return-value]
+
+
+def get(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
+    row = conn.execute("SELECT * FROM tasks WHERE slug = ?", (slug,)).fetchone()
+    return dict(row) if row else None
+
+
+def list_tasks(conn: sqlite3.Connection, state: Optional[str] = None,
+               limit: int = 100) -> List[Dict[str, Any]]:
+    if state:
+        rows = conn.execute(
+            "SELECT * FROM tasks WHERE state = ? AND deleted_at IS NULL "
+            "ORDER BY priority DESC, id LIMIT ?", (state, limit),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT * FROM tasks WHERE deleted_at IS NULL ORDER BY priority DESC, id LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def next_pending(conn: sqlite3.Connection) -> Optional[Dict[str, Any]]:
+    """What `claim()` would hand out, without taking it. Safe to call any time."""
+    row = conn.execute(
+        "SELECT * FROM tasks WHERE state = 'pending' AND deleted_at IS NULL "
+        "ORDER BY priority DESC, id ASC LIMIT 1"
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def claim(conn: sqlite3.Connection, agent: str,
+          lease_seconds: int = DEFAULT_LEASE_SECONDS) -> Optional[Dict[str, Any]]:
+    """Take the next task, or return None when the queue is empty.
+
+    The whole body is one `BEGIN IMMEDIATE` transaction: expiring stale leases and
+    taking the task happen together, so two agents racing for the last task cannot
+    both win.
+    """
+    now = db.utcnow()
+    deadline = db.utc_in(lease_seconds)
+    with db.transaction(conn):
+        conn.execute(
+            "UPDATE tasks SET state = 'pending', owner = NULL, lease_until = NULL, "
+            "updated_at = ? WHERE state = 'active' AND lease_until IS NOT NULL "
+            "AND lease_until < ? AND deleted_at IS NULL",
+            (now, now),
+        )
+        row = conn.execute(
+            "SELECT id, slug FROM tasks WHERE state = 'pending' AND deleted_at IS NULL "
+            "ORDER BY priority DESC, id ASC LIMIT 1"
+        ).fetchone()
+        if row is None:
+            return None
+        conn.execute(
+            "UPDATE tasks SET state = 'active', owner = ?, lease_until = ?, "
+            "attempts = attempts + 1, updated_at = ? WHERE id = ?",
+            (agent, deadline, now, row["id"]),
+        )
+    return get(conn, row["slug"])
+
+
+def complete(conn: sqlite3.Connection, slug: str, summary: str = "",
+             status: str = "done") -> Dict[str, Any]:
+    """Finish a task: `done` or `failed`, with the reason kept in `result`."""
+    if status not in ("done", "failed", "blocked"):
+        raise ValueError(f"cannot complete a task as {status!r}")
+    task = get(conn, slug)
+    if task is None:
+        raise KeyError(f"no task {slug!r}")
+    now = db.utcnow()
+    with db.transaction(conn):
+        conn.execute(
+            "UPDATE tasks SET state = ?, owner = NULL, lease_until = NULL, "
+            "result = ?, updated_at = ? WHERE slug = ?",
+            (status, summary, now, slug),
+        )
+    db.add_event(conn, kind="progress" if status == "done" else "error",
+                 subject=slug, body={"status": status, "summary": summary})
+    return get(conn, slug)  # type: ignore[return-value]
+
+
+def release(conn: sqlite3.Connection, slug: str, reason: str = "") -> Dict[str, Any]:
+    """Give a claimed task back without calling it done or failed.
+
+    Used when the hour ran out mid-task: the work is not wrong, it is unfinished,
+    and the next hour should start it again.
+    """
+    task = get(conn, slug)
+    if task is None:
+        raise KeyError(f"no task {slug!r}")
+    with db.transaction(conn):
+        conn.execute(
+            "UPDATE tasks SET state = 'pending', owner = NULL, lease_until = NULL, "
+            "result = ?, updated_at = ? WHERE slug = ?",
+            (reason, db.utcnow(), slug),
+        )
+    return get(conn, slug)  # type: ignore[return-value]
+
+
+def stats(conn: sqlite3.Connection) -> Dict[str, int]:
+    rows = conn.execute(
+        "SELECT state, COUNT(*) AS n FROM tasks WHERE deleted_at IS NULL GROUP BY state"
+    ).fetchall()
+    counts = {state: 0 for state in STATES}
+    for row in rows:
+        counts[row["state"]] = int(row["n"])
+    counts["total"] = sum(counts[state] for state in STATES)
+    return counts

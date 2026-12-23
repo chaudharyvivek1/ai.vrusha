@@ -1,0 +1,211 @@
+"""The hour: one cycle, its record, and the handoff the next hour reads.
+
+A cycle is one agent's run. It exists for one reason: an agent that starts with an
+empty context must be able to answer *where are we* in a single call, and the
+answer must come from the store rather than from a conversation that has ended.
+
+`handoff()` builds that answer. It is deliberately small — the last few cycles, the
+open tasks, the newest notes, the recent numbers — because a bundle that does not
+fit in a context window is a bundle nobody reads, and the point is to be read.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from contextlib import contextmanager
+from typing import Any, Dict, Iterator, List, Optional
+
+from . import db, queue
+
+#: How much history the handoff carries. Three cycles is one hour of triage plus
+#: the two before it, which is enough to see a repeated failure and not enough to
+#: fill a window.
+DEFAULT_CYCLES = 3
+DEFAULT_NOTES = 5
+DEFAULT_METRICS = 8
+
+
+def begin(conn: sqlite3.Connection, agent: str) -> Dict[str, Any]:
+    """Open a cycle and return it. `cycle_no` is dense: max + 1, never reused."""
+    with db.transaction(conn):
+        cycle_no = int(
+            conn.execute("SELECT COALESCE(MAX(cycle_no), 0) + 1 AS n FROM cycles").fetchone()["n"]
+        )
+        conn.execute(
+            "INSERT INTO cycles (cycle_no, agent, started_at, status) VALUES (?, ?, ?, 'running')",
+            (cycle_no, agent, db.utcnow()),
+        )
+    db.add_event(conn, kind="progress", subject=f"cycle-{cycle_no}",
+                 body={"agent": agent, "event": "begin"}, cycle_no=cycle_no)
+    return current(conn)  # type: ignore[return-value]
+
+
+def end(conn: sqlite3.Connection, cycle_no: int, status: str = "done",
+        summary: str = "") -> Dict[str, Any]:
+    """Close a cycle. `done`, `failed` or `abandoned` — never left running."""
+    if status not in ("done", "failed", "abandoned"):
+        raise ValueError(f"cannot end a cycle as {status!r}")
+    with db.transaction(conn):
+        conn.execute(
+            "UPDATE cycles SET ended_at = ?, status = ?, summary = ? WHERE cycle_no = ?",
+            (db.utcnow(), status, summary, cycle_no),
+        )
+    db.add_event(conn, kind="progress", subject=f"cycle-{cycle_no}",
+                 body={"event": "end", "status": status, "summary": summary},
+                 cycle_no=cycle_no)
+    return current(conn)  # type: ignore[return-value]
+
+
+def current(conn: sqlite3.Connection) -> Optional[Dict[str, Any]]:
+    row = conn.execute(
+        "SELECT * FROM cycles WHERE deleted_at IS NULL ORDER BY cycle_no DESC LIMIT 1"
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def history(conn: sqlite3.Connection, limit: int = DEFAULT_CYCLES) -> List[Dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM cycles WHERE deleted_at IS NULL ORDER BY cycle_no DESC LIMIT ?", (limit,)
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+@contextmanager
+def run(conn: sqlite3.Connection, agent: str, summary: str = "") -> Iterator[Dict[str, Any]]:
+    """A cycle that always ends in a state.
+
+    An exception marks the cycle `failed` and re-raises; a clean exit marks it
+    `done`, carrying `summary` when the caller passed one. The one outcome this
+    prevents is a cycle that says `running` forever, which is what a crashed run
+    looks like to the next hour.
+    """
+    cycle_row = begin(conn, agent)
+    try:
+        yield cycle_row
+    except BaseException as exc:
+        end(conn, cycle_row["cycle_no"], status="failed", summary=f"{type(exc).__name__}: {exc}")
+        raise
+    else:
+        end(conn, cycle_row["cycle_no"], status="done", summary=summary)
+
+
+def handoff(conn: sqlite3.Connection, cycles: int = DEFAULT_CYCLES,
+            notes: int = DEFAULT_NOTES, metrics: int = DEFAULT_METRICS) -> Dict[str, Any]:
+    """Everything the next hour needs, in one dict.
+
+    Reads only. Calling it twice changes nothing, which is what makes it safe for
+    an agent to call before it knows what it is doing.
+    """
+    recent_events = [
+        {
+            "id": int(row["id"]),
+            "cycle_no": row["cycle_no"],
+            "ts": row["ts"],
+            "kind": row["kind"],
+            "subject": row["subject"],
+        }
+        for row in conn.execute(
+            "SELECT id, cycle_no, ts, kind, subject FROM events ORDER BY id DESC LIMIT 25"
+        ).fetchall()
+    ]
+    return {
+        "generated_at": db.utcnow(),
+        "state": db.summary(conn),
+        "cycles": history(conn, cycles),
+        "open_tasks": [task for task in queue.list_tasks(conn, limit=50)
+                       if task["state"] in ("pending", "active", "blocked")],
+        "next_task": queue.next_pending(conn),
+        "notes": [
+            {
+                "slug": row["slug"],
+                "title": row["title"],
+                "body": row["body"],
+                "cycle_no": row["cycle_no"],
+                "created_at": row["created_at"],
+            }
+            for row in db.notes(conn, notes)
+        ],
+        "metrics": [dict(row) for row in db.metrics(conn, limit=metrics)],
+        "events": recent_events,
+        "task_counts": queue.stats(conn),
+    }
+
+
+def render_handoff(bundle: Dict[str, Any]) -> str:
+    """The same bundle as markdown — what a person reads in the Drive folder."""
+    state = bundle["state"]
+    lines: List[str] = []
+    add = lines.append
+
+    add(f"# Handoff — {bundle['generated_at']}")
+    add("")
+    if state.get("goal"):
+        add(f"**Goal.** {state['goal']}")
+        add("")
+    add("| | |")
+    add("|---|---|")
+    add(f"| last cycle | {state['cycle_no']} |")
+    add(f"| open tasks | {state['tasks_open']} |")
+    add(f"| done | {state['tasks_done']} |")
+    add(f"| failed | {state['tasks_failed']} |")
+    add(f"| notes | {state['notes']} |")
+    add(f"| blobs / addresses | {state['blobs']} / {state['addresses']} |")
+    add("")
+
+    add("## What the last hours did")
+    add("")
+    if not bundle["cycles"]:
+        add("_No cycle has run yet._")
+    for cycle in bundle["cycles"]:
+        summary = cycle["summary"] or "(no summary)"
+        add(f"- **cycle {cycle['cycle_no']}** · {cycle['status']} · {cycle['agent']} — {summary}")
+    add("")
+
+    add("## Next task")
+    add("")
+    nxt = bundle["next_task"]
+    if nxt is None:
+        add("_The queue is empty. Add a task before doing anything else._")
+    else:
+        add(f"- `{nxt['slug']}` — {nxt['title']} (priority {nxt['priority']}, "
+            f"{nxt['attempts']} attempt(s))")
+        if nxt["spec"]:
+            add("")
+            add(nxt["spec"])
+    add("")
+
+    open_tasks = [task for task in bundle["open_tasks"] if nxt is None or task["slug"] != nxt["slug"]]
+    if open_tasks:
+        add("## Still open")
+        add("")
+        for task in open_tasks:
+            add(f"- `{task['slug']}` · {task['state']} · {task['title']}")
+        add("")
+
+    if bundle["notes"]:
+        add("## Newest notes")
+        add("")
+        for note in bundle["notes"]:
+            add(f"### {note['title']}  ·  cycle {note['cycle_no']}")
+            add("")
+            add(note["body"].strip())
+            add("")
+
+    if bundle["metrics"]:
+        add("## Recent numbers")
+        add("")
+        add("| metric | value | n | 95% interval |")
+        add("|---|---|---|---|")
+        for metric in bundle["metrics"]:
+            interval = ""
+            if metric["ci_low"] is not None and metric["ci_high"] is not None:
+                interval = f"[{metric['ci_low']}, {metric['ci_high']}]"
+            add(f"| {metric['name']} | {metric['value']} {metric['unit']}".rstrip()
+                + f" | {metric['n'] if metric['n'] is not None else ''} | {interval} |")
+        add("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def handoff_json(conn: sqlite3.Connection, **kwargs: Any) -> str:
+    return json.dumps(handoff(conn, **kwargs), indent=2, ensure_ascii=False, default=str)

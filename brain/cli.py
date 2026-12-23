@@ -1,0 +1,231 @@
+"""`python -m brain` — the commands an hourly agent runs.
+
+Every command is one verb and prints something a person or an agent can act on.
+There is no command that deletes, on purpose.
+
+    python -m brain init                      create the store
+    python -m brain status                    where we are
+    python -m brain handoff                   what the next hour needs, as markdown
+    python -m brain next                      what would be claimed
+    python -m brain claim --agent hour-05     claim it
+    python -m brain done --slug x --summary "…"
+    python -m brain fail --slug x --error "…"
+    python -m brain release --slug x --reason "…"
+    python -m brain task add --slug x --title "…" [--priority 80]
+    python -m brain task list [--state pending]
+    python -m brain note add --title "…" --body "…"
+    python -m brain metric add --name answer --value 0.149 --n 1259 \
+                               --ci-low 0.13 --ci-high 0.17
+    python -m brain blob put --file doc.txt --kind document
+    python -m brain addr put --addr doc:12 --file doc.txt --label "pricing page"
+    python -m brain addr get --addr doc:12
+    python -m brain event add --kind finding --subject x --body '{"a":1}'
+    python -m brain export --dir brain/state
+    python -m brain serve --port 8788
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import List, Optional
+
+from . import api, cycle, db, export, queue
+
+
+def _print(value) -> None:
+    if isinstance(value, str):
+        print(value)
+    else:
+        print(json.dumps(value, indent=2, ensure_ascii=False, default=str))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="brain", description=__doc__.split("\n")[0])
+    parser.add_argument("--db", default=None, help="path to brain.db")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("init", help="create the store")
+
+    p_status = sub.add_parser("status", help="counts, goal, last cycle")
+    p_status.add_argument("--json", action="store_true")
+
+    p_handoff = sub.add_parser("handoff", help="what the next hour needs")
+    p_handoff.add_argument("--json", action="store_true")
+    p_handoff.add_argument("--cycles", type=int, default=cycle.DEFAULT_CYCLES)
+
+    sub.add_parser("next", help="what claim would hand out")
+
+    p_claim = sub.add_parser("claim", help="claim the next task")
+    p_claim.add_argument("--agent", required=True)
+    p_claim.add_argument("--lease", type=int, default=queue.DEFAULT_LEASE_SECONDS)
+
+    for name, help_text in (("done", "mark a task done"), ("fail", "mark a task failed")):
+        p = sub.add_parser(name, help=help_text)
+        p.add_argument("--slug", required=True)
+        p.add_argument("--summary" if name == "done" else "--error", dest="text", default="")
+
+    p_release = sub.add_parser("release", help="hand a task back, unfinished")
+    p_release.add_argument("--slug", required=True)
+    p_release.add_argument("--reason", default="")
+
+    p_task = sub.add_parser("task", help="tasks")
+    task_sub = p_task.add_subparsers(dest="action", required=True)
+    t_add = task_sub.add_parser("add")
+    t_add.add_argument("--slug", required=True)
+    t_add.add_argument("--title", required=True)
+    t_add.add_argument("--spec", default="")
+    t_add.add_argument("--level", default="L3")
+    t_add.add_argument("--priority", type=int, default=50)
+    t_list = task_sub.add_parser("list")
+    t_list.add_argument("--state", default=None)
+
+    p_note = sub.add_parser("note", help="notes")
+    note_sub = p_note.add_subparsers(dest="action", required=True)
+    n_add = note_sub.add_parser("add")
+    n_add.add_argument("--title", required=True)
+    n_add.add_argument("--body", required=True)
+    n_add.add_argument("--slug", default=None)
+    note_sub.add_parser("list")
+
+    p_metric = sub.add_parser("metric", help="measurements")
+    metric_sub = p_metric.add_subparsers(dest="action", required=True)
+    m_add = metric_sub.add_parser("add")
+    m_add.add_argument("--name", required=True)
+    m_add.add_argument("--value", type=float, required=True)
+    m_add.add_argument("--unit", default="")
+    m_add.add_argument("--n", type=int, default=None)
+    m_add.add_argument("--ci-low", dest="ci_low", type=float, default=None)
+    m_add.add_argument("--ci-high", dest="ci_high", type=float, default=None)
+    m_add.add_argument("--note", default="")
+    metric_sub.add_parser("list")
+
+    p_blob = sub.add_parser("blob", help="content-addressed storage")
+    blob_sub = p_blob.add_subparsers(dest="action", required=True)
+    b_put = blob_sub.add_parser("put")
+    b_put.add_argument("--file", required=True)
+    b_put.add_argument("--kind", default="blob")
+
+    p_addr = sub.add_parser("addr", help="the address registry")
+    addr_sub = p_addr.add_subparsers(dest="action", required=True)
+    a_put = addr_sub.add_parser("put")
+    a_put.add_argument("--addr", required=True)
+    a_put.add_argument("--file", required=True)
+    a_put.add_argument("--kind", default="blob")
+    a_put.add_argument("--label", default="")
+    a_get = addr_sub.add_parser("get")
+    a_get.add_argument("--addr", required=True)
+
+    p_event = sub.add_parser("event", help="the journal")
+    event_sub = p_event.add_subparsers(dest="action", required=True)
+    e_add = event_sub.add_parser("add")
+    e_add.add_argument("--kind", required=True)
+    e_add.add_argument("--subject", default="")
+    e_add.add_argument("--body", default="{}")
+    event_sub.add_parser("list")
+
+    p_export = sub.add_parser("export", help="write the JSON snapshot")
+    p_export.add_argument("--dir", required=True)
+
+    p_serve = sub.add_parser("serve", help="run the JSON server")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8788)
+
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = build_parser().parse_args(argv)
+
+    if args.command == "serve":
+        api.serve(args.db or db.DEFAULT_PATH, args.host, args.port)
+        return 0
+
+    conn = db.init(args.db)
+    try:
+        if args.command == "init":
+            _print({"created": args.db or db.DEFAULT_PATH, **db.summary(conn)})
+        elif args.command == "status":
+            _print(db.summary(conn) if args.json else _status_text(conn))
+        elif args.command == "handoff":
+            bundle = cycle.handoff(conn, cycles=args.cycles)
+            _print(bundle if args.json else cycle.render_handoff(bundle))
+        elif args.command == "next":
+            _print(queue.next_pending(conn) or {"task": None, "note": "queue is empty"})
+        elif args.command == "claim":
+            task = queue.claim(conn, args.agent, args.lease)
+            _print(task or {"task": None, "note": "nothing to claim"})
+        elif args.command == "done":
+            _print(queue.complete(conn, args.slug, args.text, "done"))
+        elif args.command == "fail":
+            _print(queue.complete(conn, args.slug, args.text, "failed"))
+        elif args.command == "release":
+            _print(queue.release(conn, args.slug, args.reason))
+        elif args.command == "task" and args.action == "add":
+            _print(queue.add_task(conn, args.slug, args.title, args.spec,
+                                  args.level, None, args.priority))
+        elif args.command == "task":
+            _print(queue.list_tasks(conn, args.state))
+        elif args.command == "note" and args.action == "add":
+            slug = args.slug or args.title.lower().replace(" ", "-")[:60]
+            _print({"id": db.add_note(conn, slug, args.title, args.body)})
+        elif args.command == "note":
+            _print([dict(row) for row in db.notes(conn, limit=20)])
+        elif args.command == "metric" and args.action == "add":
+            _print({"id": db.add_metric(conn, args.name, args.value, args.unit, args.n,
+                                        args.ci_low, args.ci_high, args.note)})
+        elif args.command == "metric":
+            _print([dict(row) for row in db.metrics(conn, limit=50)])
+        elif args.command == "blob":
+            with open(args.file, "rb") as handle:
+                sha = db.put_blob(conn, handle.read(), args.kind)
+            _print({"sha256": sha, "addresses": [row["addr"] for row in db.addresses_for(conn, sha)]})
+        elif args.command == "addr" and args.action == "put":
+            with open(args.file, "rb") as handle:
+                sha = db.put_blob(conn, handle.read(), args.kind)
+            db.put_address(conn, args.addr, sha, args.kind, args.label)
+            _print({"addr": args.addr, "sha256": sha})
+        elif args.command == "addr":
+            row = db.get_address(conn, args.addr)
+            _print(dict(row) if row else {"error": f"no address {args.addr}"})
+        elif args.command == "event" and args.action == "add":
+            try:
+                body = json.loads(args.body)
+            except json.JSONDecodeError as exc:
+                _print({"error": f"--body is not JSON: {exc}"})
+                return 2
+            _print({"id": db.add_event(conn, args.kind, args.subject, body)})
+        elif args.command == "event":
+            _print([dict(row) for row in db.events(conn, limit=50)])
+        elif args.command == "export":
+            written = export.snapshot(conn, args.dir)
+            import os
+            written["HANDOFF.md"] = export.write_handoff(
+                conn, os.path.join(args.dir, "HANDOFF.md"))
+            _print(written)
+        else:
+            print(f"nothing to do for {args.command}", file=sys.stderr)
+            return 2
+    finally:
+        conn.close()
+    return 0
+
+
+def _status_text(conn) -> str:
+    state = db.summary(conn)
+    counts = queue.stats(conn)
+    lines = [
+        f"cycle      {state['cycle_no']}",
+        f"goal       {state['goal'] or '(not set)'}",
+        f"tasks      {counts['pending']} pending · {counts['active']} active · "
+        f"{counts['done']} done · {counts['failed']} failed · {counts['blocked']} blocked",
+        f"notes      {state['notes']}",
+        f"blobs      {state['blobs']} ({state['addresses']} addresses)",
+        f"events     {state['events']}",
+        f"db         {db.DEFAULT_PATH}",
+    ]
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

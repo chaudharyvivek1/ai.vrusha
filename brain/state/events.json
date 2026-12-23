@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "id": 1,
+      "cycle_no": 1,
+      "ts": "2026-12-23T04:09:39Z",
+      "kind": "progress",
+      "subject": "cycle-1",
+      "body": "{\"agent\": \"bootstrap\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 2,
+      "cycle_no": null,
+      "ts": "2026-12-23T04:09:39Z",
+      "kind": "progress",
+      "subject": "m0-set-goal",
+      "body": "{\"status\": \"done\", \"summary\": \"goal, branch, plan and prompt recorded in meta\"}"
+    },
+    {
+      "id": 3,
+      "cycle_no": 1,
+      "ts": "2026-12-23T04:09:39Z",
+      "kind": "progress",
+      "subject": "cycle-1",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"goal, branch, plan and prompt recorded in meta; 5 tasks queued for the loop\"}"
+    }
+  ]
+}
