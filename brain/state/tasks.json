@@ -89,17 +89,17 @@
       "id": 3,
       "slug": "m1-ingest-10k",
       "title": "Ingest 10k chunks, prove refs de-duplication",
-      "spec": "Ingest 10k chunks into the addressed store. Prove identical bytes give one blob and a refs counter of 2. Record chunks/s and peak RSS.",
+      "spec": "Ingest 10,000 unique chunks from the corpus named in note corpus-supply-measured-2131, and prove refs de-duplication. CORPUS: this repo's 314 markdown documents (2,131 chunks measured at HEAD 1f3fc73) plus 35 Project Gutenberg books (226 chunks/book, observed range 123-350 over n=3). ACCEPTANCE IS A FLOOR IN THREE UNITS, not one: >=10,000 unique chunks, >=24,000,000 bytes of chunk text, >=12,000,000 tokens, with the per-source split recorded (repo >=2,000 chunks, books >=7,900). The three-unit floor exists because the same 10,000 chunks is 5.9 MB of repo prose and 29.8 MB of book prose - a chunk count alone is met by whichever source has the smallest chunks. Measure tokens with data/tokens/tokenizer.json (vocab 8192, trained by scripts/train_tokenizer.py); measured bytes/token is 2.461 for repo markdown (n=237 files, CI [2.446, 2.476]) and 2.013 for book prose (n=3, CI [1.983, 2.043]), so a 4-chars-per-token constant understates the token count by half and a single ratio cannot price a mixed corpus. DE-DUPLICATION: the repo corpus has zero exact duplicate chunks (2,131 of 2,131 hash differently), so the refs test needs a deliberately repeated document - ingest one book twice and assert the second copy stores refs, not new chunks. SOURCES: www.gutenberg.org is reachable from this sandbox (HTTP 200, three books fetched byte-identical to the sizes in research-2026-12-23T08-45); html.duckduckgo.com still times out and is not a source. If ingest's evaluate() gate rejects a large share of Gutenberg front/back matter, report the rejection rate with n rather than lowering the floor.",
       "level": "L3",
       "parent_slug": null,
-      "state": "blocked",
+      "state": "pending",
       "priority": 80,
       "attempts": 2,
       "owner": null,
       "lease_until": null,
-      "result": "Blocked on an input that does not exist yet, not failed. Needs 10,000 chunks of real text; a fresh clone has no corpus (data/, raw/, kb/ are gitignored and absent) and only this repo's 233 docs/*.md, which are the system's own prose. How many chunks those yield at the store's chunking is the question the researcher lane has been asked twice and has not answered. Released once first (attempts=1) and it came straight back at the head of the queue, which is what the blocked state is for. Unblocked by m1-corpus-supply: a corpus plus a measured chunk count.",
+      "result": "Unblocked by m1-corpus-supply (cycle 7): the corpus is named and measured. 314 repo markdown documents (2,131 chunks) + 35 Project Gutenberg books (226 chunks/book, n=3) = 10,041 chunks, 29.8 MB, 14.9 M tokens; the spec now carries a chunk, byte and token floor with the measured bytes/token ratios. No longer waiting on the researcher.",
       "created_at": "2026-12-23T04:09:39Z",
-      "updated_at": "2026-12-23T07:38:59Z",
+      "updated_at": "2026-12-23T09:41:47Z",
       "deleted_at": null
     },
     {
@@ -117,6 +117,23 @@
       "result": "brain/export.py counts rows before writing: shrinking_tables() compares the snapshot already in the target directory against the store (soft-deleted rows included, since the snapshot omits them) and snapshot() raises SnapshotShrinks before makedirs unless allow_drop; 'brain export' prints the per-table delta on stderr and exits 5, --allow-drop writes. 8 tests in tests/test_brain_export_drop.py; pytest tests/ -q: 1449 passed, 6 skipped, 0 failed of 1455.",
       "created_at": "2026-12-23T06:43:34Z",
       "updated_at": "2026-12-23T07:41:23Z",
+      "deleted_at": null
+    },
+    {
+      "id": 20,
+      "slug": "m0-guard-stale-snapshot",
+      "title": "Refuse an hour whose store is behind the branch",
+      "spec": "Cycle 7 found the third instance of one defect: the 09:00 hour committed 2e49bc1 and 1f3fc73 and never ran brain export, so the store at HEAD still says cycle 6 is the last cycle and m0-task-block-verb is pending although the verb exists. brain/guard.py refuses only when the ref's snapshot is NEWER than the clone's; here the ref's snapshot is OLDER than the ref's code, which is the same divergence read backwards, and it returns go. Fix: compare the newest commit touching brain/ or vrusha/ against brain/state/snapshot.json's generated_at on the ref, and refuse with a distinct reason (or adopt the ref's snapshot) when the code is newer than the state. A refusal exits 0 unless --strict, like the existing two conditions. Test both halves: the doc says it and the code does it, as tests/test_brain_hour_guard.py already pins for the first two conditions.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 72,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:42:12Z",
+      "updated_at": "2026-12-23T09:42:12Z",
       "deleted_at": null
     },
     {
@@ -143,14 +160,14 @@
       "spec": "m1-ingest-10k cannot start without a number: how many chunks does a realistic corpus yield at the store's chunking, and how many documents must harvest add? Measure it - run the store's chunker over the 233 docs/*.md and report chunks, unique chunks after hashing, mean bytes per chunk, and the document count that would be needed for 10,000 unique chunks, each with n and a 95% interval where a rate is quoted. Then name the corpus: if the 233 docs are not enough, say which source replaces them and whether this sandbox can reach it (the DuckDuckGo fetch is already recorded as blocked). Record the answer as a note and a metric so m1-ingest-10k can be unblocked with evidence rather than optimism.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "done",
       "priority": 68,
-      "attempts": 0,
+      "attempts": 1,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "The chunk supply is measured, reconciled against research-08-45, and named: 314 repo markdown documents give 2,131 chunks (6.787/doc, n=314, CI [5.635, 7.939]) and 35 Project Gutenberg books give 7,910 more (226/book, n=3, range 123-350) = 10,041 chunks in 29.8 MB and 14.9 M tokens. Bytes/token measured with the 8192 BPE: 2.461 repo [2.446, 2.476] n=237, 2.013 books [1.983, 2.043] n=3 - so 4-chars-per-token halves the estimate and one ratio cannot price a mixed corpus. Gutenberg chosen over scifact because public domain needs no licence decision, which unblocks m1-ingest-10k now instead of waiting on the researcher's open evaluate() question. m1-ingest-10k's spec now carries a chunk, byte and token floor and a duplicated-book test for refs; it is released from blocked to pending. New verb brain task edit (8 tests) because the queue could not correct a falsified spec.",
       "created_at": "2026-12-23T07:38:59Z",
-      "updated_at": "2026-12-23T07:38:59Z",
+      "updated_at": "2026-12-23T09:43:48Z",
       "deleted_at": null
     },
     {
@@ -219,6 +236,23 @@
       "result": "",
       "created_at": "2026-12-23T05:29:27Z",
       "updated_at": "2026-12-23T05:29:27Z",
+      "deleted_at": null
+    },
+    {
+      "id": 21,
+      "slug": "m0-reconcile-0921",
+      "title": "Close the tasks 2e49bc1 actually delivered",
+      "spec": "Commit 2e49bc1 (09:21:39Z) claims three deliverables in one message - queue.WIP_CAP with a backlog and promotion, 'brain task block --why' as a verb, and export.py writing the approaches table - and the store still lists m0-task-block-verb, m0-export-escalate-register and m0-seed-dead-ends as pending because that hour never exported. Read the diff, check each against its own task spec, run the tests that cover it, and close the ones that are genuinely built with brain done and the command that proves it. Do not close m0-seed-dead-ends on the strength of the export path alone: seeding the table with the dead ends the notes already hold is separate work from exporting it.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 46,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:42:12Z",
+      "updated_at": "2026-12-23T09:42:12Z",
       "deleted_at": null
     },
     {
@@ -307,6 +341,23 @@
       "deleted_at": null
     },
     {
+      "id": 22,
+      "slug": "m0-note-cycle",
+      "title": "A note must know which cycle wrote it",
+      "spec": "review-2026-12-23T08-45's MINOR 1, and it widens m0-metric-cycle rather than replacing it: brain/db.py add_note takes a cycle_no and brain/cli.py 'note add' never passes it, so 17 of 17 notes read cycle_no None while every events row is attributed. Fixing metrics alone leaves the record half-attributed and the handoff still printing 'cycle None' on every note. Fix both call sites, attribute the rows that can be attributed from their created_at and the cycles table without inventing one where the hour is unknown, and pin it with a test that a note added inside a cycle carries that cycle's number.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 24,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:42:12Z",
+      "updated_at": "2026-12-23T09:42:12Z",
+      "deleted_at": null
+    },
+    {
       "id": 19,
       "slug": "m0-summary-note-count",
       "title": "A cycle summary must separate notes from reader-derived notes",
@@ -322,14 +373,32 @@
       "created_at": "2026-12-23T08:40:37Z",
       "updated_at": "2026-12-23T08:40:37Z",
       "deleted_at": null
+    },
+    {
+      "id": 23,
+      "slug": "m0-handoff-open-count",
+      "title": "The handoff must print one number for open tasks",
+      "spec": "review-2026-12-23T08-45's MINOR 2: the handoff table prints 'open tasks 9' counting pending only, the list under it prints pending+blocked = 11, and the 'Still open' section lists 10 slugs - three numbers for one quantity within twenty lines, and the table's is the only one that hides the two blocked tasks, which are the ones a reader most needs. Make the table print the split (pending, blocked, active) rather than one number, so no reader has to guess which count it is looking at.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 20,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:42:12Z",
+      "updated_at": "2026-12-23T09:42:12Z",
+      "deleted_at": null
     }
   ],
   "counts": {
     "pending": 11,
     "active": 0,
-    "done": 6,
+    "done": 7,
     "failed": 0,
-    "blocked": 2,
-    "total": 19
+    "blocked": 1,
+    "backlog": 4,
+    "total": 23
   }
 }

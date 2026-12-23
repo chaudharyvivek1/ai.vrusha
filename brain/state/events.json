@@ -183,6 +183,30 @@
       "kind": "progress",
       "subject": "cycle-6",
       "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md\"}"
+    },
+    {
+      "id": 24,
+      "cycle_no": 7,
+      "ts": "2026-12-23T09:39:12Z",
+      "kind": "progress",
+      "subject": "cycle-7",
+      "body": "{\"agent\": \"hour-09\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 25,
+      "cycle_no": null,
+      "ts": "2026-12-23T09:43:48Z",
+      "kind": "progress",
+      "subject": "m1-corpus-supply",
+      "body": "{\"status\": \"done\", \"summary\": \"The chunk supply is measured, reconciled against research-08-45, and named: 314 repo markdown documents give 2,131 chunks (6.787/doc, n=314, CI [5.635, 7.939]) and 35 Project Gutenberg books give 7,910 more (226/book, n=3, range 123-350) = 10,041 chunks in 29.8 MB and 14.9 M tokens. Bytes/token measured with the 8192 BPE: 2.461 repo [2.446, 2.476] n=237, 2.013 books [1.983, 2.043] n=3 - so 4-chars-per-token halves the estimate and one ratio cannot price a mixed corpus. Gutenberg chosen over scifact because public domain needs no licence decision, which unblocks m1-ingest-10k now instead of waiting on the researcher's open evaluate() question. m1-ingest-10k's spec now carries a chunk, byte and token floor and a duplicated-book test for refs; it is released from blocked to pending. New verb brain task edit (8 tests) because the queue could not correct a falsified spec.\"}"
+    },
+    {
+      "id": 26,
+      "cycle_no": 7,
+      "ts": "2026-12-23T09:43:51Z",
+      "kind": "progress",
+      "subject": "cycle-7",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488\"}"
     }
   ]
 }

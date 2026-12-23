@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 6,
+  "cycle_no": 7,
   "last_cycle": {
-    "id": 6,
-    "cycle_no": 6,
-    "agent": "hour-08",
-    "started_at": "2026-12-23T08:40:40Z",
-    "ended_at": "2026-12-23T08:46:29Z",
+    "id": 7,
+    "cycle_no": 7,
+    "agent": "hour-09",
+    "started_at": "2026-12-23T09:39:12Z",
+    "ended_at": "2026-12-23T09:43:51Z",
     "status": "done",
-    "summary": "m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md",
+    "summary": "m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488",
     "deleted_at": null
   },
   "tasks_open": 11,
-  "tasks_done": 6,
+  "tasks_done": 7,
   "tasks_failed": 0,
-  "notes": 23,
+  "notes": 28,
   "blobs": 0,
   "addresses": 0,
-  "events": 23,
-  "generated_at": "2026-12-23T08:46:29Z"
+  "events": 26,
+  "generated_at": "2026-12-23T09:43:51Z"
 }
