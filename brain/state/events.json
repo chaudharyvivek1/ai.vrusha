@@ -63,6 +63,14 @@
       "kind": "progress",
       "subject": "cycle-2",
       "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"verified the loop end to end from a bare clone: store restored to manifest, cycle opened, task claimed, 1402 tests green, JSON server read path live\"}"
+    },
+    {
+      "id": 9,
+      "cycle_no": null,
+      "ts": "2026-12-23T05:29:27Z",
+      "kind": "finding",
+      "subject": "hour-05-duplicate",
+      "body": "{\"commits\": [\"3d5b8c3\", \"local\"], \"cycles\": [2, 2], \"red_on_arrival\": \"tests/test_docs_index.py 2 failed\", \"repaired\": true}"
     }
   ]
 }

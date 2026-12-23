@@ -35,6 +35,23 @@
       "deleted_at": null
     },
     {
+      "id": 6,
+      "slug": "m0-hour-guard",
+      "title": "Stop a second clone from running the same hour",
+      "spec": "cycle 2 was closed twice: two sandboxes started within two minutes, each with its own brain.db, and claim() is atomic per store, not per branch, so both took m0-first-cycle. Add a guard the hour runs first: after 'git pull', read brain/state/snapshot.json from origin/ai-dev and refuse to start when its newest cycle's started_at falls inside this hour (or when its generated_at is newer than the local clone), exiting 0 with 'this hour is already claimed by cycle <n>' so the scheduler does not retry. Keep it read-only: no writes, no cycle opened, so a refused hour leaves no trace beyond a log line. Also make 'cycle begin' refuse a cycle_no that already exists in the imported store.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 90,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T05:29:27Z",
+      "updated_at": "2026-12-23T05:29:27Z",
+      "deleted_at": null
+    },
+    {
       "id": 3,
       "slug": "m1-ingest-10k",
       "title": "Ingest 10k chunks, prove refs de-duplication",
@@ -84,14 +101,31 @@
       "created_at": "2026-12-23T04:09:39Z",
       "updated_at": "2026-12-23T04:09:39Z",
       "deleted_at": null
+    },
+    {
+      "id": 7,
+      "slug": "m0-import-check",
+      "title": "Make brain import verify the manifest before trusting it",
+      "spec": "The hourly prompt's step 5 compares imported counts against snapshot.json by hand. Add a --check flag (default on) to 'python -m brain import' that reads snapshot.json, compares sha256 per file and compares every imported count to the manifest, and exits non-zero naming the table that imported short. tests/test_brain_fresh_clone.py already asserts this at test time; this makes it a runtime guard for a shell-driven hour. Do not change import_snapshot()'s additive, never-delete behaviour.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 50,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T05:29:27Z",
+      "updated_at": "2026-12-23T05:29:27Z",
+      "deleted_at": null
     }
   ],
   "counts": {
-    "pending": 3,
+    "pending": 5,
     "active": 0,
     "done": 2,
     "failed": 0,
     "blocked": 0,
-    "total": 5
+    "total": 7
   }
 }

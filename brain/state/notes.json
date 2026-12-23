@@ -1,25 +1,34 @@
 {
   "notes": [
     {
+      "id": 6,
+      "cycle_no": null,
+      "slug": "hour-05-ran-twice,-and-cycle-2-was-closed-by-both-runs",
+      "title": "hour-05 ran twice, and cycle 2 was closed by both runs",
+      "body": "Two clones ran the same hour: one 05:16:46-05:18:03 (pushed 3d5b8c3, closed cycle 2 and m0-first-cycle after verifying the loop by hand from a bare clone) and this one from 05:18:52. Both claimed m0-first-cycle, because claim() is atomic inside one store and the two runs had separate brain.db files — the lease protects a store, not a branch. Resolution: the earlier cycle 2 stands, its summary is untouched, and this run's work was recorded onto cycle 2 as notes, metrics and tasks rather than opening a cycle 3 (cycle numbers are dense and cycle 3 belongs to the next hour). Second finding from the same push: 3af7870 added docs/DRIVE.md and edited MASTER-PROMPT.md without regenerating docs/README.md, so ai-dev was RED on arrival — 2 failed in tests/test_docs_index.py (33 vs 34 design documents). Repaired in its own commit with 'python tools/docs_index.py'; the suite is green again. Any hour that clones must run pytest BEFORE it trusts the branch, not only after its own change.",
+      "created_at": "2026-12-23T05:29:24Z",
+      "deleted_at": null
+    },
+    {
+      "id": 5,
+      "cycle_no": null,
+      "slug": "a-fresh-clone-can-continue,-and-now-a-test-says-so",
+      "title": "A fresh clone can continue, and now a test says so",
+      "body": "tests/test_brain_fresh_clone.py (6 tests) turns M0's acceptance clause from a hand check into an hourly one: every file named in brain/state/snapshot.json still hashes to its manifest sha256; each manifest count equals the rows actually in that file; importing brain/state into an empty db reproduces every count including blobs and addresses; 'python -m brain status' on the imported store reports the manifest's cycle number; a task that was done before the clone is not handed out again while the pending one is claimable by the new agent (attempts=1); the goal survives. Detail the next hour cannot re-derive: db.count() REFUSES the events table (no deleted_at, append-only by design), so any count check over a full snapshot needs raw SELECT COUNT(*) FROM events — that is what db.summary() does and what the test helper now does.",
+      "created_at": "2026-12-23T05:29:24Z",
+      "deleted_at": null
+    },
+    {
       "id": 4,
       "cycle_no": null,
-      "slug": "the-loop-runs-end-to-end-from-a-bare-clone",
-      "title": "The loop runs end to end from a bare clone",
-      "body": "Cycle 2 on ai-dev, run from a fresh clone with no brain.db: import --dir brain/state reproduced the manifest exactly (meta 1, cycles 1, tasks 5, notes 3, metrics 3, events 5), cycle begin opened cycle_no 2, claim leased m0-first-cycle until 06:16Z with attempts=1. pytest tests/ -q: 1402 passed, 6 skipped, 0 failed of 1408 in 58.5s. The JSON server on 127.0.0.1:8791 answered /state, /tasks, /notes, /metrics and /handoff with 200. So the three things the first scheduled hour lacked - a rebuildable store, a cycle to open, and a readable read path - are all present and exercised, not just implemented. Remaining risk is not the loop, it is that the queue drains: 4 open tasks, and m0-first-cycle was the one that proved it.",
-      "created_at": "2026-12-23T05:18:02Z",
+      "slug": "state-repair",
+      "title": "The snapshot could be written but not read",
+      "body": "The first scheduled hour found no brain.db (it is gitignored, correctly) and no way to rebuild one, so it ran at cycle_no 0 and the journal went from 3 entries to 1. The tasks survived because the agent re-created them by hand from tasks.json, and it recorded the gap in its own note.\n\nFixed: brain/export.py gained import_snapshot(), `python -m brain import --dir` replays one or more snapshots oldest-first, and export writes full history plus a manifest with a sha256 per file. Cycle 1 and its two journal entries are restored from the delivered pre-run snapshot. The scheduled hour is NOT recorded as a cycle, because its start time is unknown and inventing one would be worse than the gap.",
+      "created_at": "2026-12-23T05:01:35Z",
       "deleted_at": null
     },
     {
       "id": 3,
-      "cycle_no": null,
-      "slug": "bootstrap",
-      "title": "The loop starts here",
-      "body": "Branch ai-dev, state in brain/state, mirror in Drive VrushaBrain/. The next hour runs `python -m brain handoff` and claims m0-first-cycle.",
-      "created_at": "2026-12-23T04:09:39Z",
-      "deleted_at": null
-    },
-    {
-      "id": 2,
       "cycle_no": null,
       "slug": "the-goal-is-now-in-meta,-and-doctor-was-red-on-a-cpu-box",
       "title": "The goal is now in meta, and doctor was red on a CPU box",
@@ -28,12 +37,21 @@
       "deleted_at": null
     },
     {
+      "id": 2,
+      "cycle_no": null,
+      "slug": "bootstrap",
+      "title": "The loop starts here",
+      "body": "Branch ai-dev, state in brain/state, mirror in Drive VrushaBrain/. The next hour runs `python -m brain handoff` and claims m0-first-cycle.",
+      "created_at": "2026-12-23T04:09:39Z",
+      "deleted_at": null
+    },
+    {
       "id": 1,
       "cycle_no": null,
-      "slug": "state-repair",
-      "title": "The snapshot could be written but not read",
-      "body": "The first scheduled hour found no brain.db (it is gitignored, correctly) and no way to rebuild one, so it ran at cycle_no 0 and the journal went from 3 entries to 1. The tasks survived because the agent re-created them by hand from tasks.json, and it recorded the gap in its own note.\n\nFixed: brain/export.py gained import_snapshot(), `python -m brain import --dir` replays one or more snapshots oldest-first, and export writes full history plus a manifest with a sha256 per file. Cycle 1 and its two journal entries are restored from the delivered pre-run snapshot. The scheduled hour is NOT recorded as a cycle, because its start time is unknown and inventing one would be worse than the gap.",
-      "created_at": "2026-12-23T05:01:35Z",
+      "slug": "the-loop-runs-end-to-end-from-a-bare-clone",
+      "title": "The loop runs end to end from a bare clone",
+      "body": "Cycle 2 on ai-dev, run from a fresh clone with no brain.db: import --dir brain/state reproduced the manifest exactly (meta 1, cycles 1, tasks 5, notes 3, metrics 3, events 5), cycle begin opened cycle_no 2, claim leased m0-first-cycle until 06:16Z with attempts=1. pytest tests/ -q: 1402 passed, 6 skipped, 0 failed of 1408 in 58.5s. The JSON server on 127.0.0.1:8791 answered /state, /tasks, /notes, /metrics and /handoff with 200. So the three things the first scheduled hour lacked - a rebuildable store, a cycle to open, and a readable read path - are all present and exercised, not just implemented. Remaining risk is not the loop, it is that the queue drains: 4 open tasks, and m0-first-cycle was the one that proved it.",
+      "created_at": "2026-12-23T05:18:02Z",
       "deleted_at": null
     }
   ]

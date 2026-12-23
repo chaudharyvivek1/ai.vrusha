@@ -12,12 +12,12 @@
     "summary": "verified the loop end to end from a bare clone: store restored to manifest, cycle opened, task claimed, 1402 tests green, JSON server read path live",
     "deleted_at": null
   },
-  "tasks_open": 3,
+  "tasks_open": 5,
   "tasks_done": 2,
   "tasks_failed": 0,
-  "notes": 4,
+  "notes": 6,
   "blobs": 0,
   "addresses": 0,
-  "events": 8,
-  "generated_at": "2026-12-23T05:18:52Z"
+  "events": 9,
+  "generated_at": "2026-12-23T05:29:30Z"
 }
