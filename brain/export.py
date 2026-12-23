@@ -297,6 +297,106 @@ def _insert_approach(conn: sqlite3.Connection, row: Dict[str, Any]) -> bool:
     return True
 
 
+class SnapshotDisagrees(Exception):
+    """The snapshot on disk does not match the manifest it shipped with.
+
+    The manifest exists so a truncated snapshot is visible. Until this check ran at
+    import time it was only visible to whoever remembered to compare the numbers by
+    hand: on 2026-12-23 a `tasks.json` cut from 40 rows to 5 imported cleanly, exit
+    0, and handed the hour a store missing 35 tasks. The rows that vanished were
+    pending work, so nothing complained — a short store looks exactly like a quiet
+    one.
+    """
+
+    def __init__(self, src_dir: str, problems: Dict[str, Any]):
+        self.src_dir = src_dir
+        self.problems = problems
+        super().__init__(describe_disagreement(src_dir, problems))
+
+
+def describe_disagreement(src_dir: str, problems: Dict[str, Any]) -> str:
+    """One line a shell can read: which file, which table, and by how much."""
+    parts: List[str] = []
+    for name in problems.get("missing") or []:
+        parts.append(f"{name} is in the manifest and not in {src_dir}")
+    for name, hashes in (problems.get("sha256") or {}).items():
+        parts.append(f"{name} hashes to {hashes['actual']} and its manifest says "
+                     f"{hashes['expected']}")
+    for table, counts in (problems.get("rows") or {}).items():
+        parts.append(f"{table}: manifest says {counts['manifest']} rows, "
+                     f"the file holds {counts['file']}")
+    return f"{src_dir} disagrees with its manifest: " + "; ".join(parts)
+
+
+def _sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_snapshot(src_dir: str) -> Dict[str, Any]:
+    """Check a snapshot directory against its own manifest, before importing it.
+
+    Two different promises, both checked: every file the manifest hashes still
+    hashes to that value (so a hand edit or a truncation is caught), and every row
+    count the manifest claims is actually in the file (so a manifest that claims
+    rows a file no longer holds is caught before the import silently goes short).
+
+    A directory with no `snapshot.json` is not a disagreement — a brand-new hour may
+    find only some of the files, and `import_snapshot()` has always accepted that.
+    It is reported as unchecked, so the caller can say so rather than assume.
+    """
+    manifest = _read(os.path.join(src_dir, "snapshot.json"))
+    if manifest is None:
+        return {"checked": False, "reason": f"no snapshot.json in {src_dir}",
+                "problems": {}, "ok": True}
+
+    problems: Dict[str, Any] = {"missing": [], "sha256": {}, "rows": {}}
+    for name, expected in (manifest.get("sha256") or {}).items():
+        path = os.path.join(src_dir, name)
+        if not os.path.exists(path):
+            problems["missing"].append(name)
+            continue
+        actual = _sha256(path)
+        if actual != expected:
+            problems["sha256"][name] = {"expected": expected, "actual": actual}
+
+    counts = manifest.get("counts") or {}
+    for table, (name, key) in TABLE_FILES.items():
+        if table not in counts:
+            continue
+        payload = _read(os.path.join(src_dir, name)) or {}
+        rows = len(payload.get(key) or [])
+        if rows < int(counts[table]):
+            problems["rows"][table] = {"manifest": int(counts[table]), "file": rows}
+
+    ok = not (problems["missing"] or problems["sha256"] or problems["rows"])
+    return {"checked": True, "manifest": manifest, "counts": counts,
+            "problems": problems, "ok": ok}
+
+
+def imported_short(conn: sqlite3.Connection, *dirs: str) -> Dict[str, Dict[str, int]]:
+    """Tables whose store holds fewer rows than the newest manifest claims.
+
+    Read *after* the import, because that is the promise that matters: not that the
+    file was whole, but that the store built from it holds the rows the manifest
+    says exist. Soft-deleted rows count, exactly as in `store_counts()` — a
+    legitimate delete must not look like a short import.
+    """
+    store = store_counts(conn)
+    short: Dict[str, Dict[str, int]] = {}
+    for src in dirs:
+        manifest = _read(os.path.join(src, "snapshot.json")) or {}
+        for table, claimed in (manifest.get("counts") or {}).items():
+            if table not in store:
+                continue
+            if store[table] < int(claimed):
+                short[table] = {"manifest": int(claimed), "store": store[table]}
+    return short
+
+
 def import_snapshot(conn: sqlite3.Connection, src_dir: str) -> Dict[str, int]:
     """Rebuild the store from a committed snapshot. Additive and idempotent.
 

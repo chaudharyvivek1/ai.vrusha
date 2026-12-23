@@ -62,6 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_import = sub.add_parser("import", help="rebuild the store from a snapshot")
     p_import.add_argument("--dir", required=True, action="append",
                           help="snapshot folder; repeat to import oldest first")
+    p_import.add_argument("--check", dest="check", action=argparse.BooleanOptionalAction,
+                          default=True,
+                          help="verify each snapshot against its manifest and refuse a "
+                               "short import (default: on; --no-check skips it)")
 
     p_guard = sub.add_parser("guard", help="is this hour already claimed? (read-only)")
     p_guard.add_argument("--ref", default="origin/ai-dev")
@@ -225,9 +229,38 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.command == "status":
             _print(db.summary(conn) if args.json else _status_text(conn))
         elif args.command == "import":
+            # The manifest is the snapshot's own claim about itself. Reading it first
+            # turns a truncated file from a quiet short store into a refusal, which is
+            # the difference between an hour that knows it is missing work and one
+            # that proceeds without it.
+            if args.check:
+                unchecked: List[str] = []
+                for src in args.dir:
+                    verdict = export.verify_snapshot(src)
+                    if not verdict["checked"]:
+                        unchecked.append(verdict["reason"])
+                    elif not verdict["ok"]:
+                        message = export.describe_disagreement(src, verdict["problems"])
+                        _print({"error": message, "snapshot": src,
+                                "problems": verdict["problems"]})
+                        print(message, file=sys.stderr)
+                        return 5
+                for reason in unchecked:
+                    print(f"warning: {reason}; nothing was verified", file=sys.stderr)
             # Oldest first: a later snapshot wins the natural-key check, so the
             # newest state is the one left in place.
-            _print(export.restore(conn, *args.dir))
+            added = export.restore(conn, *args.dir)
+            if args.check:
+                short = export.imported_short(conn, *args.dir)
+                if short:
+                    tables = ", ".join(
+                        f"{table} imported {counts['store']} of {counts['manifest']}"
+                        for table, counts in short.items())
+                    _print({"imported": added, "short": short,
+                            "error": f"the import came up short: {tables}"})
+                    print(f"import came up short: {tables}", file=sys.stderr)
+                    return 6
+            _print(added)
         elif args.command == "cycle" and args.action == "begin":
             try:
                 _print(cycle.begin(conn, args.agent, args.cycle_no))
