@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import sys
 from typing import Any, Dict, List, Optional
 
 from . import cycle, db, queue
@@ -33,6 +34,33 @@ from . import cycle, db, queue
 #: The files a snapshot writes, in the order a reader wants them.
 FILES = ("snapshot.json", "state.json", "tasks.json", "notes.json", "metrics.json",
          "cycles.json", "events.json", "HANDOFF.md")
+
+#: Every table a snapshot writes, and where it lands: table -> (file, json key).
+#: `blobs` and `addresses` are not here: they are counted in the manifest and
+#: never exported as rows, so a snapshot cannot shrink them.
+TABLE_FILES = {
+    "cycles": ("cycles.json", "cycles"),
+    "tasks": ("tasks.json", "tasks"),
+    "notes": ("notes.json", "notes"),
+    "metrics": ("metrics.json", "metrics"),
+    "events": ("events.json", "events"),
+}
+
+
+class SnapshotShrinks(Exception):
+    """The target directory holds more rows of some table than this store does.
+
+    Raised before a single byte is written. The failure it prevents is on record:
+    on 2026-12-23 an export rewrote `cycles.json` from 1 row to 0 and
+    `events.json` from 3 rows to 1, and the commit message did not mention it
+    (review-2026-12-23T05-49). A snapshot that loses rows imports cleanly and
+    hands the next hour a store that is quietly short, which is the one failure
+    this whole module exists to make impossible.
+    """
+
+    def __init__(self, drops: Dict[str, Dict[str, int]]):
+        self.drops = drops
+        super().__init__(describe_drops(drops))
 
 
 def _write(path: str, text: str) -> None:
@@ -54,8 +82,69 @@ def _read(path: str) -> Optional[Dict[str, Any]]:
         return json.load(handle)
 
 
-def snapshot(conn: sqlite3.Connection, out_dir: str) -> Dict[str, str]:
-    """Write every JSON file in full, plus a manifest that proves it is complete."""
+def snapshot_counts(out_dir: str) -> Dict[str, int]:
+    """Rows per table in the snapshot already in `out_dir`; zeros if there is none."""
+    counts: Dict[str, int] = {}
+    for table, (name, key) in TABLE_FILES.items():
+        payload = _read(os.path.join(out_dir, name)) or {}
+        counts[table] = len(payload.get(key) or [])
+    return counts
+
+
+def store_counts(conn: sqlite3.Connection) -> Dict[str, int]:
+    """Rows per table in the store, **soft-deleted rows included**.
+
+    `include_deleted=True` is the whole point: a soft delete must keep working.
+    The snapshot omits a deleted row, so counting only live rows would make a
+    legitimate `brain.db.soft_delete()` look exactly like an export losing data,
+    and the guard would refuse the hour's own legitimate export. Counting the
+    physical row means a soft delete never trips the guard, while a store that
+    genuinely came up short still does.
+
+    `events` is the exception: the journal is append-only and carries no
+    `deleted_at`, so it is counted plainly. It is still counted, because the
+    loss this guard was written for was `events.json` going from 3 rows to 1.
+    """
+    counts: Dict[str, int] = {}
+    for table in TABLE_FILES:
+        if table in db.SOFT_TABLES:
+            counts[table] = db.count(conn, table, include_deleted=True)
+        else:
+            counts[table] = int(
+                conn.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"])
+    return counts
+
+
+def shrinking_tables(conn: sqlite3.Connection,
+                     out_dir: str) -> Dict[str, Dict[str, int]]:
+    """Which tables would lose rows, and by how much. Empty means safe to write."""
+    existing = snapshot_counts(out_dir)
+    current = store_counts(conn)
+    return {table: {"snapshot": existing[table], "store": current[table]}
+            for table in TABLE_FILES if current[table] < existing[table]}
+
+
+def describe_drops(drops: Dict[str, Dict[str, int]]) -> str:
+    """One line a person can read: the table, and both counts."""
+    if not drops:
+        return "no table would shrink"
+    parts = [f"{table}: {row['snapshot']} -> {row['store']}"
+             for table, row in drops.items()]
+    return "export would shrink " + ", ".join(parts)
+
+
+def snapshot(conn: sqlite3.Connection, out_dir: str,
+             allow_drop: bool = False) -> Dict[str, str]:
+    """Write every JSON file in full, plus a manifest that proves it is complete.
+
+    Refuses before writing when the target directory already holds a snapshot
+    with more rows than this store has, unless `allow_drop` says the loss is
+    intended. The check runs before `makedirs`, so a refused export leaves the
+    directory exactly as it found it.
+    """
+    drops = shrinking_tables(conn, out_dir)
+    if drops and not allow_drop:
+        raise SnapshotShrinks(drops)
     os.makedirs(out_dir, exist_ok=True)
     written: Dict[str, str] = {}
 
@@ -247,13 +336,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--dir", required=True)
     parser.add_argument("--import", dest="do_import", action="store_true",
                         help="rebuild the store from the snapshot instead of writing one")
+    parser.add_argument("--allow-drop", dest="allow_drop", action="store_true",
+                        help="write even when a table in the target directory would shrink")
     args = parser.parse_args(argv)
     conn = db.init(args.db)
     try:
         if args.do_import:
             print(json.dumps(import_snapshot(conn, args.dir), indent=2))
         else:
-            written = snapshot(conn, args.dir)
+            drops = shrinking_tables(conn, args.dir)
+            if drops:
+                print(describe_drops(drops), file=sys.stderr)
+                if not args.allow_drop:
+                    print("refusing to write; pass --allow-drop if the loss is intended",
+                          file=sys.stderr)
+                    return 5
+            written = snapshot(conn, args.dir, allow_drop=args.allow_drop)
             written["HANDOFF.md"] = write_handoff(conn, os.path.join(args.dir, "HANDOFF.md"))
             for name in FILES:
                 if name in written:

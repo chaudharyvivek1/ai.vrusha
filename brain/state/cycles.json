@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 5,
+      "cycle_no": 5,
+      "agent": "hour-07",
+      "started_at": "2026-12-23T07:38:48Z",
+      "ended_at": "2026-12-23T07:41:23Z",
+      "status": "done",
+      "summary": "m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md",
+      "deleted_at": null
+    },
+    {
       "id": 4,
       "cycle_no": 4,
       "agent": "hour-06",

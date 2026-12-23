@@ -119,6 +119,46 @@
       "kind": "progress",
       "subject": "cycle-4",
       "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-wire-guard: STEP 1 of the master prompt now calls the hour guard, three doc-pinning tests added, 1441 passed of 1447; live cron paste queued as m0-paste-guard-into-cron\"}"
+    },
+    {
+      "id": 16,
+      "cycle_no": null,
+      "ts": "2026-12-23T07:38:38Z",
+      "kind": "error",
+      "subject": "m0-paste-guard-into-cron",
+      "body": "{\"status\": \"blocked\", \"summary\": \"Blocked, not failed: docs/MASTER-PROMPT.md rev 7 carries the STEP 1 guard line and brain/guard.py is tested, but the live builder cron still has no guard, and this lane has no cron tool and may never edit a cron. A person or the master lane must paste STEP 1 of docs/MASTER-PROMPT.md rev 7 verbatim (validated against docs/LANES.md section 6 guardrail 2) and record the applied text in a plan- note. Held at the head of the queue it starves the builder; see note queue-head-not-builder-work.\"}"
+    },
+    {
+      "id": 17,
+      "cycle_no": 5,
+      "ts": "2026-12-23T07:38:48Z",
+      "kind": "progress",
+      "subject": "cycle-5",
+      "body": "{\"agent\": \"hour-07\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 18,
+      "cycle_no": null,
+      "ts": "2026-12-23T07:38:59Z",
+      "kind": "error",
+      "subject": "m1-ingest-10k",
+      "body": "{\"status\": \"blocked\", \"summary\": \"Blocked on an input that does not exist yet, not failed. Needs 10,000 chunks of real text; a fresh clone has no corpus (data/, raw/, kb/ are gitignored and absent) and only this repo's 233 docs/*.md, which are the system's own prose. How many chunks those yield at the store's chunking is the question the researcher lane has been asked twice and has not answered. Released once first (attempts=1) and it came straight back at the head of the queue, which is what the blocked state is for. Unblocked by m1-corpus-supply: a corpus plus a measured chunk count.\"}"
+    },
+    {
+      "id": 19,
+      "cycle_no": null,
+      "ts": "2026-12-23T07:41:23Z",
+      "kind": "progress",
+      "subject": "m0-export-drop-guard",
+      "body": "{\"status\": \"done\", \"summary\": \"brain/export.py counts rows before writing: shrinking_tables() compares the snapshot already in the target directory against the store (soft-deleted rows included, since the snapshot omits them) and snapshot() raises SnapshotShrinks before makedirs unless allow_drop; 'brain export' prints the per-table delta on stderr and exits 5, --allow-drop writes. 8 tests in tests/test_brain_export_drop.py; pytest tests/ -q: 1449 passed, 6 skipped, 0 failed of 1455.\"}"
+    },
+    {
+      "id": 20,
+      "cycle_no": 5,
+      "ts": "2026-12-23T07:41:23Z",
+      "kind": "progress",
+      "subject": "cycle-5",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md\"}"
     }
   ]
 }

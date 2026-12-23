@@ -58,14 +58,14 @@
       "spec": "docs/MASTER-PROMPT.md revision 7 ends STEP 1 with 'python -m brain guard --strict' and the rc-3 refusal that exits 0. The repo copy is committed; the live cron prompt is not, so no scheduled hour runs the guard yet. Only a lane that actually holds the cron tool (or a person) can close this. Take the STEP 1 block verbatim from docs/MASTER-PROMPT.md revision 7, validate it against docs/LANES.md section 6 guardrail 2, apply it, and record the applied text in a plan- note. Do not change the guard's clock-hour test.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "blocked",
       "priority": 94,
       "attempts": 0,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "Blocked, not failed: docs/MASTER-PROMPT.md rev 7 carries the STEP 1 guard line and brain/guard.py is tested, but the live builder cron still has no guard, and this lane has no cron tool and may never edit a cron. A person or the master lane must paste STEP 1 of docs/MASTER-PROMPT.md rev 7 verbatim (validated against docs/LANES.md section 6 guardrail 2) and record the applied text in a plan- note. Held at the head of the queue it starves the builder; see note queue-head-not-builder-work.",
       "created_at": "2026-12-23T06:43:34Z",
-      "updated_at": "2026-12-23T06:43:34Z",
+      "updated_at": "2026-12-23T07:38:38Z",
       "deleted_at": null
     },
     {
@@ -92,14 +92,14 @@
       "spec": "Ingest 10k chunks into the addressed store. Prove identical bytes give one blob and a refs counter of 2. Record chunks/s and peak RSS.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "blocked",
       "priority": 80,
-      "attempts": 0,
+      "attempts": 2,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "Blocked on an input that does not exist yet, not failed. Needs 10,000 chunks of real text; a fresh clone has no corpus (data/, raw/, kb/ are gitignored and absent) and only this repo's 233 docs/*.md, which are the system's own prose. How many chunks those yield at the store's chunking is the question the researcher lane has been asked twice and has not answered. Released once first (attempts=1) and it came straight back at the head of the queue, which is what the blocked state is for. Unblocked by m1-corpus-supply: a corpus plus a measured chunk count.",
       "created_at": "2026-12-23T04:09:39Z",
-      "updated_at": "2026-12-23T04:09:39Z",
+      "updated_at": "2026-12-23T07:38:59Z",
       "deleted_at": null
     },
     {
@@ -109,14 +109,14 @@
       "spec": "On 2026-12-23 a 'brain export' rewrote cycles.json from 1 row to 0 and events.json from 3 to 1, and the commit message did not mention it (review-2026-12-23T05-49). Add a comparison in brain/export.py: before writing, load the snapshot already in the target directory, count rows per table, and if any table would shrink, refuse unless --allow-drop is passed; the CLI prints the per-table delta. Test: export a store with 2 cycles into a directory holding a snapshot with 3, assert exit 5 and no file written; then with --allow-drop, assert it writes and the printed delta names the table and both counts. Keep soft delete working - a soft-deleted row still counts as a row.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "done",
       "priority": 72,
-      "attempts": 0,
+      "attempts": 1,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "brain/export.py counts rows before writing: shrinking_tables() compares the snapshot already in the target directory against the store (soft-deleted rows included, since the snapshot omits them) and snapshot() raises SnapshotShrinks before makedirs unless allow_drop; 'brain export' prints the per-table delta on stderr and exits 5, --allow-drop writes. 8 tests in tests/test_brain_export_drop.py; pytest tests/ -q: 1449 passed, 6 skipped, 0 failed of 1455.",
       "created_at": "2026-12-23T06:43:34Z",
-      "updated_at": "2026-12-23T06:43:34Z",
+      "updated_at": "2026-12-23T07:41:23Z",
       "deleted_at": null
     },
     {
@@ -134,6 +134,23 @@
       "result": "",
       "created_at": "2026-12-23T04:09:39Z",
       "updated_at": "2026-12-23T04:09:39Z",
+      "deleted_at": null
+    },
+    {
+      "id": 15,
+      "slug": "m1-corpus-supply",
+      "title": "Measure the chunk supply, and say what a corpus must contain",
+      "spec": "m1-ingest-10k cannot start without a number: how many chunks does a realistic corpus yield at the store's chunking, and how many documents must harvest add? Measure it - run the store's chunker over the 233 docs/*.md and report chunks, unique chunks after hashing, mean bytes per chunk, and the document count that would be needed for 10,000 unique chunks, each with n and a 95% interval where a rate is quoted. Then name the corpus: if the 233 docs are not enough, say which source replaces them and whether this sandbox can reach it (the DuckDuckGo fetch is already recorded as blocked). Record the answer as a note and a metric so m1-ingest-10k can be unblocked with evidence rather than optimism.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 68,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T07:38:59Z",
+      "updated_at": "2026-12-23T07:38:59Z",
       "deleted_at": null
     },
     {
@@ -171,6 +188,23 @@
       "deleted_at": null
     },
     {
+      "id": 12,
+      "slug": "m0-seed-dead-ends",
+      "title": "Seed the approaches table with the dead ends the notes already hold",
+      "spec": "queue.escalate() and 'brain approach list' work (4fb13ca) but the approaches table is empty, so the handoff's 'Already tried on this task - do not repeat' section prints nothing for any task. Read the 16 notes in brain/state/notes.json and record every dead end they describe as an approach row with verdict 'failed': two clones closing cycle 2 on 2026-12-23 (lease is per store, not per branch - fixed by brain/guard.py); the DuckDuckGo fetch that is blocked in this sandbox; the tokenizers fallback being treated as required; the 'rule of three' label on a Clopper-Pearson number. Do not invent rows. Test: after seeding, 'python -m brain approach list' is non-empty and the handoff for a claimed task prints at least one dead end.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 45,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T07:38:35Z",
+      "updated_at": "2026-12-23T07:38:35Z",
+      "deleted_at": null
+    },
+    {
       "id": 11,
       "slug": "m0-metric-label",
       "title": "A metric must say which bound it quotes",
@@ -186,14 +220,48 @@
       "created_at": "2026-12-23T06:43:35Z",
       "updated_at": "2026-12-23T06:43:35Z",
       "deleted_at": null
+    },
+    {
+      "id": 13,
+      "slug": "m0-task-block-verb",
+      "title": "Reach the blocked state from the CLI",
+      "spec": "queue.complete() accepts status='blocked' and tasks.STATES includes 'blocked', but brain/cli.py has only 'done' and 'fail', so marking a task blocked - which is what a task that is somebody else's work needs - requires a python one-liner against the store. Add 'python -m brain task block --slug X --reason Y' that calls queue.complete(conn, slug, reason, 'blocked'), and make 'brain next'/'claim' skip blocked tasks (they already only select state='pending', so confirm it) . Test: task block exits 0, the task's state is blocked with the reason in result, 'brain next' no longer returns it, and a second block is idempotent. Do not add a delete verb - soft delete is the only removal.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 35,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T07:38:35Z",
+      "updated_at": "2026-12-23T07:38:35Z",
+      "deleted_at": null
+    },
+    {
+      "id": 14,
+      "slug": "m0-lane-neutral-rules",
+      "title": "The reader prompts call themselves the builder",
+      "spec": "docs/MASTER-PROMPT.md's 'RULES THAT DO NOT BEND' block contains 'Know which lane you are. You are the BUILDER: you own the branch and the store, and you never edit the crons.' The block is pasted verbatim into the reviewer, researcher and verifier prompts too (plan-2026-12-23T07-31, third hour running), so three lanes are told they are the builder - which is the one thing docs/LANES.md exists to prevent. The researcher has produced no research- file in three hours, and a lane that believes it may commit is one prompt edit away from a second pen. Fix: make the lane line a placeholder in the shared block, e.g. 'Know which lane you are: {{LANE}}. Only the builder owns the branch and the store; only the master owns the crons. If you are not the builder, do not commit.' Test: tests/test_brain_hour_guard.py's doc-pinning style - assert the block contains the placeholder and no unconditional 'You are the BUILDER' sentence inside the rules list.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 30,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T07:38:35Z",
+      "updated_at": "2026-12-23T07:38:35Z",
+      "deleted_at": null
     }
   ],
   "counts": {
-    "pending": 7,
+    "pending": 8,
     "active": 0,
-    "done": 4,
+    "done": 5,
     "failed": 0,
-    "blocked": 0,
-    "total": 11
+    "blocked": 2,
+    "total": 15
   }
 }

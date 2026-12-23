@@ -175,6 +175,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_export = sub.add_parser("export", help="write the JSON snapshot")
     p_export.add_argument("--dir", required=True)
+    p_export.add_argument("--allow-drop", dest="allow_drop", action="store_true",
+                          help="write even when a table in the target directory would shrink")
 
     p_serve = sub.add_parser("serve", help="run the JSON server")
     p_serve.add_argument("--host", default="127.0.0.1")
@@ -287,7 +289,18 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.command == "event":
             _print([dict(row) for row in db.events(conn, limit=50)])
         elif args.command == "export":
-            written = export.snapshot(conn, args.dir)
+            # Count before writing. A snapshot that loses rows imports cleanly and
+            # hands the next hour a store that is quietly short, so the delta is
+            # printed whether or not the write is allowed.
+            drops = export.shrinking_tables(conn, args.dir)
+            if drops:
+                print(export.describe_drops(drops), file=sys.stderr)
+                if not args.allow_drop:
+                    _print({"error": "export would shrink a table; "
+                                     "pass --allow-drop if the loss is intended",
+                            "drops": drops})
+                    return 5
+            written = export.snapshot(conn, args.dir, allow_drop=args.allow_drop)
             import os
             written["HANDOFF.md"] = export.write_handoff(
                 conn, os.path.join(args.dir, "HANDOFF.md"))
