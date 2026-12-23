@@ -190,6 +190,35 @@ a person can read them on a phone. The database file lives on Drive and never in
 git, because a committed database is a committed corpus that grows history by
 megabytes forever — the reason already written in `docs/DRIVE-SYNC.md`.
 
+### What the first scheduled hour taught us
+
+The loop ran at 04:33 on 2026-12-23, and it found a hole in revision 1 of this plan
+that no amount of reading the code would have found.
+
+**The snapshot could be written and not read.** `brain.db` is gitignored — correct,
+for the reason above — so a fresh clone has no store. There was no import path. The
+hour therefore ran at `cycle_no 0`, and the journal went from three entries to one.
+Nothing raised. The agent noticed part of it (it wrote in its own note that `brain`
+had no CLI verb to open or close a cycle) and reconstructed the tasks by hand from
+`tasks.json`.
+
+Three things follow, and all three are now in the code and in the prompt:
+
+1. **`python -m brain import --dir brain/state` is step one of every hour**, and
+   `snapshot.json` carries the row counts and a sha256 per file so a short import is
+   visible rather than silent. The hour stops if the counts disagree.
+2. **`cycle begin` / `cycle end` are CLI verbs.** A record that exists only as a
+   Python function does not exist for a shell-driven hour.
+3. **The snapshot is the state and the database is a cache of it.** That is the
+   only framing in which ignoring `*.db` is safe, so it is now the stated one.
+
+Two smaller findings, both prompt fixes rather than code: the hour committed as
+`Vrusha Hourly Builder` because a fresh sandbox has no git identity, and it bundled
+a `vrusha/doctor.py` fix into a commit that claimed to be about the goal. The
+`doctor` fix itself was correct — `tokenizers` is an optional extra whose own
+consequence line says the pure-python BPE is a working fallback — but a commit that
+mixes concerns cannot be reverted without losing the good part.
+
 ---
 
 ## Part 7 — What would make this plan wrong

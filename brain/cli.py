@@ -4,7 +4,10 @@ Every command is one verb and prints something a person or an agent can act on.
 There is no command that deletes, on purpose.
 
     python -m brain init                      create the store
+    python -m brain import --dir brain/state   rebuild the store from a snapshot
     python -m brain status                    where we are
+    python -m brain cycle begin --agent hour-05
+    python -m brain cycle end --cycle-no 5 --summary "…"
     python -m brain handoff                   what the next hour needs, as markdown
     python -m brain next                      what would be claimed
     python -m brain claim --agent hour-05     claim it
@@ -54,6 +57,21 @@ def build_parser() -> argparse.ArgumentParser:
     g_set = goal_sub.add_parser("set")
     g_set.add_argument("--text", required=True)
     goal_sub.add_parser("show")
+
+    p_import = sub.add_parser("import", help="rebuild the store from a snapshot")
+    p_import.add_argument("--dir", required=True, action="append",
+                          help="snapshot folder; repeat to import oldest first")
+
+    p_cycle = sub.add_parser("cycle", help="open and close an hour")
+    cycle_sub = p_cycle.add_subparsers(dest="action", required=True)
+    c_begin = cycle_sub.add_parser("begin")
+    c_begin.add_argument("--agent", required=True)
+    c_end = cycle_sub.add_parser("end")
+    c_end.add_argument("--cycle-no", dest="cycle_no", type=int, required=True)
+    c_end.add_argument("--status", default="done",
+                       choices=["done", "failed", "abandoned"])
+    c_end.add_argument("--summary", default="")
+    cycle_sub.add_parser("show")
 
     p_status = sub.add_parser("status", help="counts, goal, last cycle")
     p_status.add_argument("--json", action="store_true")
@@ -155,6 +173,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             _print({"created": args.db or db.DEFAULT_PATH, **db.summary(conn)})
         elif args.command == "status":
             _print(db.summary(conn) if args.json else _status_text(conn))
+        elif args.command == "import":
+            # Oldest first: a later snapshot wins the natural-key check, so the
+            # newest state is the one left in place.
+            _print(export.restore(conn, *args.dir))
+        elif args.command == "cycle" and args.action == "begin":
+            _print(cycle.begin(conn, args.agent))
+        elif args.command == "cycle" and args.action == "end":
+            _print(cycle.end(conn, args.cycle_no, args.status, args.summary))
+        elif args.command == "cycle":
+            _print(cycle.current(conn) or {"cycle": None, "note": "no cycle yet"})
         elif args.command == "handoff":
             bundle = cycle.handoff(conn, cycles=args.cycles)
             _print(bundle if args.json else cycle.render_handoff(bundle))

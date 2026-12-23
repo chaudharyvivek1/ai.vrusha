@@ -5,13 +5,19 @@ it needs has to be on disk and in git, in a shape that survives a fresh sandbox.
 That is `brain/`.
 
 ```bash
+python -m brain import --dir brain/state   # rebuild the store from the committed snapshot
 python -m brain status      # where we are
 python -m brain handoff     # what the next hour needs, as markdown
+python -m brain cycle begin --agent hour-05
 python -m brain next        # what would be claimed
 python -m brain claim --agent hour-05
 python -m brain done --slug m0-first-cycle --summary "committed the snapshot"
+python -m brain cycle end --cycle-no 5 --summary "one line for this hour"
 python -m brain export --dir brain/state
 ```
+
+`brain.db` is gitignored, so a fresh clone has no database. **`import` is not
+optional — it is step one of every hour.**
 
 ---
 
@@ -24,8 +30,17 @@ python -m brain export --dir brain/state
 | an address is never re-pointed | `db.put_address` raises `AddressConflict` | `test_an_address_pointed_at_different_bytes_raises` |
 | a dead hour cannot hold a task | `queue.claim` expires leases | `test_an_expired_lease_is_released_to_the_next_hour` |
 | every number carries its interval | `metrics.n`, `ci_low`, `ci_high` are columns | `test_a_metric_needs_both_interval_ends` |
+| **the snapshot reads back** | `export.import_snapshot`, and `export` writes full history | `test_a_snapshot_round_trips_into_an_empty_store` |
 
 A property with no test is a comment, so each one has one.
+
+**The sixth property is the one that was missing first.** Revision 1 could write a
+snapshot and not read one. The first scheduled hour cloned the branch, found no
+`brain.db` — correctly, it is ignored — and had no way to rebuild it: `cycle_no`
+went from 1 to 0 and three journal entries became one. Nothing raised, because
+"write a snapshot" and "read a snapshot" are two promises. `import_snapshot()` is
+the second half, and `snapshot.json` is the manifest that makes a short import
+visible instead of silent.
 
 ---
 
@@ -34,7 +49,11 @@ A property with no test is a comment, so each one has one.
 ```
    git pull ai-dev                     the code and the committed state
         |
+   python -m brain import --dir …      rebuild brain.db from that snapshot
+        |                             (check the counts against snapshot.json)
    python -m brain handoff             what the last hours learned
+        |
+   python -m brain cycle begin         the record that this hour existed
         |
    python -m brain claim --agent …     one task, leased for the hour
         |
@@ -43,8 +62,9 @@ A property with no test is a comment, so each one has one.
    python -m brain done --slug …       the result, recorded
    python -m brain note add …          what the next hour needs to know
    python -m brain metric add …        any number, with its n and its interval
+   python -m brain cycle end           never left running
         |
-   python -m brain export --dir …      JSON snapshot + HANDOFF.md
+   python -m brain export --dir …      JSON snapshot + manifest + HANDOFF.md
         |
    git commit && git push ai-dev       the state survives the sandbox
         |
@@ -84,11 +104,21 @@ default for a store with no password is *not reachable*.
 
 | file | in git | on Drive | why |
 |---|---|---|---|
-| `brain/state/*.json` | **yes** | **yes** | small, diffable, readable without SQLite |
+| `brain/state/*.json` | **yes** | **yes** | small, diffable, readable without SQLite — and now replayable |
+| `brain/state/snapshot.json` | **yes** | **yes** | the manifest: row counts and a sha256 per file |
 | `brain/state/HANDOFF.md` | **yes** | **yes** | the file the next hour reads first |
-| `brain/state/brain.db` | no — `*.db` is ignored | **yes** | a committed database is a committed corpus that grows history forever |
+| `brain/state/brain.db` | no — `*.db` is ignored | **yes, once a day** | a committed database is a committed corpus that grows history forever |
 | `model/checkpoints/*` | no | **yes** | gigabytes, and a checkpoint is reproducible from a seed |
 | corpus and chunks | no | **yes** | licence of every stored document travels with it |
+
+**The snapshot is the state, and the database is a cache of it.** That is what
+makes `brain.db` safe to ignore in git: nothing lives only there. The manifest in
+`snapshot.json` is what proves it — a snapshot whose `counts` disagree with the
+store is one that will import short, and the prompt stops the hour when it does.
+
+The database goes to Drive once a day rather than hourly: fourteen copies of the
+same 86 KB file a day is a folder full of revisions of one file, and the log is
+`04-state/`, not `05-db/`.
 
 This is the rule already in `docs/DRIVE-SYNC.md`, applied to the brain: **the
 database is built, not committed.**
@@ -163,11 +193,15 @@ Four rules, and they are enough:
 
 ```bash
 # the hour
+python -m brain import --dir brain/state    # rebuild the store first, always
 python -m brain handoff
+python -m brain cycle begin --agent hour-05
 python -m brain claim --agent hour-05 --lease 3600
 python -m brain done --slug m2-tokenizer --summary "vocab 8192, round-trip exact"
 python -m brain fail --slug m2-tokenizer --error "tokenizers not installed"
 python -m brain release --slug m2-tokenizer --reason "ran out of the hour"
+python -m brain cycle end --cycle-no 5 --status done --summary "one line"
+python -m brain cycle show
 
 # the queue
 python -m brain task add --slug x --title "…" --priority 80
