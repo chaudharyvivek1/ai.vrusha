@@ -42,6 +42,33 @@ STATES = ("pending", "active", "done", "failed", "blocked", "backlog")
 #: a promise nobody keeps.
 WIP_CAP = 12
 
+#: The closed set of task levels — how much of the AI a task needs to exist for,
+#: L1 the smallest. Closed like `STATES` and for the same reason: a field with no
+#: reader and no validator drifts, and this one did. `brain/state/tasks.json` held
+#: six of forty rows whose level was `2`, `3` or `m0` — the first two a bare digit
+#: a caller typed without the `L`, the last a slug prefix pasted into the level
+#: slot — because `--level` was stored as an unvalidated string.
+LEVELS = ("L1", "L2", "L3", "L4")
+
+
+def normalise_level(level: str) -> str:
+    """Return `level` as one of `LEVELS`, or refuse it naming the value given.
+
+    A bare digit is a `L` the caller did not type, so `2` means `L2` and is
+    normalised. Nothing else is guessed: `m0` is a slug prefix, not a level, and
+    picking L2 or L3 for it would be inventing a fact about the task. The repair
+    of a row already holding one of those has to read that task's spec.
+    """
+    text = (level or "").strip()
+    if text in LEVELS:
+        return text
+    if text in {"1", "2", "3", "4"}:
+        return f"L{text}"
+    raise ValueError(
+        f"level {level!r} is not one of {', '.join(LEVELS)}; "
+        f"a bare digit is normalised ('2' -> 'L2'), anything else is refused"
+    )
+
 
 def add_task(conn: sqlite3.Connection, slug: str, title: str, spec: str = "",
              level: str = "L3", parent_slug: Optional[str] = None,
@@ -56,6 +83,7 @@ def add_task(conn: sqlite3.Connection, slug: str, title: str, spec: str = "",
         return existing
     if not 0 <= priority <= 100:
         raise ValueError(f"priority {priority} is outside 0..100")
+    level = normalise_level(level)
     now = db.utcnow()
     # A bounded working set: land in `pending` while there is room, otherwise wait
     # in `backlog` where it is still recorded, still visible, and still ordered.
