@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 8,
+      "cycle_no": 8,
+      "agent": "hour-10",
+      "started_at": "2026-12-23T10:38:08Z",
+      "ended_at": "2026-12-23T10:39:01Z",
+      "status": "abandoned",
+      "summary": "p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way",
+      "deleted_at": null
+    },
+    {
       "id": 7,
       "cycle_no": 7,
       "agent": "hour-09",

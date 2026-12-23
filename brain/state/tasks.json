@@ -26,12 +26,12 @@
       "parent_slug": null,
       "state": "pending",
       "priority": 100,
-      "attempts": 0,
+      "attempts": 1,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "stopped at the dataset question, 10:56Z: the full SciFact judged set is not on this pod and the four endpoints tried say why (ukp SSL rc=35, hf 404, zenodo 404, allenai tree has no qrels). No nDCG@10 recorded - a 5-document number would be a subset number wearing a full-set label. Safe state: tree unchanged at d9fb05f, escalation recorded with the next approach.",
       "created_at": "2026-12-23T09:56:00Z",
-      "updated_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T10:39:01Z",
       "deleted_at": null
     },
     {
@@ -460,6 +460,23 @@
       "deleted_at": null
     },
     {
+      "id": 35,
+      "slug": "p0-tokenizer-corpus-pin",
+      "title": "Pin the tokenizer training corpus by content hash so its fertility number names its tree",
+      "spec": "scripts/train_tokenizer.py globs the live repo for its training corpus, so the 2.7654 tokens-per-word fertility recorded in cycle 6 cannot be reproduced from commit 4f5f0fa (review-2026-12-23T09-50.md, verdict MINOR). Compute a sha256 over the sorted (path, size, bytes) of the training split, print it, and assert it in tests/test_tokenizer_bpe.py, so a number is attached to a fixed byte set. Keep the hash-split so the held-out set stays identical on every machine.",
+      "level": "2",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 45,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T10:38:56Z",
+      "updated_at": "2026-12-23T10:38:56Z",
+      "deleted_at": null
+    },
+    {
       "id": 11,
       "slug": "m0-metric-label",
       "title": "A metric must say which bound it quotes",
@@ -474,6 +491,40 @@
       "result": "",
       "created_at": "2026-12-23T06:43:35Z",
       "updated_at": "2026-12-23T06:43:35Z",
+      "deleted_at": null
+    },
+    {
+      "id": 36,
+      "slug": "m0-commit-inside-cycle",
+      "title": "Land each hour's commits inside the cycle that produced them",
+      "spec": "triage-2026-12-23T10-15.md measured that 0 of 29 commits on ai-dev land inside a cycle window: work is committed after its cycle is closed. Decide and document the order (export then commit, inside the cycle) so the next hour's guard never has to refuse a stale snapshot, and pin the order with a test on brain/cycle.py or the runbook.",
+      "level": "3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 40,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T10:38:56Z",
+      "updated_at": "2026-12-23T10:38:56Z",
+      "deleted_at": null
+    },
+    {
+      "id": 37,
+      "slug": "m0-test-tmp-path",
+      "title": "Use tmp_path, not a fixed /tmp/x, in the searxng backend test",
+      "spec": "tests/test_harvest_search.py::test_searxng_backend_parses_the_json_api calls _cfg('/tmp/x'); ensure_dirs does os.makedirs('/tmp/x', exist_ok=True), which raises FileExistsError when /tmp/x exists as a file, so the test's result depends on unrelated state. Take pytest's tmp_path fixture in _cfg and every caller, and add a case that pre-creates the path as a file to pin the behaviour. Measured this cycle: 1 failed / 1479 passed with /tmp/x present as a file, 1480 passed / 8 skipped after rm.",
+      "level": "3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 40,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T10:42:04Z",
+      "updated_at": "2026-12-23T10:42:04Z",
       "deleted_at": null
     },
     {
@@ -585,7 +636,7 @@
     "done": 7,
     "failed": 0,
     "blocked": 1,
-    "backlog": 14,
-    "total": 34
+    "backlog": 17,
+    "total": 37
   }
 }

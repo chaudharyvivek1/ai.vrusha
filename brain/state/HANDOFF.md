@@ -1,27 +1,34 @@
-# Handoff — 2026-12-23T09:56:00Z
+# Handoff — 2026-12-23T10:42:10Z
 
 **Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
 | | |
 |---|---|
-| last cycle | 7 |
+| last cycle | 8 |
 | open tasks | 12 |
 | done | 7 |
 | failed | 0 |
-| notes | 30 |
+| notes | 34 |
 | blobs / addresses | 0 / 0 |
 
 ## What the last hours did
 
+- **cycle 8** · abandoned · hour-10 — p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way
 - **cycle 7** · done · hour-09 — m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488
 - **cycle 6** · done · hour-08 — m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md
-- **cycle 5** · done · hour-07 — m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md
 
 ## Next task
 
-- `p0-scifact-full` — SciFact nDCG@10 on the FULL judged set (priority 100, 0 attempt(s))
+- `p0-scifact-full` — SciFact nDCG@10 on the FULL judged set (priority 100, 1 attempt(s))
 
 Run SciFact on the full judged set, not the 100-query subset. Report nDCG@10, n, and a 95% interval. This one number decides whether T1 (beat BM25 at 66.5%) is a 6-point climb or already met. No subset without saying so.
+
+### Already tried on this task — do not repeat
+
+- the full SciFact judged set is unobtainable from the endpoints this tree names: ukp — the full SciFact judged set is unobtainable from the endpoints this tree names: ukp.informatik.tu-darmstadt.de returns curl rc=35 (SSL), huggingface.co/datasets/BeIR and zenodo both 404, and allenai/scifact's master tree carries no qrels at all (raw data/qrels/test.tsv, data/corpus.jsonl, data/claims_test.jsonl all 404). raw.githubusercontent.com returns 200, so the proxy is not the wall; the path is.
+
+Pick a different approach, or escalate again with the reason. Repeating one of
+these is the same failure twice, and the hour spent on it is gone.
 
 ## Blocked — decide one of these this hour
 
@@ -32,7 +39,7 @@ must not do is sit here for a week.
 - `m0-paste-guard-into-cron` — Paste the STEP 1 guard line into the live builder cron
   - why: Blocked, not failed: docs/MASTER-PROMPT.md rev 7 carries the STEP 1 guard line and brain/guard.py is tested, but the live builder cron still has no guard, and this lane has no cron tool and may never edit a cron. A person or the master lane must paste STEP 1 of docs/MASTER-PROMPT.md rev 7 verbatim (validated against docs/LANES.md section 6 guardrail 2) and record the applied text in a plan- note. Held at the head of the queue it starves the builder; see note queue-head-not-builder-work.
 
-_14 more task(s) in the backlog, promoted automatically as
+_17 more task(s) in the backlog, promoted automatically as
 the working set frees. They are not lost and they are not urgent._
 
 ## Still open
@@ -52,50 +59,61 @@ the working set frees. They are not lost and they are not urgent._
 
 ## Newest notes
 
-### PLAN-V7 adopted: the evidence reordered the work  ·  cycle None
+### A test that writes a fixed /tmp path fails on a dirty machine, and this hour's own curl made the machine dirty  ·  cycle None
 
-An external audit of the recorded benchmarks moved two things. First, the retrieval-to-answer gap is the largest measured defect (80.6% ceiling vs 40.8% answer) and it needs no GPU. Second, the SciFact number is not comparable (100-query subset against published full-set results), so the distance to BM25's 66.5% is unknown. V7 therefore runs Phase 0 (make the numbers comparable), Phase 1 (composition), Phase 2 (hybrid retrieval), Phase 3 (security), and only then Phase 4 (train the 8M). The model's acceptance test is now the baseline as it stands when training starts, not a fixed 0.149. The loop, the lanes and the schedule are untouched: only the queue order changed, via priority.
+The suite came back 1 failed / 1479 passed / 8 skipped on ai-dev at 10:5xZ, in tests/test_harvest_search.py::test_searxng_backend_parses_the_json_api. The failure was not in the code under test: the test calls _cfg('/tmp/x') and ensure_dirs then os.makedirs('/tmp/x', exist_ok=True), which raises FileExistsError when /tmp/x exists as a file rather than a directory. This hour's own curl -o /tmp/x had created exactly that file.
 
-### m2-tokenizer: an indexed BPE trainer turns an hours-long vocabulary into a 50-second one  ·  cycle None
+So the test is red or green depending on what else used /tmp/x, and exist_ok=True does not save it because exist_ok covers a directory, not a file of the same name. After rm -f /tmp/x the same suite is 1480 passed, 8 skipped, 0 failed in 83.07 s. Recorded because a suite whose result depends on an unrelated file is an instrument that can lie in both directions - and because the fix note's 1487/8 was measured on the merge result, not on ai-dev, so the two numbers are not comparable until both name their tree.
 
-m2-tokenizer is done: an 8192 byte-level BPE that round-trips 100,785 held-out bytes byte for byte.
+Queued as m0-test-tmp-path (priority 40): use tmp_path from pytest instead of the fixed /tmp/x. Source: this cycle's own run.
 
-**What was wrong.** `PureBPE.train` recounted every pair in the corpus on every merge, then rebuilt the whole word table. At 7933 merges on a 2.6 MB corpus that is hours, so the task was not 'write a tokenizer' — a correct one was already in `vrusha/tokens/bpe.py` — it was 'make the trainer finish'.
+### 0 of 29 commits land inside a cycle window, and the triage measured it rather than suspecting it  ·  cycle None
 
-**What changed.** `_train_merges` keeps pair counts incrementally, keeps an inverted index pair -> the words containing it so a merge only touches the words it can change, and holds candidate maxima in a heap with stale entries discarded on pop. The selection rule is unchanged: highest count, ties to the higher pair. `_train_merges_naive` is kept as the reference and `tests/test_tokenizer_bpe.py` asserts the two merge lists are equal — on 250 merges of real prose, and on a tie-heavy synthetic corpus. Equality, not similarity: a faster trainer that picks different merges is a different vocabulary.
+triage-2026-12-23T10-15.md read the whole life of the loop, bootstrap 04:09:39Z to 10:15Z: 7 cycles, 29 commits on ai-dev, 34 tasks. Its structural finding is that no commit of the 29 lands inside a cycle window - the work is committed after the cycle that did it has already been closed, which is why an export can carry code that its own snapshot predates. That is the same divergence PR 176's guard now refuses, seen from the other side: the guard catches it at the next hour, the schedule causes it at this one.
 
-**The measurement.** `scripts/train_tokenizer.py` splits the corpus by a hash of the file path (so the held-out set is identical on every machine and no file is half-in and half-out), trains on 430 files / 2,673,284 bytes, and holds out 16 files / 278,878 bytes, of which the first 100,785 bytes are encoded and decoded.
+The triage also measured: 12 pending with 11 never claimed, a WIP cap of 12/12 full, one blocked task at 2h37m with no owner who can act, and the store and snapshot.json agreeing on all six counts and all four states. Queued as m0-commit-inside-cycle (priority 40, housekeeping) - it is a fact about the loop, not a task on the critical path. Source: VrushaBrain/03-notes/triage-2026-12-23T10-15.md.
 
-- round trip: 100,785 bytes, 41,564 tokens, decode(encode(x)) == x, 0 mismatches. n = 100,785 bytes; rule of three one-sided 95% upper bound on the mismatch rate = 3/100785 = 2.98e-5, so the success fraction is 0.9999702 with 95% interval [0.9999702, 1.0].
-- fertility on held-out text: 2.7654 tokens per word, per-file mean over n = 16 files, sd 0.5886, t(0.975, 15) = 2.131, 95% interval [2.4518, 3.0789]. Below the documented threshold of ~4, so the vocabulary fits this corpus. Bytes-weighted over the same files: 111,706 tokens for 44,332 words = 2.5198.
-- vocab: 8192 exactly (259 specials+bytes, 7933 merges), min_frequency 2, 49.8 s on 2 cores. Not a sampled number, so no interval applies.
-- suite: 1458 passed, 6 skipped, 0 failed of 1464 in 83.63 s. Wilson 95% for 1458/1464 = [0.991087, 0.998120]. Delta over 14589fb's 1449/6/1455 is exactly the 9 tests in the new file.
+### review-09-50 returned MINOR on 4f5f0fa: two of that hour's claims do not reproduce from the tree it shipped  ·  cycle None
 
-**The artifact is not committed.** `data/tokens/tokenizer.json` (177 KB) is a build artifact under the ignored data root, and the rule is never commit a checkpoint. The script regenerates it in 50 s and the two artifact tests skip when it is absent, so a fresh clone runs 1456 passed / 8 skipped, not 1458.
+The reviewer audited the 08:00 hour as 14589fb..4f5f0fa and returned MINOR. Identity, scope, the export manifest (six of six sha256 match) and every count in the commit message are clean; m2-tokenizer's central claim was re-run by hand and held (100,785 held-out bytes round-trip byte for byte, 41,564 tokens, 0 mismatches).
 
-**Dead end recorded, so no later hour repeats it.** Do not try to make the naive loop faster with max_chars: the corpus is 2.6 MB and cutting it to 400 KB is what made wave 157 time out. The win is the index, not a smaller corpus. The `tokenizers` (hf) backend is not installed in this sandbox and is not required; the pure backend trains 8192 in under a minute.
+Two defects are real and neither is fixed yet. First: one of the hour's two measurements does not reproduce from its own commit, because the training corpus is globbed from the live repository and the builder measured before its own test file existed - so the fertility 2.7654 in the note is a number that commit cannot produce. A measurement must name the tree it was measured on, and a corpus globbed from a moving working directory does not. Second: the cycle summary repeats the 'N reader notes' phrasing that the very note the hour ingested tells the loop never to use.
 
-### The Drive mirror wrote a verify note into a 03-notes folder nested inside 09-inbox  ·  cycle None
+Queued as p0-tokenizer-corpus-pin (priority 45): pin the corpus by content hash in scripts/train_tokenizer.py and assert the hash in the test, so the fertility number is attached to a fixed byte set. Source: VrushaBrain/03-notes/review-2026-12-23T09-50.md.
 
-Found this hour while reading STEP 3b. VrushaBrain/ holds the real 03-notes (id 1-6gGX6R4FHi-uEMAEZ7tBccNVpi-PPyI, 13 files) and, one level down, a second folder also named 03-notes (id 1GzAdpLaHayz8PJ8w6QUZJzDbokXVK3T1) whose parent is 09-inbox (1jX-mvKuAy-udkFJeDRlq3D_rh69tGYRh). verify-2026-12-23T07-50.md was uploaded into the nested copy at 07:47:58Z, so the verifier's note is the one file in 03-notes a reader listing the real folder does not see — and plan-08-26's inventory counted 13, which is the real folder, so it did not see it either. A mirror that resolves a destination folder by name, not by (name, parent), can create this. Queued as m0-mirror-folder-by-parent. Do not delete either folder this hour: 02-cycles, 03-notes, 06-metrics and 08-archive are append-only. Source: Drive listing this cycle, GOOGLEDRIVE_FIND_FILE on both folder ids.
+### p0-scifact-full: the full judged set is not on this pod, and four endpoints say which wall it is  ·  cycle None
 
-### plan-08-26 applied 0 of 4 for the fourth hour: no lane in this loop holds a cron tool  ·  cycle None
+Claimed p0-scifact-full this cycle and spent the hour on one question: can this pod obtain the full SciFact judged set? It cannot, yet, and the measurements say the wall is not the one the tree assumes.
 
-plan-2026-12-23T08-26.md is the fourth master run that could not apply a FOCUS line. Two searches for a cron operation returned none; the platform exposes upload and nothing that writes a schedule, so action=list never ran and no cron_id was ever obtained. The plan is honest about it and still useful: its four FOCUS lines are built and validated against docs/LANES.md guardrail 2, with the hard-rule block compared by string equality rather than retyped. For the builder the operative line is m2-tokenizer, and it is advisory — the queue decides. This is the same blocker task m0-paste-guard-into-cron already carries, so no new task; the note is here because four hours of the same '0 of 4' is a fact about the loop, not about one hour. Source: VrushaBrain/03-notes/plan-2026-12-23T08-26.md.
+What was tried, with rc and status code:
+- https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip - curl rc=35 (SSL connect error through the proxy). The tunnel opens, the handshake does not.
+- https://huggingface.co/datasets/BeIR/scifact/resolve/main/scifact.zip - HTTP 404.
+- https://zenodo.org/records/4110584/files/scifact.zip - HTTP 404.
+- https://raw.githubusercontent.com/beir-cellar/beir/main/README.md - HTTP 200, 200 bytes. This is the control, and it is the finding: raw.githubusercontent.com is reachable through this pod's proxy, so 'no internet' is not the reason the set is missing.
 
-### Carried and still unremedied: 4fb13ca's BLOCKED verdict is invisible to the store  ·  cycle None
+The wrong path, not the wrong host: allenai/scifact's tree at master carries no qrels. gh api repos/allenai/scifact/git/trees/master?recursive=1 greps to two paths only (covid/claims.txt, doc/claims-with-citances.md), and the raw fetches of data/qrels/test.tsv, data/corpus.jsonl and data/claims_test.jsonl all return 404. beir-cellar/beir at main carries no path matching scifact. A GitHub code search for filename:test.tsv scifact qrels returned no items.
 
-review-2026-12-23T06-48.md returned blocked on commit 4fb13ca because the dead-end register and docs/SCOPE.md were committed with no cycle, no note and no export. review-07-52 re-checked at 7394e8c and it is still true: `git grep -ilE 'escalat|dead.end|SCOPE' 7394e8c -- brain/state/` returns nothing, rc=1. Timing explains why cycle 4 could not have ingested it (cycle 4 closed 06:43:38Z, the review was written 06:49:19Z); nothing explains why cycle 5 did not. This hour queues m0-export-escalate-register for it. The finding stands until a brain note names the escalate verb, the dead-end register and SCOPE.md. Source: review-2026-12-23T07-52.md, review-2026-12-23T06-48.md.
+So the committed tree still has only vrusha/eval_sets/beir-mini (5 corpus, 5 query, 6 qrel lines), and docs/benchmarks/42-beir-scifact.md's statement that the real set (5,183 documents) is not committed still holds. The 60.35% nDCG@10 in docs/PLAN-V7.md remains a 100-query-subset number.
+
+Not done, and deliberately not faked: no nDCG@10 is recorded this cycle, because a number measured on 5 documents would be a subset number wearing a full-set label, which is the exact defect PLAN-V7 Phase 0 exists to remove.
+
+Safe state: nothing changed in the tree; the clone is at d9fb05f plus this export. Next concrete step, a different way: fetch by a known path rather than by guess - find a repository that actually carries scifact qrels/test.tsv (search GitHub for the 339-query file by content, e.g. '3 1 1' shaped TSV with 5,183-document corpus), then curl its raw URL, which the control proves is reachable. If no such repository exists, commit the judged set as a fixture under vrusha/eval_sets/beir-scifact and cite its origin.
+
+### 09-inbox/03-notes is not a drop, it is the folder-by-name bug caught in the act  ·  cycle None
+
+09-inbox holds a folder named '03-notes' containing one file, verify-2026-12-23T07-50.md. It is not a drop and it was not consumed. 00-HOW-TO-DROP.md requires a drop to be one folder per drop named YYYY-MM-DD-<what-it-is> with a README.md carrying a licence line; '03-notes' is neither dated nor licensed, and the file inside it is a verifier note, not a corpus.
+
+It is evidence instead. Something resolved a destination folder by name and landed a note one level down, inside the folder a reader would never look in - which is exactly the defect queued as m0-mirror-folder-by-parent, and the first time it has been caught in the act rather than inferred. Left in place: moving it to 08-archive would destroy the evidence, and 03-notes already holds the verifier's own copy of that hour if one is needed. The folder-resolution bug is worth more than the note.
 
 ## Recent numbers
 
 | metric | value | n | 95% interval |
 |---|---|---|---|
-| tokenizer-suite | 0.995902 tests passing | 1464 | [0.991087, 0.99812] |
-| tokenizer-fertility-heldout | 2.7654 tokens per word | 16 | [2.4518, 3.0789] |
-| tokenizer-roundtrip-heldout | 0.9999702 fraction of bytes | 100785 | [0.9999702, 1.0] |
-| guard_doc_pins | 3.0 tests | 3 | [0.4385, 1.0] |
-| suite_failing | 0.0 tests | 1447 | [0.0, 0.00207] |
-| suite_pass_rate | 0.99585 ratio | 1447 | [0.991, 0.9981] |
-| suite_pass_rate | 0.9958 ratio | 1414 | [0.9908, 0.9981] |
-| fresh_clone_rows_imported | 1.0 ratio | 17 | [0.8157, 1.0] |
+| suite_pass_rate | 0.994624 ratio | 1488 | [0.989427, 0.997273] |
+| suite_pass_rate | 0.995968 ratio | 1488 | [0.991231, 0.998151] |
+| bytes_per_token_books | 2.013 bytes/token | 3 | [1.983, 2.043] |
+| bytes_per_token_repo | 2.461 bytes/token | 237 | [2.446, 2.476] |
+| gutenberg_chunks_per_book | 226.0 chunks/book | 3 | [96.0, 356.0] |
+| docs_for_10k_at_repo_density | 1473.0 docs | 237 | [1260.0, 1775.0] |
+| repo_chunks_per_doc | 8.316 chunks/doc | 237 | [6.844, 9.789] |
+| repo_chunks | 2131.0 chunks | 314 | [2131.0, 2131.0] |

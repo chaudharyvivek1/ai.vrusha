@@ -207,6 +207,30 @@
       "kind": "progress",
       "subject": "cycle-7",
       "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488\"}"
+    },
+    {
+      "id": 27,
+      "cycle_no": 8,
+      "ts": "2026-12-23T10:38:08Z",
+      "kind": "progress",
+      "subject": "cycle-8",
+      "body": "{\"agent\": \"hour-10\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 28,
+      "cycle_no": null,
+      "ts": "2026-12-23T10:38:47Z",
+      "kind": "decision",
+      "subject": "p0-scifact-full",
+      "body": "{\"escalated\": \"the full SciFact judged set is unobtainable from the endpoints this tree names: ukp.informatik.tu-darmstadt.de returns curl rc=35 (SSL), huggingface.co/datasets/BeIR and zenodo both 404, and allenai/scifact's master tree carries no qrels at all (raw data/qrels/test.tsv, data/corpus.jsonl, data/claims_test.jsonl all 404). raw.githubusercontent.com returns 200, so the proxy is not the wall; the path is.\", \"next\": \"resolve a reachable mirror by path instead of guessing: locate a repository that actually carries scifact's qrels/test.tsv plus its 5,183-document corpus, fetch that raw URL (raw.githubusercontent.com is measured reachable at HTTP 200), and only then run the benchmark; if no such repository exists, commit the judged set as a fixture under vrusha/eval_sets/beir-scifact with its origin recorded\"}"
+    },
+    {
+      "id": 29,
+      "cycle_no": 8,
+      "ts": "2026-12-23T10:39:01Z",
+      "kind": "progress",
+      "subject": "cycle-8",
+      "body": "{\"event\": \"end\", \"status\": \"abandoned\", \"summary\": \"p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way\"}"
     }
   ]
 }

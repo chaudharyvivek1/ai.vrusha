@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 7,
+  "cycle_no": 8,
   "last_cycle": {
-    "id": 7,
-    "cycle_no": 7,
-    "agent": "hour-09",
-    "started_at": "2026-12-23T09:39:12Z",
-    "ended_at": "2026-12-23T09:43:51Z",
-    "status": "done",
-    "summary": "m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488",
+    "id": 8,
+    "cycle_no": 8,
+    "agent": "hour-10",
+    "started_at": "2026-12-23T10:38:08Z",
+    "ended_at": "2026-12-23T10:39:01Z",
+    "status": "abandoned",
+    "summary": "p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way",
     "deleted_at": null
   },
   "tasks_open": 12,
   "tasks_done": 7,
   "tasks_failed": 0,
-  "notes": 30,
+  "notes": 34,
   "blobs": 0,
   "addresses": 0,
-  "events": 26,
-  "generated_at": "2026-12-23T09:56:00Z"
+  "events": 29,
+  "generated_at": "2026-12-23T10:42:10Z"
 }
