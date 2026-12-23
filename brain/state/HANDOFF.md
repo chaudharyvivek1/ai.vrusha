@@ -1,4 +1,4 @@
-# Handoff — 2026-12-23T15:41:49Z
+# Handoff — 2026-12-23T15:43:21Z
 
 **Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
