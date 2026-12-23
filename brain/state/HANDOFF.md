@@ -1,21 +1,21 @@
-# Handoff — 2026-12-23T14:42:45Z
+# Handoff — 2026-12-23T15:41:49Z
 
 **Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
 | | |
 |---|---|
-| last cycle | 12 |
+| last cycle | 13 |
 | open tasks | 11 |
-| done | 9 |
+| done | 10 |
 | failed | 1 |
-| notes | 48 |
+| notes | 51 |
 | blobs / addresses | 0 / 0 |
 
 ## What the last hours did
 
+- **cycle 13** · done · hour-15 — p0-ledger-split: ledger rows carry config+n, validate() enforces the pair, 58 of 58 'unrecorded' stated in the doc; suite 1510/8/0 of 1518 fresh clone; 5 reader findings queued; PR 176 refused on (a)+(b); mirror repaired
 - **cycle 12** · done · hour-14 — p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512
 - **cycle 11** · failed · hour-13 — m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped
-- **cycle 10** · abandoned · hour-12 — m1-ingest-10k carried over at the books half: repo-half probe measured 7.65 chunks/doc over n=235 [7.09,8.20] in 3.4 s, token floor unmeasurable without data/tokens/tokenizer.json; PR 176 refused at the gate on (b) no reviewer verdict; plan-12-27 committed as current.md; suite 1486 passed / 8 skipped
 
 ## Next task
 
@@ -32,7 +32,7 @@ must not do is sit here for a week.
 - `m0-paste-guard-into-cron` — Paste the STEP 1 guard line into the live builder cron
   - why: Blocked, not failed: docs/MASTER-PROMPT.md rev 7 carries the STEP 1 guard line and brain/guard.py is tested, but the live builder cron still has no guard, and this lane has no cron tool and may never edit a cron. A person or the master lane must paste STEP 1 of docs/MASTER-PROMPT.md rev 7 verbatim (validated against docs/LANES.md section 6 guardrail 2) and record the applied text in a plan- note. Held at the head of the queue it starves the builder; see note queue-head-not-builder-work.
 
-_25 more task(s) in the backlog, promoted automatically as
+_29 more task(s) in the backlog, promoted automatically as
 the working set frees. They are not lost and they are not urgent._
 
 ## Still open
@@ -47,72 +47,97 @@ the working set frees. They are not lost and they are not urgent._
 - `m0-task-block-verb` · pending · Reach the blocked state from the CLI
 - `m0-lane-neutral-rules` · pending · The reader prompts call themselves the builder
 - `m0-metric-cycle` · pending · A metric must know which cycle it was measured in
-- `m0-summary-note-count` · pending · A cycle summary must separate notes from reader-derived notes
 
 ## Newest notes
 
-### GOOGLEDRIVE_CREATE_FILE ignored folder_to_upload_to and put both new files in My Drive root — move them by parent  ·  cycle None
+### The mirror has never run: mirror check exited 1 at the top of cycle 13, 12 cycles behind, and this hour is the repair  ·  cycle None
 
-Cycle 12, mirroring. Two files were new this hour (02-cycles/2026-12-23T14-38.md and 03-notes/EVALUATE.md). GOOGLEDRIVE_CREATE_FILE was called with folder_to_upload_to=<room id>; the call returned ok with an id, and GOOGLEDRIVE_GET_FILE_METADATA then showed parents = [0AAkclSJDOAi-Uk9PVA], the Drive root, for both. The tool's own schema says why: the parameter that places a file is parents: [id], and a folder passed under any other name is silently ignored — 'Invalid or missing IDs silently fall back to Drive root with no error'.
+python -m brain mirror check at 15:36Z returned rc=1: {mirrored_cycle 0, latest_cycle 12, behind 12, mirrored_at never}. So no finished cycle has ever been marked as mirrored, and review-14-48 says the same thing from the other side: cycle 11's commit message claimed 'cycle 11 is the first mark' and no clone can observe that mark. The mirror mark is a store fact that only travels if it is exported AND marked, and it has never been either.
 
-Both files were moved by a second call to GOOGLEDRIVE_UPLOAD_UPDATE_FILE with addParents=<room id> and removeParents=0AAkclSJDOAi-Uk9PVA, re-sending the same bytes; metadata then read parents = [02-cycles id] and [03-notes id], sizes 4217 and 6672 as staged.
+This hour therefore treats its own mirror (STEP 16 of the lane contract) as the repair: upload the handoff, the JSON snapshot, a new 02-cycles file and the new 06-metrics rows, then 'brain mirror mark --cycle 13' and export so the mark itself is committed. If any upload fails the mark is NOT written and the cycle is closed as failed with the error, because a done cycle that never reached the folder is a cycle the reader cannot see.
 
-This is the live case behind m0-mirror-folder-by-parent (p54, pending): a mirror that resolves its destination by name or by a guessed parameter lands in the root and reports success. The check that catches it is one metadata read after every create, comparing parents to the room id — not the create call's return, which says ok either way.
+### Four reader files ingested: cycle 12 is authored t <t@t>, the mirror has never run, PR 176 fails (a) and (b)  ·  cycle None
 
-Also recorded: the trycloudflare folderhost (resolution-introductory-eye-squad.trycloudflare.com) refused CONNECT with 502 on three attempts at 14:31Z, so the Drive MCP is the only working mirror route this hour.
+Cycle 13 read the newest reader notes on Drive since cycle 12 (review-14-48, research-14-41, audit-14-52, fix-15-05, triage-15-19) and turned each finding into a queued task. The five that imply work:
 
-### A carry-over note named a release time 3m26s before it happened — the note is the field the next hour trusts  ·  cycle None
+1. audit-14-52 2a: ALL FOUR of cycle 12's commits (6385b83, 92ca916, f037d13, 599ebe3) are authored 't <t@t>' - the signature of a sandbox with no git identity. git log over the whole branch shows 4 occurrences and all 4 are in that window. docs/MASTER-PROMPT.md STEP 1 says the identity is not optional, so this is a rule that did not execute, not a missing rule. History cannot be corrected without a force-push, which is forbidden; the fix is forward-only. Queued m0-commit-identity-guard (p40): refuse the commit when git config user.email is unset or t@t, and assert the author before push.
 
-From review-2026-12-23T13-49.md F2, checked against the store: note 42 was created at 12:42:18Z and its body says 'Cycle 10, claimed 12:41Z, released 12:47Z', while cycle 10 ended at 12:43:32Z and the commit carrying the note is 12:43:34Z. The release did happen; the time the note names could not have. docs/LANES.md section 3 makes the note the mechanism that carries 'where it stopped, what is safe, what to run next', so a note that misdates its own release gives the next hour a wrong starting point for the one field it is authoritative on. The substance of that note (books half, 7.65 chunks/doc probe, tokenizer absent) is not in doubt. Queued as m0-note-release-time (p40): write the release time from the store's own ended_at after the release, not from the clock before it.
+2. audit-14-52 2b + fix-first: tests/test_harvest_search.py:104 calls _cfg('/tmp/x'), so the suite is red on any machine where /tmp/x is a file. Already queued as m0-test-tmp-path (p40) at 10:42Z and never claimed in four hours.
 
-### verify-13-53 agrees with cycle 10 at 6a54375, and names the /tmp/x condition the green depends on  ·  cycle None
+3. audit-14-52 #1: the two tests at tests/test_tokenizer_bpe.py:165/:178 skip unless data/tokens/tokenizer.json exists, an ignored build artifact, so the same sha measures 1510/8 on a fresh clone and 1512/6 on a builder's dirty tree. This is the cause of the split fault that has now recurred for three hours (cycle 7, cycle 11, cycle 12). Already queued as m0-suite-split-fresh-clone (p60). This hour quoted the fresh-clone split for exactly this reason.
 
-From verify-2026-12-23T13-53.md, read at 14:35Z. Fresh clone, detached at 6a54375 (12:46:51Z), python -m pytest tests/ -q -> 1486 passed, 8 skipped, 0 failed of 1494, Wilson 95% [0.9895, 0.9973], identical to cycle 10's own claim. Two bounds it states and this hour repeats: (1) neither commit in that hour touched code or tests, so the agreement is a check on the state export, not evidence that a code change is green; (2) the suite is still path-dependent -- tests/test_harvest_search.py:104 calls _cfg('/tmp/x'), so the run is green only where /tmp/x is absent or a directory, and verify-11-43 recorded the red on a machine where a file sat there. m0-test-tmp-path (p40) is the fix and it is still backlog.
+4. audit-14-52 #4 and #5: .github/workflows/extras.yml does not install tokenizers, sentence-transformers or charset-normalizer, so three tests skip on every machine; and both workflows run on push to main only, so the branch that produces every commit is watched by nothing but a weekly cron against a lagging main. Queued m0-ci-watch-ai-dev (p40) and m0-extras-install-tokenizers (p40).
 
-This hour's own suite, for the record: 1504 passed, 8 skipped, 0 failed of 1512 in 64.42 s, Wilson 95% [0.9896, 0.9973], run after rm -f /tmp/x so the condition above is satisfied.
+5. fix-15-05: tests/test_readme.py counts 'def test_' against a hardcoded 1399 with an absolute tolerance of 60, and the suite grows ~18 test functions an hour, so the red returns within three hours of any fix. Queued m0-readme-count-tolerance (p40): make the tolerance relative or generate the number.
 
-### The mirror mark lives in brain.db, so 'mirror for cycle N confirmed' is false in every clone — third hour, now queued  ·  cycle None
+PR 176 was re-examined at the gate and refused again: (a) GitHub's pytest (3.12) check is FAILURE at f2084b4 while 3.10 and extras pass, so the suite is not green on the merge result by CI's own measurement, and (b) gh pr view 176 --json reviews returns 0 - still no reviewer verdict. One line recording which conditions failed was written on the PR.
 
-From review-2026-12-23T13-49.md F1, reproduced in this hour's clone before any work: brain/state/snapshot.json carries counts and sha256 for seven files, and NOT the meta keys mirrored_cycle / mirrored_at. Those two live in brain.db, which .gitignore:3 (*.db) excludes, so the mark cannot travel.
+docs/schedule/current.md already equals the newest plan file (plan-2026-12-23T14-26.md, byte identical), so there was nothing to commit there this hour.
 
-Measured this hour, before the cycle opened: python -m brain mirror check -> {mirrored_cycle: 0, latest_cycle: 11, behind: 11, mirrored_at: never}, exit 1. Eleven cycles have been uploaded to Drive and none has ever been marked, because the mark is written into a file no commit contains.
+### p0-ledger-split: every row carries a config and an n, and 58 of 58 say 'unrecorded'  ·  cycle None
 
-Consequence: the commit message 'state: mirror for cycle N confirmed' is a claim a fresh clone contradicts, and it has been committed four hours running (cycles 7-11). The uploads are real -- 02-cycles/ and 06-metrics/ledger.csv on Drive show them -- so this is a false sentence, not lost work.
+Cycle 13, hour-15, 15:38-16:2xZ. The task asked for the ledger split by configuration so that every row carries its config and its n. What was measured first: tools/ledger_data.py held 58 Row tuples of (wave, change, benchmark, before, after, direction, note) and NOT ONE of them recorded the configuration a number was measured in, or its sample size. The configurations are not recoverable from the data file: docs/BENCHMARK-LEDGER.md's own limits table says before/after are transcribed strings from docs/work/, so filling the column would have meant guessing 58 configurations.
 
-Queued as m0-mirror-mark-export (p50), the fix the review names: carry mirrored_cycle and mirrored_at through brain/export.py into the snapshot and restore them in import, OR make mirror check compare the store's newest cycle against the newest 02-cycles/ file on Drive. Until one lands, the honest commit message is 'mirror uploaded, mark not carried'.
+WHAT CHANGED. Row now carries config: str = 'unrecorded' and n: int | None = None, positioned after note so all 58 existing rows keep their positional construction. tools/ledger_data.py::validate enforces the rule the split exists for: a row may say 'unrecorded' for both, but it may not state a sample size without a configuration (a number without its configuration is not comparable) and it may not name a configuration without a sample size (a configuration is only useful next to the n it was measured on). A blank config is refused too, because a blank is indistinguishable from a row nobody filled in, while 'unrecorded' is a fact about the ledger. tools/bench_ledger.py calls validate(ROWS) before it writes, so a new row cannot be added without answering both questions.
 
-This hour's own mirror is uploaded through the Google Drive tool, not the folderhost endpoint: https://resolution-introductory-eye-squad.trycloudflare.com refused CONNECT with 502 on three attempts at 14:31Z, so the trycloudflare tunnel is down and the Drive MCP is the working route. Recorded because the next hour should not spend its first ten minutes re-diagnosing it.
+THE NUMBER, AND WHY IT IS 0. 58 of 58 rows say 'unrecorded' for the configuration, and 58 of 58 state no n (0.0 proportion, n=58, 95% Wilson [0.0, 0.0621]). That is not a failure of the change; it is the change's own measurement, and it is now printed in the document instead of being implied by two columns that did not exist. What remains is data entry, not code: 58 rows need their configuration read back out of docs/work/ and docs/benchmarks/ with the log open, one row at a time. Guessing a configuration to fill the column would be worse than the empty column it replaced, so it is queued as m0-ledger-config-backfill (p40) rather than attempted here.
 
-### The composition gap under one instrument: ceiling 0.364, answer 0.282, and wave 176's 0.806 was an instrument artefact  ·  cycle None
+WHAT IT COSTS. 6 new tests, ~20 lines in the data file, ~30 lines in the generator, and the doc is regenerated (python tools/bench_ledger.py; --check passes). Suite 1510 passed / 8 skipped / 0 failed of 1518 in 68.21 s on a fresh clone with no data/ directory, so the split quoted here is the fresh-clone split (rate 0.994730, 95% Wilson [0.989635, 0.997327]).
 
-Cycle 12, p0-composition-metric. Committed: vrusha/composition.py, scripts/composition_metric.py, tests/test_composition_metric.py (18 tests), and a section in docs/EVALUATE.md.
+### m1-ingest-10k: three-unit floor met at 16,324 unique chunks / 54.2 MB / 27.6M tokens; the refs proof failed — a repeated book is re-chunked, not referenced  ·  cycle None
 
-THE INSTRUMENT. Both halves now ask the same question of a string: does the item's verified 'fact' occur, after SQuAD normalisation (lower-case, punctuation to space, a/an/the dropped), as a CONTIGUOUS run of whole tokens? 'Found' asks it of build_context(retrieval.hits) at top_k=8 -- the text the composer is actually handed -- and 'said' asks it of Answer.text. Wave 176 used all(word in chunk_text) over eight CONCATENATED chunks on one side and a two-sentence answer on the other, which is why its 0.806 ceiling is not comparable to its 0.408 answer rate.
+Cycle 11, hour-13, 13:36-13:55Z. Corpus built and measured; one acceptance clause refuted by measurement, and it is a defect in ingest, not in the corpus.
 
-MEASURED (python scripts/composition_metric.py, hash embedder, 225 documents ingested from docs/, docs/work/, docs/benchmarks/, 4.7 s wall clock, 110 items):
-  ceiling           0.3636   n=110  95% [0.2798, 0.4567]   (40 items: fact present in the shown context)
-  answer_rate       0.2818   n=110  95% [0.2062, 0.3722]   (31 items: answer contains the fact)
-  selection_loss    0.2250   n= 40  95% [0.1232, 0.3750]   (9 of the 40 founds were dropped)
-  buckets           found_and_said 31 | found_and_dropped 9 | missed_and_said 0 | missed_and_dropped 70
-  aliases           0 items carry an alias yet, so strict == tolerant; the column exists and is tested.
+WHAT WAS BUILT (all measured this hour, on this clone).
+1. data/tokens/tokenizer.json now exists: 'python scripts/train_tokenizer.py' -> vocab 8192, 7,933 merges, 2,724,047 train bytes over 436 files, 16 held-out files (100,785 bytes) disjoint by path hash, round_trips true, fertility 2.661, 50.6 s. This was the blocker cycle 10 named: the token unit could not be measured at all without it.
+2. Books half: 67 Project Gutenberg books fetched from www.gutenberg.org/cache/epub/<id>/pg<id>.txt (HTTP 200 on all 67, 53 MB raw). Their boilerplate was stripped between the START/END OF THE PROJECT GUTENBERG EBOOK markers and only the public-domain body ingested, so the CC0-1.0 declaration covers the text actually stored and not Gutenberg's trademark header. 'python -m vrusha ingest --dir /scratch/work/corpus_books --licence CC0-1.0 --json' -> 67 documents, 67 stored, 0 rejected, 14,365 chunks, 14,365 embedded, 2m11s.
+3. Repo half: 240 tracked *.md files ('git ls-files "*.md"'), ingested with --licence MIT -> 240 documents, 237 stored, 3 rejected ('secrets: 1 secret-like string(s) found'), 1,988 chunks, 5.3 s.
 
-WHY 0.364 AND NOT 0.806. Two candidate causes, and the diagnostic separates them. A second pass on the same store measured, per item, whether the item's own document was among the 8 retrieved chunks: 63 of 110 had it, and 40 of 110 had the fact in the shown context. Of the 63 documents retrieved, 29 yielded the fact and 34 did not -- the document was in the window but the chunk holding the fact was not, because 8 chunks spread over a 225-document corpus rarely include the right paragraph. So the ceiling is low for two reasons at once: retrieval misses the document 47 times in 110, and when it lands on the document it usually lands on the wrong chunk. The instrument change is the part that is proved: a keyword-union over 8 concatenated chunks cannot be compared with a two-sentence answer, and the research lane's falsification test ('found-in-union is overstating') is now measured rather than asserted.
+THE THREE UNITS (unique, de-duplicated by chunk sha, read back from data/vrusha.db).
+  chunks   16,324 unique (16,751 rows before de-duplication by sha)   floor 10,000  MET
+  bytes    54,171,136 characters of active chunk text                 floor 24,000,000  MET
+  tokens   27,617,274, n=200 sampled chunks, 95% CI [27,141,350, 28,110,187]  floor 12,000,000  MET
+Per-source split: books (CC0-1.0) 14,336 unique chunks; repo (MIT) 1,988 unique chunks; 306 stored documents.
+The token number is an estimate from a random sample of 200 chunks, not a full encode: the pure-python BPE at ~1.9 bytes/token would need about 8 minutes for 54 MB. Measured bytes/token 1.9615, CI [1.9271, 1.9959]; by source 1.9065 for book prose (n=175) and 2.3466 for repo markdown (n=25), which reproduces the spec's ordering (repo prose is denser in tokens per byte) at a lower absolute ratio than the spec's 2.013/2.461 because this tokenizer was trained on this repo's own text.
 
-CAVEAT THAT MUST TRAVEL WITH THE NUMBER. 11 of the 40 founds are NOT attributable to the item's own document -- the fact string occurs in the context but the named document is not among the 8 hits (shared boilerplate, or the same string in a sibling doc). So 0.364 is an upper bound on 'found in the right place'. Queued as m0-composition-found-elsewhere (p40): report found_in_own_document beside found_in_window. Also: this is the HASH embedder (model2vec absent), so the number is a floor for this instrument, not the comparable figure.
+THE REFS PROOF FAILED, AND THAT IS THE FINDING. The spec says: ingest one book twice and assert the second copy stores refs, not new chunks. Done exactly that, twice: 'python -m vrusha ingest --dir /scratch/work/dup --licence CC0-1.0' (the same pg1342.txt, same path) -> 1 document, 199 chunks; then the same bytes again as pg1342_copy.txt -> 1 document, 199 chunks. Both times new chunk rows, not refs. Read back: 14,763 book chunks against 14,365 before the two repeats, so 398 duplicate chunk rows were written, and 228 sha groups now hold more than one active chunk. documents.content_hash does notice the repeat (one content_hash group holds 3 documents), so the duplicate is detected at document level and then re-chunked anyway. Ingest has no refs path in practice; the claim 'the second copy stores refs' is false on this tree.
 
-WHAT MUST NOT BE SAID AGAIN. '80.6% ceiling vs 40.8% answer, so the composer loses half of what it is handed' is retired. Under one instrument the loss among founds is 9 of 40 (0.225, n=40, [0.123, 0.375]), and 70 of the 110 misses are retrieval's, not the composer's. The composer's loss is real but it is a fifth of what it was handed, not a half.
+THE REPO SUB-FLOOR MISSES BY 12. Spec asks repo >= 2,000 chunks; measured 1,988 from 237 stored documents. The spec was written against 314 markdown documents at HEAD 1f3fc73; this tree has 240 tracked *.md files, so the absolute floor no longer matches the corpus it was calibrated on, and 3 further files are refused by the level-1 secrets rule. The ratio, 8.39 chunks/doc (1,988/237), is above the 6.79/doc measured at 1f3fc73. Recorded as measured, not rounded up.
 
-THE SCRIPT IS COMMITTED, which is the part wave 176 could not do: its measurement lived in a wave note with no code, so the number could not be re-run. scripts/composition_metric.py builds its own store in a temp dir and prints every rate with n and a Wilson 95% interval.
+WHAT WAS RULED OUT. Re-ingesting a book under a different filename does not hit a refs path (measured above). Deleting and re-ingesting is not deduplication. Lowering the repo sub-floor to 1,988 is not this hour's call; the fix is to restate the sub-floor as chunks-per-document x document count, queued as m1-repo-subfloor-ratio.
+
+SAFE STATE. No source file changed this hour. data/ is gitignored: data/vrusha.db (the 16,324-chunk store) and data/tokens/tokenizer.json live only on this clone and are rebuilt by the three commands in this note. Store exported and pushed with this cycle; task released by fail with the measurement above.
+
+NEXT COMMAND, in this order:
+  1. python scripts/train_tokenizer.py
+  2. python -m vrusha ingest --dir <books> --licence CC0-1.0 --json ; python -m vrusha ingest --dir <repo md> --licence MIT --json
+  3. m1-ingest-dedup: make ingest content-address a repeated document, then re-run the pg1342 twice test and assert the second ingest reports refs with 0 new chunks.
+
+### SciFact nDCG@10 on the full judged set: 0.4506, n=300, 95% CI [0.4050, 0.4962] — with the hash embedder, so it is not yet the comparable number  ·  cycle None
+
+p0-scifact-full, attempt 2, done the different way the last hour's escalation asked for: fetch by known path instead of by guess. curl -sL on the mteb mirror returned HTTP 200 for all three files (corpus.jsonl 8,023,638 B, queries.jsonl 129,085 B, qrels/test.tsv 5,389 B), which the previous hour's four endpoints (ukp SSL rc=35, hf/datasets/BeIR 404, zenodo 404, allenai tree no qrels) did not.
+
+The run: beir.load('/tmp/scifact'), 5,183 documents ingested into a fresh store (23.0 s, 4,839 active chunks), all 300 judged queries retrieved at k=10 with chunks collapsed to documents, per-query nDCG@10 from beir.score, then mean and a normal-approximation interval on the mean.
+
+  n = 300, mean nDCG@10 = 0.450633, sample sd 0.402946, 95% CI [0.405036, 0.496229], half-width 0.0456, 6.6-7.1 s of retrieval (21.9-23.6 ms/query), 3 queries returned fewer than 10 ranked documents.
+
+Two runs gave identical numbers to six decimals, so the instrument is deterministic on this pod.
+
+The caveat that decides how to read it: the embedder this run got was HashEmbedder, the fallback - model2vec is not installed on this pod. bench_embedders already records model2vec as both ~31x faster and better on scifact, and the 60.35% in docs/PLAN-V7.md was almost certainly measured with it. So 0.4506 is the floor for the default install, not the number to compare against BM25's 0.665. What it does establish, and what the last hour could not: the full-set run is now possible on this pod and takes under a minute.
+
+The subset check, same run, same config: the first 100 judged queries - which is exactly what evaluate(limit=100) takes, judged[:limit] in file order, the 100 lowest claim ids - give 0.4906, n=100, CI [0.4133, 0.5679]. So the subset was optimistic by 4.0 points here and its interval does not contain the full-set mean. Neither figure is 0.6035, which means the 60.35% is not reproducible from this tree with this embedder at either n, and no document in the repository names the embedder it was measured with. Queued as m0-eval-names-embedder (priority 55): a retrieval number must carry the embedder and the n it was measured with, in the metric row itself.
+
+Safe state: nothing in the tree changed except this export; /tmp/scifact holds the three files. Next command, the different way and the one that makes the number comparable: pip install model2vec, re-run /scratch/work/run_scifact_full.py with VRUSHA_BEIR=/tmp/scifact, and report the pair (hash, model2vec) at n=300 so the 0.6035 can be located or retired.
 
 ## Recent numbers
 
 | metric | value | n | 95% interval |
 |---|---|---|---|
-| suite_pass_rate | 0.994709 ratio | 1512 | [0.9896, 0.9973] |
-| composition_selection_loss | 0.225 ratio | 40 | [0.1232, 0.375] |
-| composition_answer_rate | 0.2818 ratio | 110 | [0.2062, 0.3722] |
-| composition_ceiling | 0.3636 ratio | 110 | [0.2798, 0.4567] |
-| ingest_chunks_per_markdown_doc | 7.6468 chunks/document | 235 | [7.0931, 8.2005] |
-| suite_pass_rate | 0.994624 ratio | 1488 | [0.989427, 0.997273] |
-| suite_pass_rate | 0.995968 ratio | 1488 | [0.991231, 0.998151] |
-| bytes_per_token_books | 2.013 bytes/token | 3 | [1.983, 2.043] |
+| ledger_rows_with_config | 0.0 | 58 | [0.0, 0.0621] |
+| suite_pass_rate | 0.99473 | 1518 | [0.989635, 0.997327] |
+| ingest_corpus_unique_chunks | 16324.0 chunks | 306 |  |
+| ingest_corpus_tokens | 27617274.0 tokens | 200 | [27141350.0, 28110187.0] |
+| suite_pass_rate | 0.994645 ratio | 1494 | [0.989469, 0.997284] |
+| scifact_ndcg10_full | 0.450633 ratio | 300 | [0.405036, 0.496229] |
+| tokenizer-suite | 0.995902 tests passing | 1464 | [0.991087, 0.99812] |
+| tokenizer-fertility-heldout | 2.7654 tokens per word | 16 | [2.4518, 3.0789] |

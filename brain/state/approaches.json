@@ -3,9 +3,9 @@
     {
       "id": 2,
       "task_slug": "p0-scifact-full",
-      "approach": "resolve a reachable mirror by path instead of guessing: locate a repository that actually carries scifact's qrels/test.tsv plus its 5,183-document corpus, fetch that raw URL (raw.githubusercontent.com is measured reachable at HTTP 200), and only then run the benchmark; if no such repository exists, commit the judged set as a fixture under vrusha/eval_sets/beir-scifact with its origin recorded",
-      "verdict": "trying",
-      "why": "chosen after the previous attempt failed",
+      "approach": "the full SciFact judged set is unobtainable from the endpoints this tree names: ukp",
+      "verdict": "failed",
+      "why": "the full SciFact judged set is unobtainable from the endpoints this tree names: ukp.informatik.tu-darmstadt.de returns curl rc=35 (SSL), huggingface.co/datasets/BeIR and zenodo both 404, and allenai/scifact's master tree carries no qrels at all (raw data/qrels/test.tsv, data/corpus.jsonl, data/claims_test.jsonl all 404). raw.githubusercontent.com returns 200, so the proxy is not the wall; the path is.",
       "cycle_no": null,
       "created_at": "2026-12-23T10:38:47Z",
       "deleted_at": null
@@ -13,9 +13,9 @@
     {
       "id": 1,
       "task_slug": "p0-scifact-full",
-      "approach": "the full SciFact judged set is unobtainable from the endpoints this tree names: ukp",
-      "verdict": "failed",
-      "why": "the full SciFact judged set is unobtainable from the endpoints this tree names: ukp.informatik.tu-darmstadt.de returns curl rc=35 (SSL), huggingface.co/datasets/BeIR and zenodo both 404, and allenai/scifact's master tree carries no qrels at all (raw data/qrels/test.tsv, data/corpus.jsonl, data/claims_test.jsonl all 404). raw.githubusercontent.com returns 200, so the proxy is not the wall; the path is.",
+      "approach": "resolve a reachable mirror by path instead of guessing: locate a repository that actually carries scifact's qrels/test.tsv plus its 5,183-document corpus, fetch that raw URL (raw.githubusercontent.com is measured reachable at HTTP 200), and only then run the benchmark; if no such repository exists, commit the judged set as a fixture under vrusha/eval_sets/beir-scifact with its origin recorded",
+      "verdict": "trying",
+      "why": "chosen after the previous attempt failed",
       "cycle_no": null,
       "created_at": "2026-12-23T10:38:47Z",
       "deleted_at": null

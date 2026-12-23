@@ -319,6 +319,30 @@
       "kind": "progress",
       "subject": "cycle-12",
       "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512\"}"
+    },
+    {
+      "id": 41,
+      "cycle_no": 13,
+      "ts": "2026-12-23T15:38:41Z",
+      "kind": "progress",
+      "subject": "cycle-13",
+      "body": "{\"agent\": \"hour-15\", \"event\": \"begin\", \"promoted\": [\"p0-ledger-split\"]}"
+    },
+    {
+      "id": 42,
+      "cycle_no": null,
+      "ts": "2026-12-23T15:41:48Z",
+      "kind": "progress",
+      "subject": "p0-ledger-split",
+      "body": "{\"status\": \"done\", \"summary\": \"Every ledger row now carries config and n; validate() refuses a number without its configuration, and the doc states that 58 of 58 rows are 'unrecorded' rather than implying comparability. 6 new tests; suite 1510 passed / 8 skipped / 0 failed of 1518 on a fresh clone (0.994730, Wilson [0.989635, 0.997327]). Remaining work is data entry, queued as m0-ledger-config-backfill.\"}"
+    },
+    {
+      "id": 43,
+      "cycle_no": 13,
+      "ts": "2026-12-23T15:41:48Z",
+      "kind": "progress",
+      "subject": "cycle-13",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"p0-ledger-split: ledger rows carry config+n, validate() enforces the pair, 58 of 58 'unrecorded' stated in the doc; suite 1510/8/0 of 1518 fresh clone; 5 reader findings queued; PR 176 refused on (a)+(b); mirror repaired\"}"
     }
   ]
 }

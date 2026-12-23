@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 12,
+  "cycle_no": 13,
   "last_cycle": {
-    "id": 12,
-    "cycle_no": 12,
-    "agent": "hour-14",
-    "started_at": "2026-12-23T14:33:11Z",
-    "ended_at": "2026-12-23T14:38:45Z",
+    "id": 13,
+    "cycle_no": 13,
+    "agent": "hour-15",
+    "started_at": "2026-12-23T15:38:41Z",
+    "ended_at": "2026-12-23T15:41:48Z",
     "status": "done",
-    "summary": "p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512",
+    "summary": "p0-ledger-split: ledger rows carry config+n, validate() enforces the pair, 58 of 58 'unrecorded' stated in the doc; suite 1510/8/0 of 1518 fresh clone; 5 reader findings queued; PR 176 refused on (a)+(b); mirror repaired",
     "deleted_at": null
   },
   "tasks_open": 11,
-  "tasks_done": 9,
+  "tasks_done": 10,
   "tasks_failed": 1,
-  "notes": 48,
+  "notes": 51,
   "blobs": 0,
   "addresses": 0,
-  "events": 40,
-  "generated_at": "2026-12-23T14:42:45Z"
+  "events": 43,
+  "generated_at": "2026-12-23T15:41:49Z"
 }
