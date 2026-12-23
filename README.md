@@ -288,7 +288,7 @@ offline, and how you replay a search that mattered.
 
 ## Status
 
-**Working, tested.** **1399 tests** in about three minutes, no network, no GPU, no API key.
+**Working, tested.** **1472 tests** in about three minutes, no network, no GPU, no API key.
 
 ### What it does now
 
@@ -389,7 +389,7 @@ bench/            48 benchmarks, all registered, all runnable
 examples/         fixtures: a local "web", 2 corpora (38 company articles, 24 abstracts)
 scripts/          gen_rules.py, gen_languages.py, smoke_test.sh
 tools/            docs_index.py — the documentation index, generated
-tests/            1048 tests, including one per audit finding
+tests/            1472 tests, including one per audit finding
 ```
 
 ---
