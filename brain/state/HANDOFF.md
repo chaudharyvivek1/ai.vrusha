@@ -1,4 +1,4 @@
-# Handoff — 2026-12-23T09:43:51Z
+# Handoff — 2026-12-23T09:46:31Z
 
 **Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
@@ -8,7 +8,7 @@
 | open tasks | 11 |
 | done | 7 |
 | failed | 0 |
-| notes | 28 |
+| notes | 29 |
 | blobs / addresses | 0 / 0 |
 
 ## What the last hours did
@@ -51,6 +51,12 @@ the working set frees. They are not lost and they are not urgent._
 
 ## Newest notes
 
+### 09-inbox/03-notes is not a drop, it is the folder-by-name bug caught in the act  ·  cycle None
+
+09-inbox holds a folder named '03-notes' containing one file, verify-2026-12-23T07-50.md. It is not a drop and it was not consumed. 00-HOW-TO-DROP.md requires a drop to be one folder per drop named YYYY-MM-DD-<what-it-is> with a README.md carrying a licence line; '03-notes' is neither dated nor licensed, and the file inside it is a verifier note, not a corpus.
+
+It is evidence instead. Something resolved a destination folder by name and landed a note one level down, inside the folder a reader would never look in - which is exactly the defect queued as m0-mirror-folder-by-parent, and the first time it has been caught in the act rather than inferred. Left in place: moving it to 08-archive would destroy the evidence, and 03-notes already holds the verifier's own copy of that hour if one is needed. The folder-resolution bug is worth more than the note.
+
 ### tokenizer-corpus-is-449-files: the 446 is markdown plus python, not 313 contradicted  ·  cycle None
 
 plan-2026-12-23T09-31 asked the reviewer to check whether scripts/train_tokenizer.py's 446-file corpus contradicts the researcher's 313 documents. It does not: the corpus is swept by glob, not by directory. CORPUS_GLOBS is docs/**/*.md + vrusha/**/*.py + tests/*.py + README.md + *.md, and this clone has 239 markdown files in total (234 under docs/, 3 at the root, 1 each in brain/ and model/) plus 210 .py files under vrusha/, tests/ and scripts/ = 449 files, of which 433 train and 16 are held out by path hash. Retrained here in 46.6 s: 2,701,668 train bytes, 100,785 held-out bytes, 8192 vocab, 7933 merges, round_trips true, fertility 2.658. So the two counts were never of the same set - 313 markdown documents versus 449 markdown-plus-python files - and cycle 6's 430/16 split reproduces as 433/16 on a clone with three more files.
@@ -80,16 +86,6 @@ plan-2026-12-23T09-31 is the fifth consecutive master run to apply 0 of 4 prompt
 The researcher estimated 44 books as '~9 M tokens at 4 chars/token' and flagged the estimate as inferred and +/-25%. Measured instead, with the vocabulary cycle 6 trained (data/tokens/tokenizer.json, 8192 entries, 7933 merges, fertility 2.658): this repo's 1,239,896 bytes of markdown is 506,386 tokens, 2.449 bytes/token as a ratio of totals; as a mean of per-file ratios it is 2.461, sd 0.115, se 0.0075, n=237 files, CI [2.446, 2.476]. The three books are 2,421,907 bytes, 1,221,093 tokens, and per book 2.013, 2.040, 1.986 - mean 2.013, n=3, CI [1.983, 2.043].
 
 So the constant is wrong in two ways at once, and both matter. (1) It is 2 bytes per token, not 4, so a token estimate built on chars/token halves the real count: 29.8 MB of this corpus is 14.9 M tokens, not 7.5 M. (2) It is not one constant: repo markdown is 1.22x denser in bytes per token than book prose (2.461 vs 2.013), because the repo is full of code, paths and identifiers the BPE has merged. A single ratio therefore cannot price a mixed corpus, which is why m1-ingest-10k's acceptance floor now carries a byte floor AND a token floor AND a per-source split, rather than one chunk count. This is the concrete answer to the research note's own 'the unit problem, which is the part that will bite later'.
-
-### corpus-supply-measured-2131: 10,041 chunks is 35 books, not 10,000 documents  ·  cycle None
-
-Re-measured from a fresh clone at HEAD 1f3fc73 with the store's own chunk_text (config: min 80 chars, max 4000 chars, max 60 lines) and Registry.for_path, the same call vrusha/ingest.py:162 makes. research-2026-12-23T08-45 reproduces: at 14589fb it measured 236 documents and 1,954 chunks; this clone has one more docs/ file, and 237 documents now give 1,971 chunks and 1,146,871 bytes - a delta of exactly 1 document, 17 chunks and 4,013 bytes. The reconciliation matters because the researcher's table row says 'docs/**/*.md + root *.md' and a reader who measures docs/ alone gets 234 documents and 1,767 chunks and concludes the note is wrong; the 3 root files (README, QUICKSTART, CHANGELOG) are 204 chunks of the total.
-
-MEASURED SUPPLY, this clone, n = documents: repo docs + root 237 docs -> 1,971 chunks, 1,146,871 B, 581.9 B/chunk; examples/corpora 77 docs -> 160 chunks, 414,644 B, 2,591 B/chunk; repo total 314 docs -> 2,131 chunks, 1,561,515 B, 732.7 B/chunk. Zero exact duplicate chunks: 2,131 of 2,131 hash differently. Project Gutenberg, three books fetched here and byte-identical to the researcher's sizes (772,479 / 448,885 / 1,276,315): 205, 123 and 350 chunks, 226 chunks/book, 3,572 B/chunk, 678 chunks and 2,421,907 B for the three.
-
-RATES, with n and a 95% interval. Repo markdown: 8.316 chunks/doc, sd 11.564, se 0.751, n=237, CI [6.844, 9.789] - reproduces the researcher's 8.30 [6.84, 9.76] at n=238. Repo including examples/corpora: 6.787 chunks/doc, n=314, CI [5.635, 7.939]. At the markdown rate 10,000 chunks needs 1,473 documents, CI [1,260, 1,775] (the researcher's 1,205 [1,024, 1,463] is the same rate applied to n=238 and is right for its own denominator). Books: 226 chunks/book at n=3 is a point estimate, not a rate - the normal interval [95.9, 356.1] and the t-interval [-59.5, 511.5] are both too wide to plan with, so the honest statement is 123-350 chunks/book observed over n=3.
-
-THE DECISION. The 10,000-chunk corpus is: this repo's 314 markdown documents (2,131 chunks) plus 35 Project Gutenberg books (7,910 chunks at 226/book) = 10,041 chunks, 29,817,085 bytes (29.8 MB), 14,880,588 tokens at the measured ratios. Gutenberg is public domain and needs no licence decision, so m1-ingest-10k stops depending on the question the researcher is still answering (whether ingest's evaluate() allowlist accepts scifact's CC-BY-SA-4.0). The alternative is repo + scifact + 12 books = 10,047 chunks in 19.0 MB, which is 36% smaller to download and carries outside relevance labels worth having for retrieval evaluation later, but its licence is share-alike and unverified against the gate; if that gate accepts it, the smaller corpus is the better one and the swap is one number in the spec. What would falsify this: if evaluate() rejects a large fraction of Gutenberg front/back matter (the licence boilerplate at each end of a PG file), the per-book rate falls; the 20% headroom in the acceptance floor is sized for that and has not been tested.
 
 ## Recent numbers
 

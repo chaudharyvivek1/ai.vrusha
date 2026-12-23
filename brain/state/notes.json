@@ -1,6 +1,15 @@
 {
   "notes": [
     {
+      "id": 29,
+      "cycle_no": null,
+      "slug": "09-inbox/03-notes-is-not-a-drop,-it-is-the-folder-by-name-bu",
+      "title": "09-inbox/03-notes is not a drop, it is the folder-by-name bug caught in the act",
+      "body": "09-inbox holds a folder named '03-notes' containing one file, verify-2026-12-23T07-50.md. It is not a drop and it was not consumed. 00-HOW-TO-DROP.md requires a drop to be one folder per drop named YYYY-MM-DD-<what-it-is> with a README.md carrying a licence line; '03-notes' is neither dated nor licensed, and the file inside it is a verifier note, not a corpus.\n\nIt is evidence instead. Something resolved a destination folder by name and landed a note one level down, inside the folder a reader would never look in - which is exactly the defect queued as m0-mirror-folder-by-parent, and the first time it has been caught in the act rather than inferred. Left in place: moving it to 08-archive would destroy the evidence, and 03-notes already holds the verifier's own copy of that hour if one is needed. The folder-resolution bug is worth more than the note.",
+      "created_at": "2026-12-23T09:46:31Z",
+      "deleted_at": null
+    },
+    {
       "id": 28,
       "cycle_no": null,
       "slug": "tokenizer-corpus-is-449-files:-the-446-is-markdown-plus-pyth",
