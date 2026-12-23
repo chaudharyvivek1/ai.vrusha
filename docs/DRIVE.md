@@ -187,9 +187,16 @@ hand-edit on Drive is overwritten without a warning.
    04-state/*.json            overwrite   <- the six files + snapshot.json
    02-cycles/<utc>.md         create      <- what was claimed, changed, verified
    06-metrics/ledger.csv      append      <- the new rows only
+   03-notes/<doc>.md          overwrite   <- any docs/*.md changed this hour
    09-inbox/<drop>/           consume     <- ingest, then move to 08-archive
    05-db/brain-<date>.db      once a day  <- not every hour
 ```
+
+**The `03-notes/` line was missing for the first seven hours**, and the effect was
+exactly what you would expect: the live state on Drive was current to the minute
+while `PLAN-V7.md`, `SCOPE.md` and the lane contract were absent entirely. A mirror
+that covers the state but not the plan is a mirror that shows what happened and not
+what was decided. Any `docs/*.md` touched in the hour is copied up by name.
 
 **The order is the order of value.** If the hour dies halfway, the handoff is
 already right, the state is already right, and the cycle log is missing — which is
