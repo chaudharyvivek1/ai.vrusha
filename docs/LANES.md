@@ -220,6 +220,25 @@ the schedule continues. The failure mode this guards against is not a crash — 
 is an agent that quietly does nothing and reports nothing, so nobody can tell a
 quiet hour from a dead one.
 
+**And a lane must prove its upload, not assume it.** Every lane that writes to Drive
+ends its four-line reply with one more line:
+
+```
+upload: <file> ok | upload: <file> FAILED — <the error, verbatim>
+```
+
+This exists because "I wrote the note" and "the note is on Drive" are two different
+claims, and only the second one can be checked by a person reading the folder. A
+lane whose upload fails must say so in its reply rather than reporting a clean hour:
+an unreported upload failure looks exactly like a quiet hour, and the whole point of
+having nine lanes is that a quiet hour should be impossible to fake.
+
+**The lanes do have Drive access.** Verified on 2026-12-23: a lane listed two folder
+ids with `GOOGLEDRIVE_FIND_FILE` and reported the result in its note. What the lanes
+do **not** have is the `cron` tool — five consecutive master runs applied 0 of 4
+prompts because the scheduled run's tool list contains `upload` and no schedule
+writer. Drive works; the schedule is written by a person.
+
 **The dedupe rule that makes deferral cheap:** before writing, a reader lists the
 `03-notes/` files for its own prefix and checks whether any of them already names
 the sha it is about to measure. If one does, it defers. That is one listing call,
