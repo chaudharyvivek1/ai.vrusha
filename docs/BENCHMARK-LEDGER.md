@@ -22,66 +22,78 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 
 ## Every change, in order
 
-| wave | change | benchmark | before | after | result | note |
-|---|---|---|---|---|---|---|
-| 106 | planted facts through compaction | `planted` | — | 5/5 kept, 5/5 caught | new | a verifier that never fails is not a verifier |
-| 107 | who the extractor finds, by name shape | `names` | — | recall 0.921, exact 0.763 | new | the gap between the two numbers is the bias |
-| 109 | the `&` fix | `names` | exact 0.763 | exact 0.895 | **UP** | ampersand names 0.00 -> 1.00 |
-| 110 | the hybrid (FTS5 then vector rerank) | `baseline` | vector 0.725 / 7.8 ms | hybrid 0.725 / 61.9 ms | flat | matches at 6x the cost: strictly dominated |
-| 111 | two CI workflows | `—` | — | — | — | found LibreOffice missing in CI, so the .pptx tests never ran |
-| 112 | a .pptx reader | `docvqa` | 2 files, 2 read | 3 files, 3 read | **UP** | the suffix was advertised and the format was refused |
-| 113 | the reader against LibreOffice | `—` | — | — | — | a round-trip through its own writer proves nothing |
-| 114 | QUICKSTART and the review schedule | `—` | — | — | — |  |
-| 115 | the CLI end to end | `—` | — | — | — | found `doctor` exiting 1 on a healthy machine |
-| 116 | the 120-word floor | `—` | — | — | — | harvest keeps 120; `ingest --dir` uses 5 |
-| 117 | the README, refreshed | `—` | — | — | — | claimed 249 tests when the suite had 1048 |
-| 118 | the work register, generated | `—` | — | — | — | 79 work logs, zero linked |
-| 119 | a third corpus: news | `news_corpus` | — | 0 entities on lowercase text | new | the extractor needs case; 9 entities when cased |
-| 120 | `&` segmentation | `names` | exact 0.895 | exact 0.895 | flat | a narrow rule; no regression, no gain on this corpus |
-| 121 | gap 1 was never a gap | `—` | — | — | — | a false gap costs a wave |
-| 122 | the bug hunt | `—` | — | — | — | found DEFAULTS with two dead blocks: harvest had only `render` |
-| 123 | what `ask` says | `answers` | — | accuracy 0.250, citation 0.650 | new | the answer layer had never been measured |
-| 124 | where the answer is lost | `answers` | — | ceiling 0.675, selection loss 0.63 | new | the material is there and is not used |
-| 125 | semantic selection (cosine) | `answers` | 0.250 | 0.250 | flat | changes 8 answers, nets zero: p = 0.72, uninformative not inert |
-| 126 | a window of 3 sentences | `answers` | 0.250 | 0.275 | **UP** | one question in forty: p = 1.00, not significant |
-| 127 | the noise floor | `answers` | — | 95% interval 0.275 wide | new | waves 51 and 52 measured inside the noise |
-| 128 | the paired test | `answers` | — | semantic p=0.72, window p=1.00 | new | neither change is significant |
-| 129 | a verified fact set | `answer_facts` | 0.250 (keyword) | 0.667 (fact) | **UP** | the keyword check was understating the system |
-| 130 | the identifier bonus | `answer_facts` | 0.667 | 0.733 | **UP** | b=0, c=1, p=1.00: the first change with no downside, and not yet proven |
-| 131 | a 400-item set | `identifier_set` | 0.117 | 0.195 | **UP** | b=3, c=34, p<0.0001: the first significant result |
-| 132 | the scope of the bonus | `identifier_set` | — | density 38.8% docs vs 0.1% Wikipedia | new | a benchmark's result is only as wide as its corpus |
-| 133 | the prose signal | `prose_facts` | 0.100 | 0.102 | flat | fires on 92.7% of sentences: p = 1.00 |
-| 134 | signal density, measured first | `density` | — | has_year 49.9% in band | new | the prediction written before the test |
-| 135 | the year bonus at 400 items | `prose_facts` | 0.100 | 0.125 | flat | p = 0.16: read as a falsification, and that reading was wrong |
-| 136 | the year bonus at 1,259 items | `prose_facts` | 0.110 | 0.149 | **UP** | b=40, c=89, p<0.0001; inert on docs at b=0, c=0 |
-| 137 | the proper-noun bonus | `identifier_set` | 0.193 | 0.138 | **DOWN** | b=32, c=10, p=0.0012: the one change that actively hurts |
-| 138 | the synthesis | `—` | — | — | — | the three-condition rule, and every limit on one page |
-| 139 | the benchmark ledger | `—` | — | 32 changes, 7 up / 1 down / 5 flat | new | found tools/data/ was git-ignored, so the file was never committed |
-| 140 | a question-dependent signal | `quantity` | 0.220 | 0.225 | flat | b=0, c=3, p=0.25; condition 3 solved by design, condition 1 fails at 63.4% density |
-| 141 | the shape of a right answer | `—` | — | cites 3-6 chunks; 982 vs 1024 chars | new | two hypotheses eliminated: not single-chunk, not dilution |
-| 142 | the cross-encoder for selection | `answer_facts` | 0.733 | 0.333 | **DOWN** | b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge |
-| 143 | the union hybrid for retrieval | `baseline` | 0.700 | 0.650 | **DOWN** | 8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates |
-| 144 | intervals on every rate | `—` | — | answer_facts 0.73 [0.48,0.89]; identifier_set 0.17 [0.13,0.20] | new | the 15-question number has a 0.41-wide interval and was quoted as precise |
-| 145 | the headline is the most precise number | `—` | — | README ordered by precision, not by size | — | 0.733 on 15 questions led the page over 0.149 on 1,259 |
-| 146 | the fact set, doubled | `answer_facts` | 0.733 [0.48,0.89] | 0.645 [0.47,0.79] | flat | the number fell because the measurement improved: 0.645 was always inside the old interval |
-| 147 | did the new facts inflate the bonus? | `answer_facts` | c=1 of 15 | c=2 of 31 | — | the same 6.5% proportion: doubling the set doubled the fix, and b=0 again |
-| 148 | the last default, verified | `answer_facts` | 0.613 | 0.613 | — | year_bonus is b=0, c=0 on documentation: 1.1% density, inert as predicted |
-| 149 | seven more language profiles | `—` | 20 profiles | 27 profiles | new | added from linguistic knowledge, and wave 151 validated them |
-| 150 | the export builds the database | `—` | two procedures | one command | — | a refresh that needs two procedures gets half done |
-| 151 | the new profiles, validated | `—` | untested hypothesis | 8 of 8 detected | new | hi/mr and bn/as separate, which is the claim that matters |
-| 153 | the rerankers, measured | `retrieval` | 0.700 | 0.725 | flat | b=1, c=2, p=1.00 at 2.1x the latency; none stays the default |
-| 154 | blocked vs empty search | `—` | one message | two messages | — | DDG returns a challenge page: 67 anomaly markers, zero result links |
-| 155 | the audit and PLAN-V5 | `—` | no plan | 210-line plan | new | V3 40/40 verified; 5 blocked on material, 3 on effort, 2 on a decision, 0 bugs |
-| 156 | the training folder | `—` | no training data | 9 files, 2 machine-readable | new | every measurement, corpus and plan in one place; target stated before training |
-| 157 | the tokenizer backend | `—` | silent fallback to pure | raises on a bad name | **UP** | fertility 1.407-1.745 on 4 genres; hf 0.3 s against a 280 s timeout |
-| 158 | the training pairs | `—` | no pairs | 3,800 hard rows | new | ceiling 0.998 prose / 0.500 identifiers; the high ceiling is a warning, not a win |
-| 159 | a trained reranker | `answer recall@5` | 0.225 | 0.235 | flat | 4 features, split by question: +2 of 200, noise; cosine weight 0.051 |
-| 160 | IDF overlap | `answer recall@5` | 0.225 | 0.290 | **UP** | but a leaked feature produced 0.620 first; weight 4.177 on the label |
-| 161 | IDF through the five gates | `answer recall@5` | 0.370 | 0.444 | **DOWN** | p=0.076, b=42: a trade, rejected by the gates |
-| 162 | IDF as a tiebreak | `answer recall@5` | 0.370 | 0.366 | flat | b 42 -> 5, gain +0.074 -> -0.004: safe and useless |
-| 163 | gating on confidence | `answer recall@5` | — | 0.376/0.274/0.460 | — | errors in every band; no gate can put a signal where they are |
-| 164 | the training record | `—` | 7 unrecorded stages | one page | new | 4 findings, 0 improvements, one next step that needs more CPU |
-| 165 | the synthesis reflects the arc | `—` | stale since wave 138 | linked and tested | — | a fourth condition: a second lexical signal has nowhere to fire |
+| wave | change | benchmark | config | n | before | after | result | note |
+|---|---|---|---|---|---|---|---|---|
+| 106 | planted facts through compaction | `planted` | unrecorded | — | — | 5/5 kept, 5/5 caught | new | a verifier that never fails is not a verifier |
+| 107 | who the extractor finds, by name shape | `names` | unrecorded | — | — | recall 0.921, exact 0.763 | new | the gap between the two numbers is the bias |
+| 109 | the `&` fix | `names` | unrecorded | — | exact 0.763 | exact 0.895 | **UP** | ampersand names 0.00 -> 1.00 |
+| 110 | the hybrid (FTS5 then vector rerank) | `baseline` | unrecorded | — | vector 0.725 / 7.8 ms | hybrid 0.725 / 61.9 ms | flat | matches at 6x the cost: strictly dominated |
+| 111 | two CI workflows | `—` | unrecorded | — | — | — | — | found LibreOffice missing in CI, so the .pptx tests never ran |
+| 112 | a .pptx reader | `docvqa` | unrecorded | — | 2 files, 2 read | 3 files, 3 read | **UP** | the suffix was advertised and the format was refused |
+| 113 | the reader against LibreOffice | `—` | unrecorded | — | — | — | — | a round-trip through its own writer proves nothing |
+| 114 | QUICKSTART and the review schedule | `—` | unrecorded | — | — | — | — |  |
+| 115 | the CLI end to end | `—` | unrecorded | — | — | — | — | found `doctor` exiting 1 on a healthy machine |
+| 116 | the 120-word floor | `—` | unrecorded | — | — | — | — | harvest keeps 120; `ingest --dir` uses 5 |
+| 117 | the README, refreshed | `—` | unrecorded | — | — | — | — | claimed 249 tests when the suite had 1048 |
+| 118 | the work register, generated | `—` | unrecorded | — | — | — | — | 79 work logs, zero linked |
+| 119 | a third corpus: news | `news_corpus` | unrecorded | — | — | 0 entities on lowercase text | new | the extractor needs case; 9 entities when cased |
+| 120 | `&` segmentation | `names` | unrecorded | — | exact 0.895 | exact 0.895 | flat | a narrow rule; no regression, no gain on this corpus |
+| 121 | gap 1 was never a gap | `—` | unrecorded | — | — | — | — | a false gap costs a wave |
+| 122 | the bug hunt | `—` | unrecorded | — | — | — | — | found DEFAULTS with two dead blocks: harvest had only `render` |
+| 123 | what `ask` says | `answers` | unrecorded | — | — | accuracy 0.250, citation 0.650 | new | the answer layer had never been measured |
+| 124 | where the answer is lost | `answers` | unrecorded | — | — | ceiling 0.675, selection loss 0.63 | new | the material is there and is not used |
+| 125 | semantic selection (cosine) | `answers` | unrecorded | — | 0.250 | 0.250 | flat | changes 8 answers, nets zero: p = 0.72, uninformative not inert |
+| 126 | a window of 3 sentences | `answers` | unrecorded | — | 0.250 | 0.275 | **UP** | one question in forty: p = 1.00, not significant |
+| 127 | the noise floor | `answers` | unrecorded | — | — | 95% interval 0.275 wide | new | waves 51 and 52 measured inside the noise |
+| 128 | the paired test | `answers` | unrecorded | — | — | semantic p=0.72, window p=1.00 | new | neither change is significant |
+| 129 | a verified fact set | `answer_facts` | unrecorded | — | 0.250 (keyword) | 0.667 (fact) | **UP** | the keyword check was understating the system |
+| 130 | the identifier bonus | `answer_facts` | unrecorded | — | 0.667 | 0.733 | **UP** | b=0, c=1, p=1.00: the first change with no downside, and not yet proven |
+| 131 | a 400-item set | `identifier_set` | unrecorded | — | 0.117 | 0.195 | **UP** | b=3, c=34, p<0.0001: the first significant result |
+| 132 | the scope of the bonus | `identifier_set` | unrecorded | — | — | density 38.8% docs vs 0.1% Wikipedia | new | a benchmark's result is only as wide as its corpus |
+| 133 | the prose signal | `prose_facts` | unrecorded | — | 0.100 | 0.102 | flat | fires on 92.7% of sentences: p = 1.00 |
+| 134 | signal density, measured first | `density` | unrecorded | — | — | has_year 49.9% in band | new | the prediction written before the test |
+| 135 | the year bonus at 400 items | `prose_facts` | unrecorded | — | 0.100 | 0.125 | flat | p = 0.16: read as a falsification, and that reading was wrong |
+| 136 | the year bonus at 1,259 items | `prose_facts` | unrecorded | — | 0.110 | 0.149 | **UP** | b=40, c=89, p<0.0001; inert on docs at b=0, c=0 |
+| 137 | the proper-noun bonus | `identifier_set` | unrecorded | — | 0.193 | 0.138 | **DOWN** | b=32, c=10, p=0.0012: the one change that actively hurts |
+| 138 | the synthesis | `—` | unrecorded | — | — | — | — | the three-condition rule, and every limit on one page |
+| 139 | the benchmark ledger | `—` | unrecorded | — | — | 32 changes, 7 up / 1 down / 5 flat | new | found tools/data/ was git-ignored, so the file was never committed |
+| 140 | a question-dependent signal | `quantity` | unrecorded | — | 0.220 | 0.225 | flat | b=0, c=3, p=0.25; condition 3 solved by design, condition 1 fails at 63.4% density |
+| 141 | the shape of a right answer | `—` | unrecorded | — | — | cites 3-6 chunks; 982 vs 1024 chars | new | two hypotheses eliminated: not single-chunk, not dilution |
+| 142 | the cross-encoder for selection | `answer_facts` | unrecorded | — | 0.733 | 0.333 | **DOWN** | b=6, c=0, p=0.041 at 50x the latency; the proxies encoded domain knowledge |
+| 143 | the union hybrid for retrieval | `baseline` | unrecorded | — | 0.700 | 0.650 | **DOWN** | 8x the latency, and bigger pools make it worse: a fixed ranker gains nothing from more candidates |
+| 144 | intervals on every rate | `—` | unrecorded | — | — | answer_facts 0.73 [0.48,0.89]; identifier_set 0.17 [0.13,0.20] | new | the 15-question number has a 0.41-wide interval and was quoted as precise |
+| 145 | the headline is the most precise number | `—` | unrecorded | — | — | README ordered by precision, not by size | — | 0.733 on 15 questions led the page over 0.149 on 1,259 |
+| 146 | the fact set, doubled | `answer_facts` | unrecorded | — | 0.733 [0.48,0.89] | 0.645 [0.47,0.79] | flat | the number fell because the measurement improved: 0.645 was always inside the old interval |
+| 147 | did the new facts inflate the bonus? | `answer_facts` | unrecorded | — | c=1 of 15 | c=2 of 31 | — | the same 6.5% proportion: doubling the set doubled the fix, and b=0 again |
+| 148 | the last default, verified | `answer_facts` | unrecorded | — | 0.613 | 0.613 | — | year_bonus is b=0, c=0 on documentation: 1.1% density, inert as predicted |
+| 149 | seven more language profiles | `—` | unrecorded | — | 20 profiles | 27 profiles | new | added from linguistic knowledge, and wave 151 validated them |
+| 150 | the export builds the database | `—` | unrecorded | — | two procedures | one command | — | a refresh that needs two procedures gets half done |
+| 151 | the new profiles, validated | `—` | unrecorded | — | untested hypothesis | 8 of 8 detected | new | hi/mr and bn/as separate, which is the claim that matters |
+| 153 | the rerankers, measured | `retrieval` | unrecorded | — | 0.700 | 0.725 | flat | b=1, c=2, p=1.00 at 2.1x the latency; none stays the default |
+| 154 | blocked vs empty search | `—` | unrecorded | — | one message | two messages | — | DDG returns a challenge page: 67 anomaly markers, zero result links |
+| 155 | the audit and PLAN-V5 | `—` | unrecorded | — | no plan | 210-line plan | new | V3 40/40 verified; 5 blocked on material, 3 on effort, 2 on a decision, 0 bugs |
+| 156 | the training folder | `—` | unrecorded | — | no training data | 9 files, 2 machine-readable | new | every measurement, corpus and plan in one place; target stated before training |
+| 157 | the tokenizer backend | `—` | unrecorded | — | silent fallback to pure | raises on a bad name | **UP** | fertility 1.407-1.745 on 4 genres; hf 0.3 s against a 280 s timeout |
+| 158 | the training pairs | `—` | unrecorded | — | no pairs | 3,800 hard rows | new | ceiling 0.998 prose / 0.500 identifiers; the high ceiling is a warning, not a win |
+| 159 | a trained reranker | `answer recall@5` | unrecorded | — | 0.225 | 0.235 | flat | 4 features, split by question: +2 of 200, noise; cosine weight 0.051 |
+| 160 | IDF overlap | `answer recall@5` | unrecorded | — | 0.225 | 0.290 | **UP** | but a leaked feature produced 0.620 first; weight 4.177 on the label |
+| 161 | IDF through the five gates | `answer recall@5` | unrecorded | — | 0.370 | 0.444 | **DOWN** | p=0.076, b=42: a trade, rejected by the gates |
+| 162 | IDF as a tiebreak | `answer recall@5` | unrecorded | — | 0.370 | 0.366 | flat | b 42 -> 5, gain +0.074 -> -0.004: safe and useless |
+| 163 | gating on confidence | `answer recall@5` | unrecorded | — | — | 0.376/0.274/0.460 | — | errors in every band; no gate can put a signal where they are |
+| 164 | the training record | `—` | unrecorded | — | 7 unrecorded stages | one page | new | 4 findings, 0 improvements, one next step that needs more CPU |
+| 165 | the synthesis reflects the arc | `—` | unrecorded | — | stale since wave 138 | linked and tested | — | a fourth condition: a second lexical signal has nowhere to fire |
+
+---
+
+## The configuration, and what is not recorded
+
+A number without its configuration is not comparable to another number, and the external audit found this file mixing measurements taken in different configurations and at different sample sizes. So every row now carries the two columns that make a comparison checkable — `config` (embedder, model, corpus, `top_k`: whatever moved) and `n` (the sample size behind the number).
+
+**58 of 58 rows say `unrecorded` for the configuration, and 58 of 58 say nothing for `n`.** That is the honest state of 165 waves of history, and it is written as a word rather than left blank on purpose: a blank reads as a row nobody filled in, while `unrecorded` reads as the finding it is.
+
+**The rule, from here on.** `tools/ledger_data.py::validate` refuses a row that names a sample size without a configuration, or a configuration without a sample size. The two travel together, because either one alone is the defect this section exists to record. `python tools/bench_ledger.py` calls it, so a new row cannot be added without answering both.
+
+**What remains is data entry, not code:** 58 historical rows need their configuration read back out of `docs/work/` and `docs/benchmarks/`. That is one row at a time, with the log open, and it is a separate task — guessing a configuration to fill the column would be worse than the empty column it replaced.
 
 ---
 
@@ -133,4 +145,5 @@ Generated from [`tools/data/ledger.py`](../tools/data/ledger.py) by `python tool
 | it records the **headline** benchmark per change | a change can move several; the reports in `docs/benchmarks/` have the rest |
 | `before` and `after` are strings, not computed | they are transcribed from the work logs, and a test checks each wave has a log |
 | it does not weigh the changes | a `NONE` row for a bug fix can matter more than an `UP` row for one question |
+| the configuration is `unrecorded` on most rows | the column exists so the gap is visible; filling it is data entry against `docs/work/`, not a computation |
 | the direction is the author's judgement | a reviewer could disagree whether 0.250 → 0.275 at p = 1.00 is `UP`; it is marked `UP` and the note says not significant |

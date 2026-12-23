@@ -14,7 +14,12 @@ reason the rule in `docs/ANSWER-SELECTION.md` exists at all.
 """
 from __future__ import annotations
 
-from typing import List, NamedTuple
+from typing import List, NamedTuple, Optional
+
+#: What a row says when the configuration it was measured in is not on the record.
+#: A word, not a blank: an unrecorded configuration is a fact about the ledger, and
+#: a blank is indistinguishable from a row nobody filled in.
+UNRECORDED = "unrecorded"
 
 
 class Row(NamedTuple):
@@ -25,6 +30,11 @@ class Row(NamedTuple):
     after: str
     direction: str          # UP | DOWN | FLAT | NEW | NONE
     note: str = ""
+    #: The configuration the before/after numbers were measured in — embedder,
+    #: model, corpus, top_k, whatever moved. `UNRECORDED` when nobody wrote it down.
+    config: str = UNRECORDED
+    #: The sample size behind the row. None when nobody wrote it down.
+    n: Optional[int] = None
 
 
 ROWS: List[Row] = [
@@ -151,3 +161,32 @@ ROWS: List[Row] = [
 ]
 
 ARROW = {"UP": "**UP**", "DOWN": "**DOWN**", "FLAT": "flat", "NEW": "new", "NONE": "—"}
+
+
+def validate(rows: List[Row]) -> None:
+    """The one rule the split exists to enforce: a number travels with its conditions.
+
+    A row may say "not recorded" — the ledger has 165 waves of history and most of
+    them were written before anyone thought to record the configuration. What a row
+    may not do is state a sample size while leaving the configuration blank, or name
+    a configuration while leaving the sample size blank. Those two are the same
+    claim made twice, and a ledger that makes one of them is the ledger the external
+    audit found: measurements from different configurations, side by side, as if
+    they were comparable.
+    """
+    for row in rows:
+        if not row.config or not row.config.strip():
+            raise ValueError(f"wave {row.wave}: config is blank; write {UNRECORDED!r} instead")
+        if row.n is not None and (not isinstance(row.n, int) or isinstance(row.n, bool)
+                                  or row.n <= 0):
+            raise ValueError(f"wave {row.wave}: n must be a positive int or None, got {row.n!r}")
+        if row.n is not None and row.config == UNRECORDED:
+            raise ValueError(
+                f"wave {row.wave}: n={row.n} with config {UNRECORDED!r} — a number without "
+                "its configuration is not comparable"
+            )
+        if row.n is None and row.config != UNRECORDED:
+            raise ValueError(
+                f"wave {row.wave}: config {row.config!r} with no n — the configuration is "
+                "only useful next to the sample size it was measured on"
+            )
