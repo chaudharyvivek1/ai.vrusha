@@ -39,6 +39,30 @@
       "kind": "decision",
       "subject": "state-repair",
       "body": "{\"fix\": \"brain/export.py import_snapshot + `python -m brain import --dir`; export no longer truncates\", \"lost\": \"cycle_no 1->0, 3 events -> 1; recovered from the delivered snapshot\", \"not_fabricated\": \"the scheduled hour ran outside any cycle; no cycle row was invented for it\", \"what\": \"cycle 1 and its journal entries restored from the pre-run snapshot\", \"why\": \"brain had no import path, so the first scheduled hour started on an empty database\"}"
+    },
+    {
+      "id": 6,
+      "cycle_no": 2,
+      "ts": "2026-12-23T05:16:46Z",
+      "kind": "progress",
+      "subject": "cycle-2",
+      "body": "{\"agent\": \"hour-05\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 7,
+      "cycle_no": null,
+      "ts": "2026-12-23T05:18:02Z",
+      "kind": "progress",
+      "subject": "m0-first-cycle",
+      "body": "{\"status\": \"done\", \"summary\": \"Loop verified end to end from a fresh clone: import reproduced the manifest counts exactly, cycle 2 opened, task leased, 1402/1408 tests pass, JSON server answers all five read routes. No code change was needed - the gap the first hour hit is closed.\"}"
+    },
+    {
+      "id": 8,
+      "cycle_no": 2,
+      "ts": "2026-12-23T05:18:03Z",
+      "kind": "progress",
+      "subject": "cycle-2",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"verified the loop end to end from a bare clone: store restored to manifest, cycle opened, task claimed, 1402 tests green, JSON server read path live\"}"
     }
   ]
 }

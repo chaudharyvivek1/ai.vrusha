@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 1,
+  "cycle_no": 2,
   "last_cycle": {
-    "id": 1,
-    "cycle_no": 1,
-    "agent": "bootstrap",
-    "started_at": "2026-12-23T04:09:39Z",
-    "ended_at": "2026-12-23T04:09:39Z",
+    "id": 2,
+    "cycle_no": 2,
+    "agent": "hour-05",
+    "started_at": "2026-12-23T05:16:46Z",
+    "ended_at": "2026-12-23T05:18:03Z",
     "status": "done",
-    "summary": "goal, branch, plan and prompt recorded in meta; 5 tasks queued for the loop",
+    "summary": "verified the loop end to end from a bare clone: store restored to manifest, cycle opened, task claimed, 1402 tests green, JSON server read path live",
     "deleted_at": null
   },
-  "tasks_open": 4,
-  "tasks_done": 1,
+  "tasks_open": 3,
+  "tasks_done": 2,
   "tasks_failed": 0,
-  "notes": 3,
+  "notes": 4,
   "blobs": 0,
   "addresses": 0,
-  "events": 5,
-  "generated_at": "2026-12-23T05:01:35Z"
+  "events": 8,
+  "generated_at": "2026-12-23T05:18:52Z"
 }

@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 2,
+      "cycle_no": 2,
+      "agent": "hour-05",
+      "started_at": "2026-12-23T05:16:46Z",
+      "ended_at": "2026-12-23T05:18:03Z",
+      "status": "done",
+      "summary": "verified the loop end to end from a bare clone: store restored to manifest, cycle opened, task claimed, 1402 tests green, JSON server read path live",
+      "deleted_at": null
+    },
+    {
       "id": 1,
       "cycle_no": 1,
       "agent": "bootstrap",

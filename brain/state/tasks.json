@@ -24,14 +24,14 @@
       "spec": "Claim, do nothing but verify the loop, note, export, commit, push. Proves a fresh clone can continue.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "done",
       "priority": 95,
-      "attempts": 0,
+      "attempts": 1,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "Loop verified end to end from a fresh clone: import reproduced the manifest counts exactly, cycle 2 opened, task leased, 1402/1408 tests pass, JSON server answers all five read routes. No code change was needed - the gap the first hour hit is closed.",
       "created_at": "2026-12-23T04:09:39Z",
-      "updated_at": "2026-12-23T04:09:39Z",
+      "updated_at": "2026-12-23T05:18:02Z",
       "deleted_at": null
     },
     {
@@ -87,9 +87,9 @@
     }
   ],
   "counts": {
-    "pending": 4,
+    "pending": 3,
     "active": 0,
-    "done": 1,
+    "done": 2,
     "failed": 0,
     "blocked": 0,
     "total": 5
