@@ -153,8 +153,13 @@ def snapshot(conn: sqlite3.Connection, out_dir: str,
         "state.json": db.summary(conn),
         "tasks.json": {"tasks": queue.list_tasks(conn, limit=100000),
                        "counts": queue.stats(conn)},
-        "notes.json": {"notes": [dict(row) for row in db.notes(conn, limit=100000)]},
-        "metrics.json": {"metrics": [dict(row) for row in db.metrics(conn, limit=100000)]},
+        # Oldest first, deliberately. `import_snapshot` re-inserts these two tables
+        # without an id, so the file's row order becomes the new id order; written
+        # newest-first it would invert on every round trip, and a same-second tie
+        # would then read oldest-first in the handoff. Ascending keeps id order and
+        # `created_at` order agreeing after an import as well as before it.
+        "notes.json": {"notes": [dict(row) for row in reversed(db.notes(conn, limit=100000))]},
+        "metrics.json": {"metrics": [dict(row) for row in reversed(db.metrics(conn, limit=100000))]},
         "cycles.json": {"cycles": cycle.history(conn, limit=100000)},
         "events.json": {"events": [dict(row) for row in db.events(conn, limit=100000)]},
         # The dead-end register. Without this line the register is written to a
