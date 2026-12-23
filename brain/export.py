@@ -33,7 +33,7 @@ from . import cycle, db, queue
 
 #: The files a snapshot writes, in the order a reader wants them.
 FILES = ("snapshot.json", "state.json", "tasks.json", "notes.json", "metrics.json",
-         "cycles.json", "events.json", "HANDOFF.md")
+         "cycles.json", "events.json", "approaches.json", "HANDOFF.md")
 
 #: Every table a snapshot writes, and where it lands: table -> (file, json key).
 #: `blobs` and `addresses` are not here: they are counted in the manifest and
@@ -44,6 +44,7 @@ TABLE_FILES = {
     "notes": ("notes.json", "notes"),
     "metrics": ("metrics.json", "metrics"),
     "events": ("events.json", "events"),
+    "approaches": ("approaches.json", "approaches"),
 }
 
 
@@ -156,6 +157,10 @@ def snapshot(conn: sqlite3.Connection, out_dir: str,
         "metrics.json": {"metrics": [dict(row) for row in db.metrics(conn, limit=100000)]},
         "cycles.json": {"cycles": cycle.history(conn, limit=100000)},
         "events.json": {"events": [dict(row) for row in db.events(conn, limit=100000)]},
+        # The dead-end register. Without this line the register is written to a
+        # database that is gitignored, so every escalation dies with the sandbox
+        # and the next hour walks into the same wall. It was missing first time.
+        "approaches.json": {"approaches": queue.approaches(conn, limit=100000)},
     }
     for name, payload in payloads.items():
         path = os.path.join(out_dir, name)
@@ -173,6 +178,7 @@ def snapshot(conn: sqlite3.Connection, out_dir: str,
             "notes": len(payloads["notes.json"]["notes"]),
             "metrics": len(payloads["metrics.json"]["metrics"]),
             "events": len(payloads["events.json"]["events"]),
+            "approaches": len(payloads["approaches.json"]["approaches"]),
             "blobs": db.count(conn, "blobs"),
             "addresses": db.count(conn, "addresses"),
         },
@@ -275,6 +281,22 @@ def _insert_event(conn: sqlite3.Connection, row: Dict[str, Any]) -> bool:
     return True
 
 
+def _insert_approach(conn: sqlite3.Connection, row: Dict[str, Any]) -> bool:
+    """Insert one remembered approach unless that exact record is already there."""
+    if conn.execute(
+        "SELECT 1 FROM approaches WHERE task_slug = ? AND approach = ? AND created_at = ?",
+        (row.get("task_slug", ""), row.get("approach", ""), row.get("created_at", "")),
+    ).fetchone():
+        return False
+    conn.execute(
+        "INSERT INTO approaches (task_slug, approach, verdict, why, cycle_no, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (row.get("task_slug") or "?", row.get("approach") or "?", row.get("verdict") or "trying",
+         row.get("why") or "", row.get("cycle_no"), row.get("created_at") or db.utcnow()),
+    )
+    return True
+
+
 def import_snapshot(conn: sqlite3.Connection, src_dir: str) -> Dict[str, int]:
     """Rebuild the store from a committed snapshot. Additive and idempotent.
 
@@ -283,7 +305,8 @@ def import_snapshot(conn: sqlite3.Connection, src_dir: str) -> Dict[str, int]:
     nothing the second time, and importing an older snapshot over a newer store
     cannot remove a row the newer store has.
     """
-    added = {"meta": 0, "cycles": 0, "tasks": 0, "notes": 0, "metrics": 0, "events": 0}
+    added = {"meta": 0, "cycles": 0, "tasks": 0, "notes": 0, "metrics": 0, "events": 0,
+             "approaches": 0}
 
     state = _read(os.path.join(src_dir, "state.json"))
     if state and state.get("goal") and db.get_meta(conn, "goal") != state["goal"]:
@@ -301,6 +324,8 @@ def import_snapshot(conn: sqlite3.Connection, src_dir: str) -> Dict[str, int]:
             added["metrics"] += _insert_metric(conn, row)
         for row in (_read(os.path.join(src_dir, "events.json")) or {}).get("events", []):
             added["events"] += _insert_event(conn, row)
+        for row in (_read(os.path.join(src_dir, "approaches.json")) or {}).get("approaches", []):
+            added["approaches"] += _insert_approach(conn, row)
 
     return added
 

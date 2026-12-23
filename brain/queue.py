@@ -29,7 +29,18 @@ DEFAULT_LEASE_SECONDS = 3600
 
 #: The closed set of task states. A reader filters on these, so free-form states
 #: would make the filter useless.
-STATES = ("pending", "active", "done", "failed", "blocked")
+#:
+#: `backlog` is the state that stops the queue from diverging. Readers generate
+#: findings faster than one builder hour can absorb them — about 2.3 an hour
+#: against 1.0 closed — so without a bounded working set the pending list grows
+#: by ~31 tasks a day and the milestone work is never reached. A new task lands in
+#: `pending` while there is room under WIP_CAP and in `backlog` when there is not.
+STATES = ("pending", "active", "done", "failed", "blocked", "backlog")
+
+#: How many tasks may be claimable at once. Small on purpose: a working set of
+#: twelve is what one hour an hour can actually finish, and everything beyond it is
+#: a promise nobody keeps.
+WIP_CAP = 12
 
 
 def add_task(conn: sqlite3.Connection, slug: str, title: str, spec: str = "",
@@ -46,12 +57,50 @@ def add_task(conn: sqlite3.Connection, slug: str, title: str, spec: str = "",
     if not 0 <= priority <= 100:
         raise ValueError(f"priority {priority} is outside 0..100")
     now = db.utcnow()
+    # A bounded working set: land in `pending` while there is room, otherwise wait
+    # in `backlog` where it is still recorded, still visible, and still ordered.
+    state = "pending" if open_count(conn) < WIP_CAP else "backlog"
     conn.execute(
         "INSERT INTO tasks (slug, title, spec, level, parent_slug, state, priority, "
-        "created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)",
-        (slug, title, spec, level, parent_slug, priority, now, now),
+        "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (slug, title, spec, level, parent_slug, state, priority, now, now),
     )
     return get(conn, slug)  # type: ignore[return-value]
+
+
+def open_count(conn: sqlite3.Connection) -> int:
+    """Tasks that are claimable or claimed right now — the working set size."""
+    row = conn.execute(
+        "SELECT COUNT(*) AS n FROM tasks WHERE deleted_at IS NULL "
+        "AND state IN ('pending', 'active')"
+    ).fetchone()
+    return int(row["n"])
+
+
+def promote(conn: sqlite3.Connection, cap: int = WIP_CAP) -> List[str]:
+    """Move the best of the backlog into the working set when a slot frees.
+
+    Called when a cycle opens, so every hour starts by filling its own working set
+    from the backlog in priority order. Without this the backlog is a second queue
+    nobody drains, which is just a tidier way of losing work.
+    """
+    promoted: List[str] = []
+    now = db.utcnow()
+    with db.transaction(conn):
+        room = cap - open_count(conn)
+        if room <= 0:
+            return promoted
+        rows = conn.execute(
+            "SELECT id, slug FROM tasks WHERE state = 'backlog' AND deleted_at IS NULL "
+            "ORDER BY priority DESC, id ASC LIMIT ?", (room,),
+        ).fetchall()
+        for row in rows:
+            conn.execute(
+                "UPDATE tasks SET state = 'pending', updated_at = ? WHERE id = ?",
+                (now, row["id"]),
+            )
+            promoted.append(row["slug"])
+    return promoted
 
 
 def get(conn: sqlite3.Connection, slug: str) -> Optional[Dict[str, Any]]:
@@ -149,6 +198,29 @@ def release(conn: sqlite3.Connection, slug: str, reason: str = "") -> Dict[str, 
             "result = ?, updated_at = ? WHERE slug = ?",
             (reason, db.utcnow(), slug),
         )
+    return get(conn, slug)  # type: ignore[return-value]
+
+
+def block(conn: sqlite3.Connection, slug: str, why: str,
+          cycle_no: Optional[int] = None) -> Dict[str, Any]:
+    """Park a task on something outside the loop's control, and record what.
+
+    A blocked task is not a graveyard entry: the handoff prints every blocked task
+    with its reason, and the builder must either escalate it or fail it in the next
+    hour. What it must not do is leave it blocked for a week.
+    """
+    task = get(conn, slug)
+    if task is None:
+        raise KeyError(f"no task {slug!r}")
+    if not why.strip():
+        raise ValueError("a block needs a reason; 'blocked' on its own teaches nothing")
+    with db.transaction(conn):
+        conn.execute(
+            "UPDATE tasks SET state = 'blocked', owner = NULL, lease_until = NULL, "
+            "result = ?, updated_at = ? WHERE slug = ?",
+            (why, db.utcnow(), slug),
+        )
+    db.add_event(conn, kind="error", subject=slug, body={"blocked": why}, cycle_no=cycle_no)
     return get(conn, slug)  # type: ignore[return-value]
 
 

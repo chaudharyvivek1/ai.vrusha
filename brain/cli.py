@@ -118,6 +118,9 @@ def build_parser() -> argparse.ArgumentParser:
     t_esc.add_argument("--slug", required=True)
     t_esc.add_argument("--why", required=True)
     t_esc.add_argument("--next", dest="next_approach", required=True)
+    t_block = task_sub.add_parser("block", help="park on something outside the loop")
+    t_block.add_argument("--slug", required=True)
+    t_block.add_argument("--why", required=True)
 
     p_approach = sub.add_parser("approach", help="what was already tried")
     approach_sub = p_approach.add_subparsers(dest="action", required=True)
@@ -251,6 +254,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                                   args.level, None, args.priority))
         elif args.command == "task" and args.action == "escalate":
             _print(queue.escalate(conn, args.slug, args.why, args.next_approach))
+        elif args.command == "task" and args.action == "block":
+            _print(queue.block(conn, args.slug, args.why))
         elif args.command == "task":
             _print(queue.list_tasks(conn, args.state))
         elif args.command == "approach" and args.action == "add":

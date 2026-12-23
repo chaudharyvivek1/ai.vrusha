@@ -43,7 +43,13 @@ def begin(conn: sqlite3.Connection, agent: str,
     asked for explicitly or arrived from a race between two writers. The check and
     the insert are one `BEGIN IMMEDIATE` transaction, so the only way to lose the
     race is to lose it to the database, which raises instead of reusing the row.
+
+    Opening a cycle also fills the working set: anything waiting in `backlog` is
+    promoted to `pending` in priority order, up to `queue.WIP_CAP`. Without that
+    the backlog becomes a second queue nobody drains, which is a tidier way of
+    losing work.
     """
+    promoted = queue.promote(conn)
     with db.transaction(conn):
         if cycle_no is None:
             cycle_no = int(
@@ -68,7 +74,8 @@ def begin(conn: sqlite3.Connection, agent: str,
                 f"a cycle number is never reused"
             ) from exc
     db.add_event(conn, kind="progress", subject=f"cycle-{cycle_no}",
-                 body={"agent": agent, "event": "begin"}, cycle_no=cycle_no)
+                 body={"agent": agent, "event": "begin", "promoted": promoted},
+                 cycle_no=cycle_no)
     return current(conn)  # type: ignore[return-value]
 
 
@@ -150,6 +157,10 @@ def handoff(conn: sqlite3.Connection, cycles: int = DEFAULT_CYCLES,
         "next_task": nxt,
         # What the next hour must NOT try again. Read before choosing an approach.
         "tried": queue.dead_ends(conn, nxt["slug"]) if nxt else [],
+        # A blocked task is a decision the loop owes itself: escalate it, fail it,
+        # or say why it must wait. It must never sit here for a week.
+        "blocked": [task for task in queue.list_tasks(conn, "blocked", limit=50)],
+        "backlog": queue.stats(conn).get("backlog", 0),
         "notes": [
             {
                 "slug": row["slug"],
@@ -220,6 +231,24 @@ def render_handoff(bundle: Dict[str, Any]) -> str:
         add("")
 
     open_tasks = [task for task in bundle["open_tasks"] if nxt is None or task["slug"] != nxt["slug"]]
+    if bundle.get("blocked"):
+        add("## Blocked — decide one of these this hour")
+        add("")
+        add("A blocked task is a decision owed. Escalate it with a different way, fail it")
+        add("with the list of what you ruled out, or say in a note why it must wait. What it")
+        add("must not do is sit here for a week.")
+        add("")
+        for task in bundle["blocked"]:
+            add(f"- `{task['slug']}` — {task['title']}")
+            if task["result"]:
+                add(f"  - why: {task['result']}")
+        add("")
+
+    if bundle.get("backlog"):
+        add(f"_{bundle['backlog']} more task(s) in the backlog, promoted automatically as")
+        add("the working set frees. They are not lost and they are not urgent._")
+        add("")
+
     if open_tasks:
         add("## Still open")
         add("")
