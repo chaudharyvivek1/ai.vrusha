@@ -212,7 +212,18 @@ later hour cannot tell "never known" from "removed" — so it never removes.
 
 ```bash
 python -m brain export --dir brain/state     # then compare, do not assume
+python -m brain mirror check                 # exits 1 when the folder is behind
+python -m brain mirror mark --cycle <n>      # after a mirror that succeeded
 ```
+
+**The store records the mirror, because it cannot read Drive.** `mirror mark` writes
+`meta.mirrored_cycle`; `mirror check` compares it against the latest cycle and exits
+1 when they disagree. That makes a stale folder visible **from the branch**, without
+the next hour touching Drive at all.
+
+**The mirror is part of the definition of done.** A cycle whose upload failed is not
+a finished cycle: it ends `failed` with the error, because a `done` cycle that did
+not reach the folder is a cycle the reader cannot see.
 
 `snapshot.json` carries a row count per table and a sha256 per file. After the
 mirror, the counts in `04-state/snapshot.json` must equal what
