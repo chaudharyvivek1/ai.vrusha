@@ -42,6 +42,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [BRAIN.md](BRAIN.md) | The brain: durable state for an agent that forgets every hour |
 | [DECISION.md](DECISION.md) | The decision — what to do about the answer layer |
 | [DRIVE-SYNC.md](DRIVE-SYNC.md) | The Drive folder — what it holds, and how to keep it current |
+| [DRIVE.md](DRIVE.md) | The Drive contract — nine rooms, one writer each, and how it scales |
 | [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |
 | [EXTRACT.md](EXTRACT.md) | From raw pages to related records |
 | [MASTER-PLAN-V6.md](MASTER-PLAN-V6.md) | MASTER-PLAN-V6 — the ecosystem, built one hour at a time |
