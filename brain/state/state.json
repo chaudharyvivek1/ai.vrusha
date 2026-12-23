@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 10,
+  "cycle_no": 11,
   "last_cycle": {
-    "id": 10,
-    "cycle_no": 10,
-    "agent": "hour-12",
-    "started_at": "2026-12-23T12:41:38Z",
-    "ended_at": "2026-12-23T12:43:32Z",
-    "status": "abandoned",
-    "summary": "m1-ingest-10k carried over at the books half: repo-half probe measured 7.65 chunks/doc over n=235 [7.09,8.20] in 3.4 s, token floor unmeasurable without data/tokens/tokenizer.json; PR 176 refused at the gate on (b) no reviewer verdict; plan-12-27 committed as current.md; suite 1486 passed / 8 skipped",
+    "id": 11,
+    "cycle_no": 11,
+    "agent": "hour-13",
+    "started_at": "2026-12-23T13:36:39Z",
+    "ended_at": "2026-12-23T13:43:04Z",
+    "status": "failed",
+    "summary": "m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped",
     "deleted_at": null
   },
-  "tasks_open": 12,
+  "tasks_open": 11,
   "tasks_done": 8,
-  "tasks_failed": 0,
-  "notes": 42,
+  "tasks_failed": 1,
+  "notes": 43,
   "blobs": 0,
   "addresses": 0,
-  "events": 34,
-  "generated_at": "2026-12-23T12:46:51Z"
+  "events": 37,
+  "generated_at": "2026-12-23T13:43:06Z"
 }

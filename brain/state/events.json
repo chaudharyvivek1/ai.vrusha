@@ -271,6 +271,30 @@
       "kind": "progress",
       "subject": "cycle-10",
       "body": "{\"event\": \"end\", \"status\": \"abandoned\", \"summary\": \"m1-ingest-10k carried over at the books half: repo-half probe measured 7.65 chunks/doc over n=235 [7.09,8.20] in 3.4 s, token floor unmeasurable without data/tokens/tokenizer.json; PR 176 refused at the gate on (b) no reviewer verdict; plan-12-27 committed as current.md; suite 1486 passed / 8 skipped\"}"
+    },
+    {
+      "id": 35,
+      "cycle_no": 11,
+      "ts": "2026-12-23T13:36:39Z",
+      "kind": "progress",
+      "subject": "cycle-11",
+      "body": "{\"agent\": \"hour-13\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 36,
+      "cycle_no": null,
+      "ts": "2026-12-23T13:43:04Z",
+      "kind": "error",
+      "subject": "m1-ingest-10k",
+      "body": "{\"status\": \"failed\", \"summary\": \"Three-unit floor MET (16,324 unique chunks, 54,171,136 chars, 27,617,274 tokens at n=200 CI [27,141,350,28,110,187]); repo sub-floor 1,988 vs 2,000 short by 12 because the tree has 240 tracked md files not the 314 the spec was calibrated on; refs de-duplication REFUTED - the same book ingested twice wrote 199 new chunk rows each time (14,365 -> 14,763 book chunks, 228 sha groups with >1 active chunk) while documents.content_hash did detect the repeat. Defect queued as m1-ingest-dedup p55; stale sub-floor queued as m1-repo-subfloor-ratio p40.\"}"
+    },
+    {
+      "id": 37,
+      "cycle_no": 11,
+      "ts": "2026-12-23T13:43:04Z",
+      "kind": "progress",
+      "subject": "cycle-11",
+      "body": "{\"event\": \"end\", \"status\": \"failed\", \"summary\": \"m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped\"}"
     }
   ]
 }

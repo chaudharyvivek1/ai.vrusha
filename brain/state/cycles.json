@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 11,
+      "cycle_no": 11,
+      "agent": "hour-13",
+      "started_at": "2026-12-23T13:36:39Z",
+      "ended_at": "2026-12-23T13:43:04Z",
+      "status": "failed",
+      "summary": "m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped",
+      "deleted_at": null
+    },
+    {
       "id": 10,
       "cycle_no": 10,
       "agent": "hour-12",
