@@ -1,6 +1,19 @@
 {
   "metrics": [
     {
+      "id": 3,
+      "cycle_no": null,
+      "name": "suite_pass_rate",
+      "value": 0.9957,
+      "unit": "ratio",
+      "n": 1397,
+      "ci_low": 0.9907,
+      "ci_high": 0.998,
+      "note": "pytest tests/ -q after m0-set-goal: 1391 passed, 6 skipped, 0 failed of 1397 collected (Wilson 95%)",
+      "created_at": "2026-12-23T04:33:51Z",
+      "deleted_at": null
+    },
+    {
       "id": 2,
       "cycle_no": null,
       "name": "suite_failing",
@@ -16,14 +29,14 @@
     {
       "id": 1,
       "cycle_no": null,
-      "name": "suite_pass_rate",
-      "value": 0.9957,
-      "unit": "ratio",
-      "n": 1397,
-      "ci_low": 0.9907,
-      "ci_high": 0.998,
-      "note": "pytest tests/ -q after m0-set-goal: 1391 passed, 6 skipped, 0 failed of 1397 collected (Wilson 95%)",
-      "created_at": "2026-12-23T04:33:51Z",
+      "name": "bootstrap_tasks_queued",
+      "value": 5.0,
+      "unit": "tasks",
+      "n": 5,
+      "ci_low": null,
+      "ci_high": null,
+      "note": "",
+      "created_at": "2026-12-23T04:09:39Z",
       "deleted_at": null
     }
   ]
