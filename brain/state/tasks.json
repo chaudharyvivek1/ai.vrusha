@@ -24,14 +24,14 @@
       "spec": "Run SciFact on the full judged set, not the 100-query subset. Report nDCG@10, n, and a 95% interval. This one number decides whether T1 (beat BM25 at 66.5%) is a 6-point climb or already met. No subset without saying so.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "done",
       "priority": 100,
-      "attempts": 1,
+      "attempts": 2,
       "owner": null,
       "lease_until": null,
-      "result": "stopped at the dataset question, 10:56Z: the full SciFact judged set is not on this pod and the four endpoints tried say why (ukp SSL rc=35, hf 404, zenodo 404, allenai tree has no qrels). No nDCG@10 recorded - a 5-document number would be a subset number wearing a full-set label. Safe state: tree unchanged at d9fb05f, escalation recorded with the next approach.",
+      "result": "Full judged set obtained from the mteb mirror (curl 200 on all three files) and run end to end: nDCG@10 0.450633 at n=300, 95% CI [0.405036, 0.496229], 5,183 docs / 4,839 chunks, 23 s ingest + 7 s retrieval, deterministic across two runs. First-100 subset in the same run: 0.4906 [0.4133, 0.5679]. Caveat recorded in the metric note: the embedder was the HashEmbedder fallback, model2vec absent, so this is the default-install floor and not yet the number to compare against BM25 0.665; the 60.35% does not reproduce at either n. Script committed as scripts/scifact_full.py.",
       "created_at": "2026-12-23T09:56:00Z",
-      "updated_at": "2026-12-23T10:39:01Z",
+      "updated_at": "2026-12-23T11:37:12Z",
       "deleted_at": null
     },
     {
@@ -188,6 +188,23 @@
       "deleted_at": null
     },
     {
+      "id": 38,
+      "slug": "m0-handoff-order",
+      "title": "Render the handoff by created_at, not by id",
+      "spec": "brain/db.py:275 and :305 order notes and metrics by id DESC and brain/cycle.py:269 renders them as 'Newest notes' and 'Recent numbers'. An export that renumbers rows therefore drops the newest fact silently: d9fb05f moved cycle 7's suite metric from id 24 to id 1 and it left the handoff. Render by created_at DESC (or make import preserve ids) and add a test that a re-export leaves a row's rendered position unchanged. Source: review-2026-12-23T10-51.md.",
+      "level": "m0",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 78,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T11:34:11Z",
+      "updated_at": "2026-12-23T11:34:11Z",
+      "deleted_at": null
+    },
+    {
       "id": 29,
       "slug": "p1-remeasure",
       "title": "Re-measure prose and identifier sets with intervals",
@@ -341,6 +358,23 @@
       "deleted_at": null
     },
     {
+      "id": 39,
+      "slug": "m0-suite-split-fresh-clone",
+      "title": "A cycle note must quote the fresh-clone test split",
+      "spec": "Cycle 7 published 1482 passed / 6 skipped for d9fb05f; a fresh clone of that sha can only produce 1480 / 8, because tests/test_tokenizer_bpe.py:165 and :178 skip without the untracked data/tokens/tokenizer.json. The published Wilson interval is computed on the wrong numerator. Either the note quotes the fresh-clone split or it says which working-tree artifact it had. Source: verify-2026-12-23T10-46.md.",
+      "level": "m0",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 60,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T11:34:11Z",
+      "updated_at": "2026-12-23T11:34:11Z",
+      "deleted_at": null
+    },
+    {
       "id": 32,
       "slug": "p3-hostile",
       "title": "Held-out hostile input detection 25% -> 90%",
@@ -355,6 +389,23 @@
       "result": "",
       "created_at": "2026-12-23T09:56:00Z",
       "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
+      "id": 40,
+      "slug": "m0-eval-names-embedder",
+      "title": "A retrieval number must name its embedder and its n",
+      "spec": "The 60.35% SciFact figure in docs/PLAN-V7.md does not reproduce from this tree at n=100 (0.4906) or n=300 (0.4506) with the default HashEmbedder, and no document names the embedder it was measured with. Make the metric row carry embedder and n, and record the hash/model2vec pair at n=300. Source: this cycle's p0-scifact-full run.",
+      "level": "m0",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 55,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T11:35:53Z",
+      "updated_at": "2026-12-23T11:35:53Z",
       "deleted_at": null
     },
     {
@@ -631,12 +682,12 @@
     }
   ],
   "counts": {
-    "pending": 12,
+    "pending": 11,
     "active": 0,
-    "done": 7,
+    "done": 8,
     "failed": 0,
     "blocked": 1,
-    "backlog": 17,
-    "total": 37
+    "backlog": 20,
+    "total": 40
   }
 }

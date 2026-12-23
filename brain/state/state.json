@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 8,
+  "cycle_no": 9,
   "last_cycle": {
-    "id": 8,
-    "cycle_no": 8,
-    "agent": "hour-10",
-    "started_at": "2026-12-23T10:38:08Z",
-    "ended_at": "2026-12-23T10:39:01Z",
-    "status": "abandoned",
-    "summary": "p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way",
+    "id": 9,
+    "cycle_no": 9,
+    "agent": "hour-11",
+    "started_at": "2026-12-23T11:34:18Z",
+    "ended_at": "2026-12-23T11:37:12Z",
+    "status": "done",
+    "summary": "p0-scifact-full done on the full judged set: nDCG@10 0.450633 at n=300 [0.405036, 0.496229] with the hash embedder (model2vec absent, so a floor not the comparable number); dataset fetched from the mteb mirror that the last hour's four endpoints missed; 4 reader notes ingested into 4 brain notes and 3 tasks queued (m0-handoff-order p78, m0-suite-split-fresh-clone p60, m0-eval-names-embedder p55); PR 176 refused at the gate on condition (c) conflicting; plan-10-27 committed as current.md; suite 1486 passed / 8 skipped",
     "deleted_at": null
   },
-  "tasks_open": 12,
-  "tasks_done": 7,
+  "tasks_open": 11,
+  "tasks_done": 8,
   "tasks_failed": 0,
-  "notes": 34,
+  "notes": 38,
   "blobs": 0,
   "addresses": 0,
-  "events": 29,
-  "generated_at": "2026-12-23T10:42:10Z"
+  "events": 32,
+  "generated_at": "2026-12-23T11:37:22Z"
 }
