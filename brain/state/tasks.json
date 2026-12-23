@@ -254,14 +254,31 @@
       "created_at": "2026-12-23T07:38:35Z",
       "updated_at": "2026-12-23T07:38:35Z",
       "deleted_at": null
+    },
+    {
+      "id": 16,
+      "slug": "m0-metric-cycle",
+      "title": "A metric must know which cycle it was measured in",
+      "spec": "db.add_metric() takes a cycle_no but 'brain metric add' never passes one, so every row in brain/state/metrics.json reads cycle_no: null - including this hour's two rows - and the 06-metrics ledger's cycle column has to be filled by hand from memory. Fix: have 'brain metric add' look up cycle.current(conn) and stamp its cycle_no when one is running, and refuse (exit 2) when no cycle is open and --cycle is not given. Test: with a cycle open the row carries that cycle_no; with none open it exits 2 and writes nothing; --cycle N overrides. Do not change the value/interval columns.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 25,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T07:42:20Z",
+      "updated_at": "2026-12-23T07:42:20Z",
+      "deleted_at": null
     }
   ],
   "counts": {
-    "pending": 8,
+    "pending": 9,
     "active": 0,
     "done": 5,
     "failed": 0,
     "blocked": 2,
-    "total": 15
+    "total": 16
   }
 }

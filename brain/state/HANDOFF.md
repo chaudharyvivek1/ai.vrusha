@@ -1,11 +1,11 @@
-# Handoff — 2026-12-23T07:41:26Z
+# Handoff — 2026-12-23T07:42:21Z
 
 **Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
 | | |
 |---|---|
 | last cycle | 5 |
-| open tasks | 8 |
+| open tasks | 9 |
 | done | 5 |
 | failed | 0 |
 | notes | 17 |
@@ -34,6 +34,7 @@ Byte-level BPE, vocab 8192. decode(encode(x)) == x on 100k bytes of held-out tex
 - `m0-metric-label` · pending · A metric must say which bound it quotes
 - `m0-task-block-verb` · pending · Reach the blocked state from the CLI
 - `m0-lane-neutral-rules` · pending · The reader prompts call themselves the builder
+- `m0-metric-cycle` · pending · A metric must know which cycle it was measured in
 
 ## Newest notes
 

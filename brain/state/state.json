@@ -12,12 +12,12 @@
     "summary": "m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md",
     "deleted_at": null
   },
-  "tasks_open": 8,
+  "tasks_open": 9,
   "tasks_done": 5,
   "tasks_failed": 0,
   "notes": 17,
   "blobs": 0,
   "addresses": 0,
   "events": 20,
-  "generated_at": "2026-12-23T07:41:26Z"
+  "generated_at": "2026-12-23T07:42:21Z"
 }
