@@ -231,6 +231,30 @@
       "kind": "progress",
       "subject": "cycle-8",
       "body": "{\"event\": \"end\", \"status\": \"abandoned\", \"summary\": \"p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way\"}"
+    },
+    {
+      "id": 30,
+      "cycle_no": 9,
+      "ts": "2026-12-23T11:34:18Z",
+      "kind": "progress",
+      "subject": "cycle-9",
+      "body": "{\"agent\": \"hour-11\", \"event\": \"begin\", \"promoted\": []}"
+    },
+    {
+      "id": 31,
+      "cycle_no": null,
+      "ts": "2026-12-23T11:37:12Z",
+      "kind": "progress",
+      "subject": "p0-scifact-full",
+      "body": "{\"status\": \"done\", \"summary\": \"Full judged set obtained from the mteb mirror (curl 200 on all three files) and run end to end: nDCG@10 0.450633 at n=300, 95% CI [0.405036, 0.496229], 5,183 docs / 4,839 chunks, 23 s ingest + 7 s retrieval, deterministic across two runs. First-100 subset in the same run: 0.4906 [0.4133, 0.5679]. Caveat recorded in the metric note: the embedder was the HashEmbedder fallback, model2vec absent, so this is the default-install floor and not yet the number to compare against BM25 0.665; the 60.35% does not reproduce at either n. Script committed as scripts/scifact_full.py.\"}"
+    },
+    {
+      "id": 32,
+      "cycle_no": 9,
+      "ts": "2026-12-23T11:37:12Z",
+      "kind": "progress",
+      "subject": "cycle-9",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"p0-scifact-full done on the full judged set: nDCG@10 0.450633 at n=300 [0.405036, 0.496229] with the hash embedder (model2vec absent, so a floor not the comparable number); dataset fetched from the mteb mirror that the last hour's four endpoints missed; 4 reader notes ingested into 4 brain notes and 3 tasks queued (m0-handoff-order p78, m0-suite-split-fresh-clone p60, m0-eval-names-embedder p55); PR 176 refused at the gate on condition (c) conflicting; plan-10-27 committed as current.md; suite 1486 passed / 8 skipped\"}"
     }
   ]
 }

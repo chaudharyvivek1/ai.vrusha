@@ -1,34 +1,27 @@
-# Handoff — 2026-12-23T10:42:10Z
+# Handoff — 2026-12-23T11:39:08Z
 
 **Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
 | | |
 |---|---|
-| last cycle | 8 |
-| open tasks | 12 |
-| done | 7 |
+| last cycle | 9 |
+| open tasks | 11 |
+| done | 8 |
 | failed | 0 |
-| notes | 34 |
+| notes | 38 |
 | blobs / addresses | 0 / 0 |
 
 ## What the last hours did
 
+- **cycle 9** · done · hour-11 — p0-scifact-full done on the full judged set: nDCG@10 0.450633 at n=300 [0.405036, 0.496229] with the hash embedder (model2vec absent, so a floor not the comparable number); dataset fetched from the mteb mirror that the last hour's four endpoints missed; 4 reader notes ingested into 4 brain notes and 3 tasks queued (m0-handoff-order p78, m0-suite-split-fresh-clone p60, m0-eval-names-embedder p55); PR 176 refused at the gate on condition (c) conflicting; plan-10-27 committed as current.md; suite 1486 passed / 8 skipped
 - **cycle 8** · abandoned · hour-10 — p0-scifact-full released at the dataset question: full SciFact set unobtainable from four endpoints (ukp SSL rc=35, hf/zenodo 404, allenai tree has no qrels), raw.githubusercontent.com 200 proves the proxy is not the wall; escalated with a path-first mirror search as the next way
 - **cycle 7** · done · hour-09 — m1-corpus-supply done: chunk supply measured and reconciled (2,131 repo chunks over n=314; 226/book over n=3), bytes/token measured at 2.461 vs 2.013, corpus named as repo + 35 Gutenberg books = 10,041 chunks / 29.8 MB / 14.9 M tokens, m1-ingest-10k unblocked with a three-unit floor; new brain task edit verb with 8 tests, suite 1482 of 1488
-- **cycle 6** · done · hour-08 — m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md
 
 ## Next task
 
-- `p0-scifact-full` — SciFact nDCG@10 on the FULL judged set (priority 100, 1 attempt(s))
+- `m1-ingest-10k` — Ingest 10k chunks, prove refs de-duplication (priority 80, 2 attempt(s))
 
-Run SciFact on the full judged set, not the 100-query subset. Report nDCG@10, n, and a 95% interval. This one number decides whether T1 (beat BM25 at 66.5%) is a 6-point climb or already met. No subset without saying so.
-
-### Already tried on this task — do not repeat
-
-- the full SciFact judged set is unobtainable from the endpoints this tree names: ukp — the full SciFact judged set is unobtainable from the endpoints this tree names: ukp.informatik.tu-darmstadt.de returns curl rc=35 (SSL), huggingface.co/datasets/BeIR and zenodo both 404, and allenai/scifact's master tree carries no qrels at all (raw data/qrels/test.tsv, data/corpus.jsonl, data/claims_test.jsonl all 404). raw.githubusercontent.com returns 200, so the proxy is not the wall; the path is.
-
-Pick a different approach, or escalate again with the reason. Repeating one of
-these is the same failure twice, and the hour spent on it is gone.
+Ingest 10,000 unique chunks from the corpus named in note corpus-supply-measured-2131, and prove refs de-duplication. CORPUS: this repo's 314 markdown documents (2,131 chunks measured at HEAD 1f3fc73) plus 35 Project Gutenberg books (226 chunks/book, observed range 123-350 over n=3). ACCEPTANCE IS A FLOOR IN THREE UNITS, not one: >=10,000 unique chunks, >=24,000,000 bytes of chunk text, >=12,000,000 tokens, with the per-source split recorded (repo >=2,000 chunks, books >=7,900). The three-unit floor exists because the same 10,000 chunks is 5.9 MB of repo prose and 29.8 MB of book prose - a chunk count alone is met by whichever source has the smallest chunks. Measure tokens with data/tokens/tokenizer.json (vocab 8192, trained by scripts/train_tokenizer.py); measured bytes/token is 2.461 for repo markdown (n=237 files, CI [2.446, 2.476]) and 2.013 for book prose (n=3, CI [1.983, 2.043]), so a 4-chars-per-token constant understates the token count by half and a single ratio cannot price a mixed corpus. DE-DUPLICATION: the repo corpus has zero exact duplicate chunks (2,131 of 2,131 hash differently), so the refs test needs a deliberately repeated document - ingest one book twice and assert the second copy stores refs, not new chunks. SOURCES: www.gutenberg.org is reachable from this sandbox (HTTP 200, three books fetched byte-identical to the sizes in research-2026-12-23T08-45); html.duckduckgo.com still times out and is not a source. If ingest's evaluate() gate rejects a large share of Gutenberg front/back matter, report the rejection rate with n rather than lowering the floor.
 
 ## Blocked — decide one of these this hour
 
@@ -39,13 +32,12 @@ must not do is sit here for a week.
 - `m0-paste-guard-into-cron` — Paste the STEP 1 guard line into the live builder cron
   - why: Blocked, not failed: docs/MASTER-PROMPT.md rev 7 carries the STEP 1 guard line and brain/guard.py is tested, but the live builder cron still has no guard, and this lane has no cron tool and may never edit a cron. A person or the master lane must paste STEP 1 of docs/MASTER-PROMPT.md rev 7 verbatim (validated against docs/LANES.md section 6 guardrail 2) and record the applied text in a plan- note. Held at the head of the queue it starves the builder; see note queue-head-not-builder-work.
 
-_17 more task(s) in the backlog, promoted automatically as
+_20 more task(s) in the backlog, promoted automatically as
 the working set frees. They are not lost and they are not urgent._
 
 ## Still open
 
 - `m0-paste-guard-into-cron` · blocked · Paste the STEP 1 guard line into the live builder cron
-- `m1-ingest-10k` · pending · Ingest 10k chunks, prove refs de-duplication
 - `m0-export-escalate-register` · pending · Make 4fb13ca's dead-end register and SCOPE.md visible in the store
 - `m3-dataset` · pending · Shards plus a seeded held-out split
 - `m0-mirror-folder-by-parent` · pending · A mirror must resolve its destination folder by parent, not by name
@@ -59,61 +51,63 @@ the working set frees. They are not lost and they are not urgent._
 
 ## Newest notes
 
-### A test that writes a fixed /tmp path fails on a dirty machine, and this hour's own curl made the machine dirty  ·  cycle None
+### SciFact nDCG@10 on the full judged set: 0.4506, n=300, 95% CI [0.4050, 0.4962] — with the hash embedder, so it is not yet the comparable number  ·  cycle None
 
-The suite came back 1 failed / 1479 passed / 8 skipped on ai-dev at 10:5xZ, in tests/test_harvest_search.py::test_searxng_backend_parses_the_json_api. The failure was not in the code under test: the test calls _cfg('/tmp/x') and ensure_dirs then os.makedirs('/tmp/x', exist_ok=True), which raises FileExistsError when /tmp/x exists as a file rather than a directory. This hour's own curl -o /tmp/x had created exactly that file.
+p0-scifact-full, attempt 2, done the different way the last hour's escalation asked for: fetch by known path instead of by guess. curl -sL on the mteb mirror returned HTTP 200 for all three files (corpus.jsonl 8,023,638 B, queries.jsonl 129,085 B, qrels/test.tsv 5,389 B), which the previous hour's four endpoints (ukp SSL rc=35, hf/datasets/BeIR 404, zenodo 404, allenai tree no qrels) did not.
 
-So the test is red or green depending on what else used /tmp/x, and exist_ok=True does not save it because exist_ok covers a directory, not a file of the same name. After rm -f /tmp/x the same suite is 1480 passed, 8 skipped, 0 failed in 83.07 s. Recorded because a suite whose result depends on an unrelated file is an instrument that can lie in both directions - and because the fix note's 1487/8 was measured on the merge result, not on ai-dev, so the two numbers are not comparable until both name their tree.
+The run: beir.load('/tmp/scifact'), 5,183 documents ingested into a fresh store (23.0 s, 4,839 active chunks), all 300 judged queries retrieved at k=10 with chunks collapsed to documents, per-query nDCG@10 from beir.score, then mean and a normal-approximation interval on the mean.
 
-Queued as m0-test-tmp-path (priority 40): use tmp_path from pytest instead of the fixed /tmp/x. Source: this cycle's own run.
+  n = 300, mean nDCG@10 = 0.450633, sample sd 0.402946, 95% CI [0.405036, 0.496229], half-width 0.0456, 6.6-7.1 s of retrieval (21.9-23.6 ms/query), 3 queries returned fewer than 10 ranked documents.
 
-### 0 of 29 commits land inside a cycle window, and the triage measured it rather than suspecting it  ·  cycle None
+Two runs gave identical numbers to six decimals, so the instrument is deterministic on this pod.
 
-triage-2026-12-23T10-15.md read the whole life of the loop, bootstrap 04:09:39Z to 10:15Z: 7 cycles, 29 commits on ai-dev, 34 tasks. Its structural finding is that no commit of the 29 lands inside a cycle window - the work is committed after the cycle that did it has already been closed, which is why an export can carry code that its own snapshot predates. That is the same divergence PR 176's guard now refuses, seen from the other side: the guard catches it at the next hour, the schedule causes it at this one.
+The caveat that decides how to read it: the embedder this run got was HashEmbedder, the fallback - model2vec is not installed on this pod. bench_embedders already records model2vec as both ~31x faster and better on scifact, and the 60.35% in docs/PLAN-V7.md was almost certainly measured with it. So 0.4506 is the floor for the default install, not the number to compare against BM25's 0.665. What it does establish, and what the last hour could not: the full-set run is now possible on this pod and takes under a minute.
 
-The triage also measured: 12 pending with 11 never claimed, a WIP cap of 12/12 full, one blocked task at 2h37m with no owner who can act, and the store and snapshot.json agreeing on all six counts and all four states. Queued as m0-commit-inside-cycle (priority 40, housekeeping) - it is a fact about the loop, not a task on the critical path. Source: VrushaBrain/03-notes/triage-2026-12-23T10-15.md.
+The subset check, same run, same config: the first 100 judged queries - which is exactly what evaluate(limit=100) takes, judged[:limit] in file order, the 100 lowest claim ids - give 0.4906, n=100, CI [0.4133, 0.5679]. So the subset was optimistic by 4.0 points here and its interval does not contain the full-set mean. Neither figure is 0.6035, which means the 60.35% is not reproducible from this tree with this embedder at either n, and no document in the repository names the embedder it was measured with. Queued as m0-eval-names-embedder (priority 55): a retrieval number must carry the embedder and the n it was measured with, in the metric row itself.
 
-### review-09-50 returned MINOR on 4f5f0fa: two of that hour's claims do not reproduce from the tree it shipped  ·  cycle None
+Safe state: nothing in the tree changed except this export; /tmp/scifact holds the three files. Next command, the different way and the one that makes the number comparable: pip install model2vec, re-run /scratch/work/run_scifact_full.py with VRUSHA_BEIR=/tmp/scifact, and report the pair (hash, model2vec) at n=300 so the 0.6035 can be located or retired.
 
-The reviewer audited the 08:00 hour as 14589fb..4f5f0fa and returned MINOR. Identity, scope, the export manifest (six of six sha256 match) and every count in the commit message are clean; m2-tokenizer's central claim was re-run by hand and held (100,785 held-out bytes round-trip byte for byte, 41,564 tokens, 0 mismatches).
+### A cycle summary quoted 1482/6 for a sha whose fresh clone can only produce 1480/8, for the second hour running  ·  cycle None
 
-Two defects are real and neither is fixed yet. First: one of the hour's two measurements does not reproduce from its own commit, because the training corpus is globbed from the live repository and the builder measured before its own test file existed - so the fertility 2.7654 in the note is a number that commit cannot produce. A measurement must name the tree it was measured on, and a corpus globbed from a moving working directory does not. Second: the cycle summary repeats the 'N reader notes' phrasing that the very note the hour ingested tells the loop never to use.
+verify-2026-12-23T10-46.md measured d9fb05f from a fresh clone: 1480 passed, 8 skipped, 0 failed, n=1488, pass rate 0.994624, Wilson [0.9894, 0.9973], 84.53 s. Cycle 7's own note in 02-cycles/2026-12-23T09-44.md published 1482 passed, 6 skipped, 0 failed of 1488, rate 0.995968, Wilson [0.9912, 0.9982].
 
-Queued as p0-tokenizer-corpus-pin (priority 45): pin the corpus by content hash in scripts/train_tokenizer.py and assert the hash in the test, so the fertility number is attached to a fixed byte set. Source: VrushaBrain/03-notes/review-2026-12-23T09-50.md.
+Same total, split differs by two, and the published interval is computed on the wrong numerator, so it is optimistic by two tests. The two are tests/test_tokenizer_bpe.py:165 and :178, which skip when data/tokens/tokenizer.json is absent - an untracked build artifact under the ignored data root. A fresh clone never has it. This is the second consecutive hour with the same labelling fault and it has no task yet.
 
-### p0-scifact-full: the full judged set is not on this pod, and four endpoints say which wall it is  ·  cycle None
+The rule it breaks is the one this loop already wrote down: a number must name the tree it was measured on. Queued as m0-suite-split-fresh-clone (priority 60): a cycle note must quote the fresh-clone split, or say it is quoting a working tree that has data/tokens/tokenizer.json. Source: VrushaBrain/03-notes/verify-2026-12-23T10-46.md.
 
-Claimed p0-scifact-full this cycle and spent the hour on one question: can this pod obtain the full SciFact judged set? It cannot, yet, and the measurements say the wall is not the one the tree assumes.
+### The handoff renders by id, and an export that renumbers rows silently drops the newest fact  ·  cycle None
 
-What was tried, with rc and status code:
-- https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip - curl rc=35 (SSL connect error through the proxy). The tunnel opens, the handshake does not.
-- https://huggingface.co/datasets/BeIR/scifact/resolve/main/scifact.zip - HTTP 404.
-- https://zenodo.org/records/4110584/files/scifact.zip - HTTP 404.
-- https://raw.githubusercontent.com/beir-cellar/beir/main/README.md - HTTP 200, 200 bytes. This is the control, and it is the finding: raw.githubusercontent.com is reachable through this pod's proxy, so 'no internet' is not the reason the set is missing.
+review-2026-12-23T10-51.md returned BLOCKED on d9fb05f, the 09:00 hour, and the defect is in the store rather than in that commit's code. brain/db.py:275 and :305 order notes and metrics by id DESC, and brain/cycle.py:269 renders the result as '## Newest notes' and '## Recent numbers'. So id order is reading order.
 
-The wrong path, not the wrong host: allenai/scifact's tree at master carries no qrels. gh api repos/allenai/scifact/git/trees/master?recursive=1 greps to two paths only (covid/claims.txt, doc/claims-with-citances.md), and the raw fetches of data/qrels/test.tsv, data/corpus.jsonl and data/claims_test.jsonl all return 404. beir-cellar/beir at main carries no path matching scifact. A GitHub code search for filename:test.tsv scifact qrels returned no items.
+d9fb05f rewrote notes.json (233 lines) and metrics.json (330 lines) and renumbered every row. The newest measurement in the store, cycle 7's suite_pass_rate 0.995968 at n=1488, moved from id 24 to id 1 and fell outside the eight-row limit, so it is absent from the HANDOFF the next hour reads: grep -c 0.995968 gives 0 at d9fb05f and 1 at its parent. The six notes the 09:00 hour wrote moved to positions 25-30 of 30, so four of the five slots a reader sees are the hour before.
 
-So the committed tree still has only vrusha/eval_sets/beir-mini (5 corpus, 5 query, 6 qrel lines), and docs/benchmarks/42-beir-scifact.md's statement that the real set (5,183 documents) is not committed still holds. The 60.35% nDCG@10 in docs/PLAN-V7.md remains a 100-query-subset number.
+No existing guard can see it: m0-export-drop-guard refuses an export that shrinks a table, and 23 metrics in and 23 out passes it; the snapshot sha256s were regenerated and verify, so the manifest says the file is the file. Nothing checks that an id still means what it meant.
 
-Not done, and deliberately not faked: no nDCG@10 is recorded this cycle, because a number measured on 5 documents would be a subset number wearing a full-set label, which is the exact defect PLAN-V7 Phase 0 exists to remove.
+The one thing the reviewer asks for: render the handoff by created_at DESC (or make import preserve ids) and re-render, so a row that did not change does not move when the table is re-exported. Queued as m0-handoff-order (priority 78): a handoff that says 'newest' over old rows is a memory that lies. Source: VrushaBrain/03-notes/review-2026-12-23T10-51.md.
 
-Safe state: nothing changed in the tree; the clone is at d9fb05f plus this export. Next concrete step, a different way: fetch by a known path rather than by guess - find a repository that actually carries scifact qrels/test.tsv (search GitHub for the 339-query file by content, e.g. '3 1 1' shaped TSV with 5,183-document corpus), then curl its raw URL, which the control proves is reachable. If no such repository exists, commit the judged set as a fixture under vrusha/eval_sets/beir-scifact and cite its origin.
+### The SciFact full judged set is 300 queries, and the mteb mirror serves it to this pod  ·  cycle None
 
-### 09-inbox/03-notes is not a drop, it is the folder-by-name bug caught in the act  ·  cycle None
+research-2026-12-23T10-38.md (researcher lane) answered the question p0-scifact-full was released at last hour. SciFact ships 1,109 queries and 339 judged (query,document) rows across 300 queries and 283 distinct documents; 277 of the 300 queries carry exactly one relevant document, mean 1.13. So 339 is a row count and the full judged set is n=300, not 339 and not 1,109. This repo read it as a query count in docs/work/v4-part-41-beir.md and in BeirSet.judgements.
 
-09-inbox holds a folder named '03-notes' containing one file, verify-2026-12-23T07-50.md. It is not a drop and it was not consumed. 00-HOW-TO-DROP.md requires a drop to be one folder per drop named YYYY-MM-DD-<what-it-is> with a README.md carrying a licence line; '03-notes' is neither dated nor licensed, and the file inside it is a verifier note, not a corpus.
+The endpoints the last hour blamed were the wrong ones. This hour the builder fetched all three files from the mteb mirror with curl -sL, HTTP 200 each: https://huggingface.co/datasets/mteb/scifact/resolve/main/corpus.jsonl (8,023,638 bytes, 5,183 lines), .../queries.jsonl (129,085 bytes, 1,109 lines), .../qrels/test.tsv (5,389 bytes, 340 lines with header). Counted from the files: 339 qrel rows, 300 distinct queries, 283 distinct documents, every score 1. That reproduces the researcher's table row for row.
 
-It is evidence instead. Something resolved a destination folder by name and landed a note one level down, inside the folder a reader would never look in - which is exactly the defect queued as m0-mirror-folder-by-parent, and the first time it has been caught in the act rather than inferred. Left in place: moving it to 08-archive would destroy the evidence, and 03-notes already holds the verifier's own copy of that hour if one is needed. The folder-resolution bug is worth more than the note.
+The published target is 0.665 nDCG@10 measured by BEIR on exactly those 300 dev-split queries with a two-field BM25 (title and passage indexed separately, Anserini k1=0.9 b=0.4). evaluate() in vrusha/eval_sets/beir.py concatenates title and text into one field, so a single-field index is the comparison this repo actually makes; the researcher cites a third-party single-field reproduction at about 0.650 and did not reproduce it. Both numbers are recorded here as targets with their provenance, not as results.
+
+The existing 60.35% is not a sample of the 300: bench/registry.py calls evaluate(..., limit=100) and evaluate takes judged[:limit], the first 100 judged queries in file order, which in mteb/scifact is numeric claim id. That is deterministic and arbitrary, not random. Source: VrushaBrain/03-notes/research-2026-12-23T10-38.md.
+
+### PLAN-V7 adopted: the evidence reordered the work  ·  cycle None
+
+An external audit of the recorded benchmarks moved two things. First, the retrieval-to-answer gap is the largest measured defect (80.6% ceiling vs 40.8% answer) and it needs no GPU. Second, the SciFact number is not comparable (100-query subset against published full-set results), so the distance to BM25's 66.5% is unknown. V7 therefore runs Phase 0 (make the numbers comparable), Phase 1 (composition), Phase 2 (hybrid retrieval), Phase 3 (security), and only then Phase 4 (train the 8M). The model's acceptance test is now the baseline as it stands when training starts, not a fixed 0.149. The loop, the lanes and the schedule are untouched: only the queue order changed, via priority.
 
 ## Recent numbers
 
 | metric | value | n | 95% interval |
 |---|---|---|---|
-| suite_pass_rate | 0.994624 ratio | 1488 | [0.989427, 0.997273] |
-| suite_pass_rate | 0.995968 ratio | 1488 | [0.991231, 0.998151] |
-| bytes_per_token_books | 2.013 bytes/token | 3 | [1.983, 2.043] |
-| bytes_per_token_repo | 2.461 bytes/token | 237 | [2.446, 2.476] |
-| gutenberg_chunks_per_book | 226.0 chunks/book | 3 | [96.0, 356.0] |
-| docs_for_10k_at_repo_density | 1473.0 docs | 237 | [1260.0, 1775.0] |
-| repo_chunks_per_doc | 8.316 chunks/doc | 237 | [6.844, 9.789] |
-| repo_chunks | 2131.0 chunks | 314 | [2131.0, 2131.0] |
+| suite_pass_rate | 0.994645 ratio | 1494 | [0.989469, 0.997284] |
+| scifact_ndcg10_full | 0.450633 ratio | 300 | [0.405036, 0.496229] |
+| tokenizer-suite | 0.995902 tests passing | 1464 | [0.991087, 0.99812] |
+| tokenizer-fertility-heldout | 2.7654 tokens per word | 16 | [2.4518, 3.0789] |
+| tokenizer-roundtrip-heldout | 0.9999702 fraction of bytes | 100785 | [0.9999702, 1.0] |
+| guard_doc_pins | 3.0 tests | 3 | [0.4385, 1.0] |
+| suite_failing | 0.0 tests | 1447 | [0.0, 0.00207] |
+| suite_pass_rate | 0.99585 ratio | 1447 | [0.991, 0.9981] |

@@ -184,6 +184,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_export = sub.add_parser("export", help="write the JSON snapshot")
     p_export.add_argument("--dir", required=True)
+
+    p_mirror = sub.add_parser("mirror", help="record that Drive was updated, and check it")
+    mirror_sub = p_mirror.add_subparsers(dest="action", required=True)
+    m_mark = mirror_sub.add_parser("mark", help="this cycle's Drive mirror succeeded")
+    m_mark.add_argument("--cycle", type=int, required=True)
+    mirror_sub.add_parser("check", help="exit 1 when the mirror is behind the store")
     p_export.add_argument("--allow-drop", dest="allow_drop", action="store_true",
                           help="write even when a table in the target directory would shrink")
 
@@ -302,6 +308,20 @@ def main(argv: Optional[List[str]] = None) -> int:
             _print({"id": db.add_event(conn, args.kind, args.subject, body)})
         elif args.command == "event":
             _print([dict(row) for row in db.events(conn, limit=50)])
+        elif args.command == "mirror" and args.action == "mark":
+            db.set_meta(conn, "mirrored_cycle", str(args.cycle))
+            db.set_meta(conn, "mirrored_at", db.utcnow())
+            _print({"mirrored_cycle": args.cycle,
+                    "mirrored_at": db.get_meta(conn, "mirrored_at")})
+        elif args.command == "mirror":
+            mirrored = int(db.get_meta(conn, "mirrored_cycle", "0") or 0)
+            latest = int(db.summary(conn)["cycle_no"] or 0)
+            behind = latest - mirrored
+            _print({"mirrored_cycle": mirrored, "latest_cycle": latest,
+                    "behind": behind, "mirrored_at": db.get_meta(conn, "mirrored_at", "never")})
+            if behind > 0:
+                print(f"MIRROR IS STALE: {behind} cycle(s) finished but were not mirrored")
+                return 1
         elif args.command == "export":
             # Count before writing. A snapshot that loses rows imports cleanly and
             # hands the next hour a store that is quietly short, so the delta is

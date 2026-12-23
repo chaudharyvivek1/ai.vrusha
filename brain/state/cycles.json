@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 9,
+      "cycle_no": 9,
+      "agent": "hour-11",
+      "started_at": "2026-12-23T11:34:18Z",
+      "ended_at": "2026-12-23T11:37:12Z",
+      "status": "done",
+      "summary": "p0-scifact-full done on the full judged set: nDCG@10 0.450633 at n=300 [0.405036, 0.496229] with the hash embedder (model2vec absent, so a floor not the comparable number); dataset fetched from the mteb mirror that the last hour's four endpoints missed; 4 reader notes ingested into 4 brain notes and 3 tasks queued (m0-handoff-order p78, m0-suite-split-fresh-clone p60, m0-eval-names-embedder p55); PR 176 refused at the gate on condition (c) conflicting; plan-10-27 committed as current.md; suite 1486 passed / 8 skipped",
+      "deleted_at": null
+    },
+    {
       "id": 8,
       "cycle_no": 8,
       "agent": "hour-10",
