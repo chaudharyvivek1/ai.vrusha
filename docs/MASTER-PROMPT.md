@@ -76,7 +76,10 @@ answering the question "who built this".
 The guard is the last line of STEP 1 and the first thing that may stop the hour.
 It reads `origin/ai-dev` and nothing else: no database, no file, no cycle. If it
 exits **3**, another clone has already opened a cycle inside this UTC hour, or the
-branch's snapshot is newer than this clone's. Print the refusal, **exit 0**, and
+branch's snapshot is newer than this clone's, or the branch's code is newer than
+its state — an hour committed `brain/` or `vrusha/` and never ran `brain export`,
+so the store it hands you is behind the code on the same branch. Print the
+refusal, **exit 0**, and
 stop there — do not run `brain import`, do not open a cycle, do not commit. The
 scheduler must see a clean exit or it retries the hour it was just told to skip.
 A refused hour that leaves no trace is the intended outcome; a second cycle 2 was

@@ -59,7 +59,20 @@ def _at(text):
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-# -- the two refusals -------------------------------------------------------
+def _commit(repo, path, text, when):
+    """Write one file and commit it with a fixed author and committer date."""
+    target = os.path.join(str(repo), path)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    env = dict(os.environ, GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when)
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True,
+                   capture_output=True, env=env)
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", path],
+                   check=True, capture_output=True, env=env)
+
+
+# -- the three refusals -----------------------------------------------------
 
 def test_a_cycle_started_this_hour_refuses(tmp_path):
     repo, local = _repo(tmp_path, [
@@ -126,6 +139,86 @@ def test_no_state_on_the_ref_is_go(tmp_path):
 
     assert report["status"] == "go"
     assert "no committed state" in report["reason"]
+
+
+# -- the third refusal: code committed, state never exported ---------------
+
+def test_code_committed_after_the_state_refuses(tmp_path):
+    """The 09:00 defect: `vrusha/` moves at 05:10, the store still says 04:00."""
+    repo, local = _repo(tmp_path, [
+        {"cycle_no": 6, "agent": "hour-03", "started_at": "2026-12-23T03:10:00Z",
+         "ended_at": "2026-12-23T03:50:00Z", "status": "done", "summary": "ok"},
+    ], "2026-12-23T04:00:00Z")
+    _commit(repo, os.path.join("vrusha", "queue.py"), "WIP_CAP = 8\n",
+            "2026-12-23T05:10:00Z")
+
+    report = guard.check(ref="ai-dev", repo=repo, local_dir=local,
+                         now=_at("2026-12-23T05:37:00Z"))
+
+    assert report["status"] == "refused"
+    assert "newer than its state" in report["reason"]
+    assert report["remote_code_at"] == "2026-12-23T05:10:00Z"
+    assert report["cycle_no"] == 6
+
+
+def test_a_brain_commit_after_the_state_also_refuses(tmp_path):
+    repo, local = _repo(tmp_path, [
+        {"cycle_no": 6, "agent": "hour-03", "started_at": "2026-12-23T03:10:00Z",
+         "ended_at": "2026-12-23T03:50:00Z", "status": "done", "summary": "ok"},
+    ], "2026-12-23T04:00:00Z")
+    _commit(repo, os.path.join("brain", "queue.py"), "WIP_CAP = 8\n",
+            "2026-12-23T05:10:00Z")
+
+    report = guard.check(ref="ai-dev", repo=repo, local_dir=local,
+                         now=_at("2026-12-23T05:37:00Z"))
+
+    assert report["status"] == "refused"
+
+
+def test_the_export_commit_alone_does_not_refuse(tmp_path):
+    """A correctly exported hour commits `brain/state/` after its code."""
+    repo, local = _repo(tmp_path, [
+        {"cycle_no": 6, "agent": "hour-03", "started_at": "2026-12-23T03:10:00Z",
+         "ended_at": "2026-12-23T03:50:00Z", "status": "done", "summary": "ok"},
+    ], "2026-12-23T04:00:00Z")
+    _commit(repo, os.path.join("brain", "state", "HANDOFF.md"), "# Handoff\n",
+            "2026-12-23T04:00:20Z")
+    _commit(repo, os.path.join("brain", "state", "tasks.json"), "{}",
+            "2026-12-23T04:00:40Z")
+
+    report = guard.check(ref="ai-dev", repo=repo, local_dir=local,
+                         now=_at("2026-12-23T05:37:00Z"))
+
+    assert report["status"] == "go"
+    assert report["remote_code_at"] is None
+
+
+def test_code_committed_before_the_state_is_go(tmp_path):
+    """Code first, export after: the ordinary shape of a correct hour."""
+    repo, local = _repo(tmp_path, [
+        {"cycle_no": 6, "agent": "hour-03", "started_at": "2026-12-23T03:10:00Z",
+         "ended_at": "2026-12-23T03:50:00Z", "status": "done", "summary": "ok"},
+    ], "2026-12-23T04:00:00Z")
+    _commit(repo, os.path.join("vrusha", "queue.py"), "WIP_CAP = 8\n",
+            "2026-12-23T03:50:00Z")
+
+    report = guard.check(ref="ai-dev", repo=repo, local_dir=local,
+                         now=_at("2026-12-23T05:37:00Z"))
+
+    assert report["status"] == "go"
+    assert report["remote_code_at"] == "2026-12-23T03:50:00Z"
+
+
+def test_the_stale_state_refusal_exits_three_under_strict(tmp_path):
+    repo, local = _repo(tmp_path, [
+        {"cycle_no": 6, "agent": "hour-03", "started_at": "2026-12-23T03:10:00Z",
+         "ended_at": "2026-12-23T03:50:00Z", "status": "done", "summary": "ok"},
+    ], "2026-12-23T04:00:00Z")
+    _commit(repo, os.path.join("vrusha", "queue.py"), "WIP_CAP = 8\n",
+            "2026-12-23T05:10:00Z")
+
+    assert guard.main(["--repo", repo, "--ref", "ai-dev", "--local-dir", local,
+                       "--strict"]) == 3
 
 
 def test_a_stale_running_cycle_warns_but_does_not_refuse(tmp_path):
@@ -272,6 +365,19 @@ def test_the_prompt_says_a_refusal_exits_zero_and_touches_nothing():
     for phrase in ("brain import", "open a cycle", "commit"):
         assert phrase in block.lower()
     assert "no database" in block.lower()
+
+
+def test_the_guard_docstring_names_the_third_refusal():
+    assert "The three refusals" in (guard.__doc__ or "")
+    assert "code is newer than its state" in (guard.__doc__ or "")
+    assert "brain/state/" in (guard.__doc__ or "")
+
+
+def test_the_prompt_names_the_stale_state_refusal():
+    """The doc the scheduler pastes says what the third refusal is."""
+    block = " ".join(_step_one_block().lower().split())
+    assert "code is newer than its state" in block
+    assert "never ran `brain export`" in block
 
 
 def test_the_documented_refusal_is_the_code_s_rc(tmp_path):
