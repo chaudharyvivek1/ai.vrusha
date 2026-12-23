@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 10,
+      "cycle_no": 10,
+      "agent": "hour-12",
+      "started_at": "2026-12-23T12:41:38Z",
+      "ended_at": "2026-12-23T12:43:32Z",
+      "status": "abandoned",
+      "summary": "m1-ingest-10k carried over at the books half: repo-half probe measured 7.65 chunks/doc over n=235 [7.09,8.20] in 3.4 s, token floor unmeasurable without data/tokens/tokenizer.json; PR 176 refused at the gate on (b) no reviewer verdict; plan-12-27 committed as current.md; suite 1486 passed / 8 skipped",
+      "deleted_at": null
+    },
+    {
       "id": 9,
       "cycle_no": 9,
       "agent": "hour-11",

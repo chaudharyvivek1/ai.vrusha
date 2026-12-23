@@ -162,12 +162,12 @@
       "parent_slug": null,
       "state": "pending",
       "priority": 80,
-      "attempts": 2,
+      "attempts": 3,
       "owner": null,
       "lease_until": null,
-      "result": "Unblocked by m1-corpus-supply (cycle 7): the corpus is named and measured. 314 repo markdown documents (2,131 chunks) + 35 Project Gutenberg books (226 chunks/book, n=3) = 10,041 chunks, 29.8 MB, 14.9 M tokens; the spec now carries a chunk, byte and token floor with the measured bytes/token ratios. No longer waiting on the researcher.",
+      "result": "",
       "created_at": "2026-12-23T04:09:39Z",
-      "updated_at": "2026-12-23T09:41:47Z",
+      "updated_at": "2026-12-23T12:43:32Z",
       "deleted_at": null
     },
     {
@@ -460,6 +460,23 @@
       "deleted_at": null
     },
     {
+      "id": 41,
+      "slug": "p0-level-validation",
+      "title": "A task's level is validated at the writer, and the six bad rows are repaired",
+      "spec": "From review-2026-12-23T11-46.md F1, reproduced in cycle 10: brain/state/tasks.json holds 6 of 40 rows whose level is not L1..L4 ('2' x1, '3' x2, 'm0' x3). brain/cli.py:114 passes --level through verbatim and brain/queue.py stores it as an unvalidated string, and nothing reads the field, so the suite cannot catch it. Done means: queue.add() accepts only L1..L4, normalises a bare digit to L<digit>, refuses anything else with the offending value named in the error; a test pins both the accept and the refuse; the six rows are repaired in place; and the repair note says which commit wrote each bad row. Do not invent a level for a row whose intent is unclear - read the task's spec and pick, or leave it and say so.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 50,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T12:41:22Z",
+      "updated_at": "2026-12-23T12:41:22Z",
+      "deleted_at": null
+    },
+    {
       "id": 21,
       "slug": "m0-reconcile-0921",
       "title": "Close the tasks 2e49bc1 actually delivered",
@@ -579,6 +596,23 @@
       "deleted_at": null
     },
     {
+      "id": 42,
+      "slug": "m0-commit-time-evidence",
+      "title": "Stop using commit times as evidence of when an hour's work happened",
+      "spec": "From review-2026-12-23T11-46.md F3: c058fb9 is stamped 2026-12-23 10:42:13 +0000 and its own tasks.json says the hour stopped at 10:56Z, while cycle 8's window closed at 10:39:01Z. The sibling commit 6d527b0 carries the identical stamp, so the likely cause is a scripted commit date, not a false claim - but the effect is the same and an audit tier that places a commit inside a cycle window by its date will be wrong. Done means: either the commit date is taken from the machine clock at commit time, or docs/RULES.md states that commit times are not evidence and the cycle's own started_at/ended_at are the only window, plus a test that fails if a state commit's date is older than the cycle it records. Choose the second if the first cannot be done without editing the crons.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 40,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T12:41:23Z",
+      "updated_at": "2026-12-23T12:41:23Z",
+      "deleted_at": null
+    },
+    {
       "id": 13,
       "slug": "m0-task-block-verb",
       "title": "Reach the blocked state from the CLI",
@@ -682,12 +716,12 @@
     }
   ],
   "counts": {
-    "pending": 11,
+    "pending": 12,
     "active": 0,
     "done": 8,
     "failed": 0,
     "blocked": 1,
-    "backlog": 20,
-    "total": 40
+    "backlog": 21,
+    "total": 42
   }
 }
