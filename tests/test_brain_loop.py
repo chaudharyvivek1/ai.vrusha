@@ -312,3 +312,43 @@ def test_the_cli_runs_a_whole_hour(tmp_path):
 def test_the_cli_refuses_a_body_that_is_not_json(tmp_path):
     path = str(tmp_path / "cli.db")
     assert cli.main(["--db", path, "event", "add", "--kind", "x", "--body", "not json"]) == 2
+
+
+# -- the goal, which lives in meta and not in a prompt ----------------------
+
+def test_the_cli_records_the_goal_and_reads_it_back(tmp_path, capsys):
+    """`m0-set-goal`. The goal is the one fact every hour needs and none can re-derive."""
+    path = str(tmp_path / "goal.db")
+    assert cli.main(["--db", path, "goal", "set", "--text",
+                     "compose answers from retrieved passages on a 2 GB CPU box"]) == 0
+    capsys.readouterr()
+    assert cli.main(["--db", path, "goal", "show"]) == 0
+    shown = capsys.readouterr().out
+    assert "compose answers from retrieved passages" in shown
+
+    conn = db.init(path)
+    try:
+        assert db.summary(conn)["goal"].startswith("compose answers")
+    finally:
+        conn.close()
+
+
+def test_an_empty_goal_is_refused_and_nothing_is_written(tmp_path, capsys):
+    path = str(tmp_path / "goal.db")
+    assert cli.main(["--db", path, "goal", "set", "--text", "   "]) == 2
+    capsys.readouterr()
+    conn = db.init(path)
+    try:
+        assert db.get_meta(conn, "goal") == ""
+    finally:
+        conn.close()
+
+
+def test_the_goal_reaches_status_and_the_handoff(tmp_path, capsys):
+    path = str(tmp_path / "goal.db")
+    cli.main(["--db", path, "goal", "set", "--text", "one small model that composes"])
+    capsys.readouterr()
+    assert cli.main(["--db", path, "status"]) == 0
+    assert "one small model that composes" in capsys.readouterr().out
+    assert cli.main(["--db", path, "handoff"]) == 0
+    assert "one small model that composes" in capsys.readouterr().out

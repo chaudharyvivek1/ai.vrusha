@@ -71,10 +71,17 @@ def run_doctor(cfg: dict) -> List[dict]:
 
     try:
         import tokenizers
-        checks.append(_check("tokenizers", True, tokenizers.__version__, ""))
+        checks.append(_check("tokenizers", True, tokenizers.__version__, "",
+                             optional=True))
     except ImportError:
+        # Optional, because its own consequence says so: the pure-python BPE is a
+        # correct fallback, so a box without `tokenizers` is healthy and
+        # `vrusha doctor && next-step` must not stop on it. Found by
+        # `test_doctor_exits_zero_when_only_an_optional_check_fails`, which failed
+        # on every CPU-only sandbox while this line was required.
         checks.append(_check("tokenizers", False, "not installed",
-                             "the pure-python BPE is used: correct, slow above ~1M chars"))
+                             "the pure-python BPE is used: correct, slow above ~1M chars",
+                             optional=True))
 
     try:
         rules = load_rules()

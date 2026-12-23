@@ -1,10 +1,10 @@
-# Handoff — 2026-12-23T04:09:39Z
+# Handoff — 2026-12-23T04:33:53Z
 
-**Goal.** Build a CPU-only AI ecosystem: a small transformer (8M/35M/90M) that composes answers from retrieved passages. Facts live in the store, not in the weights.
+**Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
 | | |
 |---|---|
-| last cycle | 1 |
+| last cycle | 0 |
 | open tasks | 4 |
 | done | 1 |
 | failed | 0 |
@@ -13,13 +13,11 @@
 
 ## What the last hours did
 
-- **cycle 1** · done · bootstrap — goal, branch, plan and prompt recorded in meta; 5 tasks queued for the loop
+_No cycle has run yet._
 
 ## Next task
 
 - `m0-first-cycle` — Run one cycle end to end and commit the snapshot (priority 95, 0 attempt(s))
-
-Claim, do nothing but verify the loop, note, export, commit, push. Proves a fresh clone can continue.
 
 ## Still open
 
@@ -29,12 +27,13 @@ Claim, do nothing but verify the loop, note, export, commit, push. Proves a fres
 
 ## Newest notes
 
-### The loop starts here  ·  cycle None
+### The goal is now in meta, and doctor was red on a CPU box  ·  cycle None
 
-Branch ai-dev, state in brain/state, mirror in Drive VrushaBrain/. The next hour runs `python -m brain handoff` and claims m0-first-cycle.
+m0-set-goal: 'python -m brain goal set --text ...' writes meta.goal; 'goal show' reads it; an empty or whitespace goal exits 2 and writes nothing. status/handoff pick it up through db.summary(). Second thing found: the baseline suite was NOT green on a clean clone — 2 failed in tests/test_cli_e2e.py (test_doctor_exits_zero_*) because vrusha/doctor.py reported the optional 'tokenizers' fallback as a REQUIRED check, so 'vrusha doctor' exited 1 on any CPU-only box without the HF package. Its own consequence line says the pure-python BPE is correct, so the check is now optional=True in both branches; a new test pins that. Third: brain has no CLI verb that opens or closes a cycle (cycle.begin/end exist only in Python), so this hour ran at cycle_no 0 — that is exactly what m0-first-cycle must fix.
 
 ## Recent numbers
 
 | metric | value | n | 95% interval |
 |---|---|---|---|
-| bootstrap_tasks_queued | 5.0 tasks | 5 |  |
+| suite_failing | 0.0 tests | 1397 | [0.0, 0.0027] |
+| suite_pass_rate | 0.9957 ratio | 1397 | [0.9907, 0.998] |

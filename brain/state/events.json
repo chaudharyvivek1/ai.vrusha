@@ -2,27 +2,11 @@
   "events": [
     {
       "id": 1,
-      "cycle_no": 1,
-      "ts": "2026-12-23T04:09:39Z",
-      "kind": "progress",
-      "subject": "cycle-1",
-      "body": "{\"agent\": \"bootstrap\", \"event\": \"begin\"}"
-    },
-    {
-      "id": 2,
       "cycle_no": null,
-      "ts": "2026-12-23T04:09:39Z",
+      "ts": "2026-12-23T04:33:53Z",
       "kind": "progress",
       "subject": "m0-set-goal",
-      "body": "{\"status\": \"done\", \"summary\": \"goal, branch, plan and prompt recorded in meta\"}"
-    },
-    {
-      "id": 3,
-      "cycle_no": 1,
-      "ts": "2026-12-23T04:09:39Z",
-      "kind": "progress",
-      "subject": "cycle-1",
-      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"goal, branch, plan and prompt recorded in meta; 5 tasks queued for the loop\"}"
+      "body": "{\"status\": \"done\", \"summary\": \"brain goal set/show added to brain/cli.py (meta.goal, empty refused with exit 2); tokenizers check made optional in vrusha/doctor.py; tests/test_brain_loop.py +3, tests/test_cli_e2e.py +1; pytest tests/ -q: 1391 passed, 6 skipped, 0 failed\"}"
     }
   ]
 }

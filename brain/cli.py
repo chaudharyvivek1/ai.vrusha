@@ -13,6 +13,8 @@ There is no command that deletes, on purpose.
     python -m brain release --slug x --reason "…"
     python -m brain task add --slug x --title "…" [--priority 80]
     python -m brain task list [--state pending]
+    python -m brain goal set --text "…"        record the goal in meta
+    python -m brain goal show                  read it back
     python -m brain note add --title "…" --body "…"
     python -m brain metric add --name answer --value 0.149 --n 1259 \
                                --ci-low 0.13 --ci-high 0.17
@@ -46,6 +48,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("init", help="create the store")
+
+    p_goal = sub.add_parser("goal", help="the goal, kept in meta")
+    goal_sub = p_goal.add_subparsers(dest="action", required=True)
+    g_set = goal_sub.add_parser("set")
+    g_set.add_argument("--text", required=True)
+    goal_sub.add_parser("show")
 
     p_status = sub.add_parser("status", help="counts, goal, last cycle")
     p_status.add_argument("--json", action="store_true")
@@ -150,6 +158,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.command == "handoff":
             bundle = cycle.handoff(conn, cycles=args.cycles)
             _print(bundle if args.json else cycle.render_handoff(bundle))
+        elif args.command == "goal" and args.action == "set":
+            goal = args.text.strip()
+            if not goal:
+                _print({"error": "the goal is empty; an empty goal is the same as no goal"})
+                return 2
+            db.set_meta(conn, "goal", goal)
+            _print({"goal": db.get_meta(conn, "goal")})
+        elif args.command == "goal":
+            _print({"goal": db.get_meta(conn, "goal")})
         elif args.command == "next":
             _print(queue.next_pending(conn) or {"task": None, "note": "queue is empty"})
         elif args.command == "claim":
