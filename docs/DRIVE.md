@@ -48,15 +48,29 @@ to guess.
 | # | folder | written by | cadence | overwrite? |
 |---|---|---|---|---|
 | — | `00-READ-ME-FIRST.md` | a person | when the design changes | yes, deliberately |
-| 01 | `01-handoff/` | the hourly loop | every hour | **yes** — it is a view of `brain/state/HANDOFF.md` |
-| 02 | `02-cycles/` | the hourly loop | one new file per hour | **never** |
-| 03 | `03-notes/` | the hourly loop | when there is a decision to record | **never** |
-| 04 | `04-state/` | the hourly loop | every hour | **yes** — the six JSON files are the current state |
-| 05 | `05-db/` | the hourly loop | **once a day** | yes, that day's file |
-| 06 | `06-metrics/` | the hourly loop | append-only | **never** — append |
-| 07 | `07-artifacts/` | the hourly loop | when a big file is produced | **never** — keyed by hash |
-| 08 | `08-archive/` | the hourly loop | when something is superseded | **never** |
+| 01 | `01-handoff/` | **builder only** | every hour | **yes** — it is a view of `brain/state/HANDOFF.md` |
+| 02 | `02-cycles/` | **builder only** | one new file per hour | **never** |
+| 03 | `03-notes/` | builder, and one file each from reviewer / researcher / verifier / master | hourly | **never** |
+| 04 | `04-state/` | **builder only** | every hour | **yes** — the six JSON files are the current state |
+| 05 | `05-db/` | **consolidator only** | once a day | yes, that day's file |
+| 06 | `06-metrics/` | **builder only** | append-only | **never** — append |
+| 07 | `07-artifacts/` | **builder only** | when a big file is produced | **never** — keyed by hash |
+| 08 | `08-archive/` | **builder only** | when something is superseded | **never** |
 | 09 | `09-inbox/` | **a person** | whenever you have data | the loop consumes and archives |
+
+**The readers share `03-notes/` and never collide, because the filename carries the
+lane.** Four lanes, four prefixes, one UTC timestamp each:
+
+```
+03-notes/review-2026-12-23T06-15.md      reviewer
+03-notes/research-2026-12-23T06-30.md    researcher
+03-notes/verify-2026-12-23T06-45.md      verifier
+03-notes/plan-2026-12-23T06-55.md        master
+```
+
+A lane that runs twice writes a *second* file rather than replacing the first.
+That is the only reason four readers may share one room: no two of them can ever
+produce the same name. `docs/LANES.md` is the full contract.
 
 **Eight of the nine are the loop's. `09-inbox/` is yours**, and it is the only
 folder you write. That asymmetry is the point: there is exactly one way for a
