@@ -71,6 +71,30 @@
       "kind": "finding",
       "subject": "hour-05-duplicate",
       "body": "{\"commits\": [\"3d5b8c3\", \"local\"], \"cycles\": [2, 2], \"red_on_arrival\": \"tests/test_docs_index.py 2 failed\", \"repaired\": true}"
+    },
+    {
+      "id": 10,
+      "cycle_no": 3,
+      "ts": "2026-12-23T05:37:49Z",
+      "kind": "progress",
+      "subject": "cycle-3",
+      "body": "{\"agent\": \"hour-05\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 11,
+      "cycle_no": null,
+      "ts": "2026-12-23T05:40:33Z",
+      "kind": "progress",
+      "subject": "m0-hour-guard",
+      "body": "{\"status\": \"done\", \"summary\": \"brain/guard.py adds a read-only 'python -m brain guard' that refuses an hour already claimed on origin/ai-dev (newest cycle started inside this UTC hour, or a ref snapshot newer than the local clone), exits 0 on refusal so the scheduler does not retry, and creates no brain.db because the CLI dispatches it before db.init; cycle.begin now raises CycleExists for a cycle_no already in the store (exit 4). Proved by tests/test_brain_hour_guard.py (16 tests) and pytest tests/ -q: 1424 passed, 6 skipped, 0 failed of 1430.\"}"
+    },
+    {
+      "id": 12,
+      "cycle_no": 3,
+      "ts": "2026-12-23T05:40:33Z",
+      "kind": "progress",
+      "subject": "cycle-3",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-hour-guard: read-only hour guard on the branch plus CycleExists backstop; 1424 passed, 6 skipped, 0 failed of 1430\"}"
     }
   ]
 }

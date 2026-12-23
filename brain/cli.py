@@ -35,7 +35,7 @@ import json
 import sys
 from typing import List, Optional
 
-from . import api, cycle, db, export, queue
+from . import api, cycle, db, export, guard, queue
 
 
 def _print(value) -> None:
@@ -62,10 +62,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_import.add_argument("--dir", required=True, action="append",
                           help="snapshot folder; repeat to import oldest first")
 
+    p_guard = sub.add_parser("guard", help="is this hour already claimed? (read-only)")
+    p_guard.add_argument("--ref", default="origin/ai-dev")
+    p_guard.add_argument("--repo", default=".")
+    p_guard.add_argument("--local-dir", dest="local_dir", default=guard.STATE_DIR)
+    p_guard.add_argument("--strict", action="store_true",
+                         help="exit 3 when the hour is already claimed")
+
     p_cycle = sub.add_parser("cycle", help="open and close an hour")
     cycle_sub = p_cycle.add_subparsers(dest="action", required=True)
     c_begin = cycle_sub.add_parser("begin")
     c_begin.add_argument("--agent", required=True)
+    c_begin.add_argument("--cycle-no", dest="cycle_no", type=int, default=None,
+                         help="pin the number; a number already in the store is refused")
     c_end = cycle_sub.add_parser("end")
     c_end.add_argument("--cycle-no", dest="cycle_no", type=int, required=True)
     c_end.add_argument("--status", default="done",
@@ -167,6 +176,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         api.serve(args.db or db.DEFAULT_PATH, args.host, args.port)
         return 0
 
+    # The guard answers a question about the branch and nothing else. It runs
+    # before `db.init` on purpose: opening the store creates the file and writes
+    # `meta`, and a refused hour must leave no trace at all.
+    if args.command == "guard":
+        report = guard.check(ref=args.ref, repo=args.repo, local_dir=args.local_dir)
+        _print(report)
+        print(guard.describe(report), file=sys.stderr)
+        if report["status"] == "refused" and args.strict:
+            return 3
+        return 0
+
     conn = db.init(args.db)
     try:
         if args.command == "init":
@@ -178,7 +198,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             # newest state is the one left in place.
             _print(export.restore(conn, *args.dir))
         elif args.command == "cycle" and args.action == "begin":
-            _print(cycle.begin(conn, args.agent))
+            try:
+                _print(cycle.begin(conn, args.agent, args.cycle_no))
+            except cycle.CycleExists as exc:
+                _print({"error": str(exc)})
+                return 4
         elif args.command == "cycle" and args.action == "end":
             _print(cycle.end(conn, args.cycle_no, args.status, args.summary))
         elif args.command == "cycle":

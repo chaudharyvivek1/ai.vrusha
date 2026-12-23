@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 3,
+      "cycle_no": 3,
+      "agent": "hour-05",
+      "started_at": "2026-12-23T05:37:49Z",
+      "ended_at": "2026-12-23T05:40:33Z",
+      "status": "done",
+      "summary": "m0-hour-guard: read-only hour guard on the branch plus CycleExists backstop; 1424 passed, 6 skipped, 0 failed of 1430",
+      "deleted_at": null
+    },
+    {
       "id": 2,
       "cycle_no": 2,
       "agent": "hour-05",

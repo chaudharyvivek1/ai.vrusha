@@ -25,16 +25,48 @@ DEFAULT_NOTES = 5
 DEFAULT_METRICS = 8
 
 
-def begin(conn: sqlite3.Connection, agent: str) -> Dict[str, Any]:
-    """Open a cycle and return it. `cycle_no` is dense: max + 1, never reused."""
+class CycleExists(ValueError):
+    """Raised when a `cycle_no` is already in the store.
+
+    Two clones with two databases each computed `max + 1` and each wrote cycle 2;
+    the import merged them by `cycle_no`, so one of the two hours vanished without
+    an error. `cycle_no` is the store's identity for an hour, so reusing one is
+    refused loudly instead of silently overwriting the other clone's record.
+    """
+
+
+def begin(conn: sqlite3.Connection, agent: str,
+          cycle_no: Optional[int] = None) -> Dict[str, Any]:
+    """Open a cycle and return it. `cycle_no` is dense: max + 1, never reused.
+
+    A number that already exists is refused with `CycleExists` — whether it was
+    asked for explicitly or arrived from a race between two writers. The check and
+    the insert are one `BEGIN IMMEDIATE` transaction, so the only way to lose the
+    race is to lose it to the database, which raises instead of reusing the row.
+    """
     with db.transaction(conn):
-        cycle_no = int(
-            conn.execute("SELECT COALESCE(MAX(cycle_no), 0) + 1 AS n FROM cycles").fetchone()["n"]
-        )
-        conn.execute(
-            "INSERT INTO cycles (cycle_no, agent, started_at, status) VALUES (?, ?, ?, 'running')",
-            (cycle_no, agent, db.utcnow()),
-        )
+        if cycle_no is None:
+            cycle_no = int(
+                conn.execute(
+                    "SELECT COALESCE(MAX(cycle_no), 0) + 1 AS n FROM cycles").fetchone()["n"]
+            )
+        cycle_no = int(cycle_no)
+        if conn.execute("SELECT 1 FROM cycles WHERE cycle_no = ?", (cycle_no,)).fetchone():
+            raise CycleExists(
+                f"cycle {cycle_no} already exists in this store; "
+                f"a cycle number is never reused"
+            )
+        try:
+            conn.execute(
+                "INSERT INTO cycles (cycle_no, agent, started_at, status) "
+                "VALUES (?, ?, ?, 'running')",
+                (cycle_no, agent, db.utcnow()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise CycleExists(
+                f"cycle {cycle_no} already exists in this store; "
+                f"a cycle number is never reused"
+            ) from exc
     db.add_event(conn, kind="progress", subject=f"cycle-{cycle_no}",
                  body={"agent": agent, "event": "begin"}, cycle_no=cycle_no)
     return current(conn)  # type: ignore[return-value]
