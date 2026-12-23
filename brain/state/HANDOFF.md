@@ -1,4 +1,4 @@
-# Handoff — 2026-12-23T14:38:50Z
+# Handoff — 2026-12-23T14:42:45Z
 
 **Goal.** A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.
 
@@ -8,7 +8,7 @@
 | open tasks | 11 |
 | done | 9 |
 | failed | 1 |
-| notes | 47 |
+| notes | 48 |
 | blobs / addresses | 0 / 0 |
 
 ## What the last hours did
@@ -50,6 +50,16 @@ the working set frees. They are not lost and they are not urgent._
 - `m0-summary-note-count` · pending · A cycle summary must separate notes from reader-derived notes
 
 ## Newest notes
+
+### GOOGLEDRIVE_CREATE_FILE ignored folder_to_upload_to and put both new files in My Drive root — move them by parent  ·  cycle None
+
+Cycle 12, mirroring. Two files were new this hour (02-cycles/2026-12-23T14-38.md and 03-notes/EVALUATE.md). GOOGLEDRIVE_CREATE_FILE was called with folder_to_upload_to=<room id>; the call returned ok with an id, and GOOGLEDRIVE_GET_FILE_METADATA then showed parents = [0AAkclSJDOAi-Uk9PVA], the Drive root, for both. The tool's own schema says why: the parameter that places a file is parents: [id], and a folder passed under any other name is silently ignored — 'Invalid or missing IDs silently fall back to Drive root with no error'.
+
+Both files were moved by a second call to GOOGLEDRIVE_UPLOAD_UPDATE_FILE with addParents=<room id> and removeParents=0AAkclSJDOAi-Uk9PVA, re-sending the same bytes; metadata then read parents = [02-cycles id] and [03-notes id], sizes 4217 and 6672 as staged.
+
+This is the live case behind m0-mirror-folder-by-parent (p54, pending): a mirror that resolves its destination by name or by a guessed parameter lands in the root and reports success. The check that catches it is one metadata read after every create, comparing parents to the room id — not the create call's return, which says ok either way.
+
+Also recorded: the trycloudflare folderhost (resolution-introductory-eye-squad.trycloudflare.com) refused CONNECT with 502 on three attempts at 14:31Z, so the Drive MCP is the only working mirror route this hour.
 
 ### A carry-over note named a release time 3m26s before it happened — the note is the field the next hour trusts  ·  cycle None
 
@@ -93,27 +103,6 @@ CAVEAT THAT MUST TRAVEL WITH THE NUMBER. 11 of the 40 founds are NOT attributabl
 WHAT MUST NOT BE SAID AGAIN. '80.6% ceiling vs 40.8% answer, so the composer loses half of what it is handed' is retired. Under one instrument the loss among founds is 9 of 40 (0.225, n=40, [0.123, 0.375]), and 70 of the 110 misses are retrieval's, not the composer's. The composer's loss is real but it is a fifth of what it was handed, not a half.
 
 THE SCRIPT IS COMMITTED, which is the part wave 176 could not do: its measurement lived in a wave note with no code, so the number could not be re-run. scripts/composition_metric.py builds its own store in a temp dir and prints every rate with n and a Wilson 95% interval.
-
-### m1-ingest-10k carried over at the books half: the repo half measures 7.65 chunks a document in 3.4 s, the token unit needs a tokenizer that is not in the tree  ·  cycle None
-
-Cycle 10, claimed 12:41Z, released 12:47Z. Where I stopped, what is safe, what to run next.
-
-MEASURED THIS HOUR (a probe, not the floor). 'python -m vrusha ingest --dir docs --licence MIT --json' on this clone, 3.4 s wall clock:
-  documents 238, stored 235, rejected 3 (all three: 'secrets: 1 secret-like string(s) found'), chunks 1797, embedded 1797.
-Per-document distribution read back from data/vrusha.db (chunks where active=1, grouped by doc_id): n = 235 documents, mean 7.6468 chunks/doc, sd 4.331, 95% CI [7.0931, 8.2005] (normal approximation, se = sd/sqrt(n)), total 1,797 chunks and 960,944 characters of chunk text.
-
-WHY THAT MATTERS TO THE FLOOR. The spec's repo floor is >=2,000 chunks from 314 markdown documents, and the earlier measurement was 2,131 chunks at HEAD 1f3fc73 (6.79/doc). This probe on docs/ alone, 238 files at 7.65/doc, is consistent with that and slightly above it, so the repo half clears its 2,000 floor and the full-repo run should land near 2,400. The byte floor (24,000,000) cannot come from the repo: 235 docs produced 960,944 characters, so the repo half is roughly 1.3 MB of chunk text. The books half carries ~22.7 MB of the 24 MB and ~12M of the 12M tokens, exactly as the spec's own arithmetic says.
-
-WHY I DID NOT FINISH. Two things are not in the tree and both are on the critical path: data/tokens/tokenizer.json does not exist in this clone (data/ is gitignored), so the token unit of the floor cannot be measured at all until scripts/train_tokenizer.py has been run to train a vocab-8192 tokenizer; and the 35 Gutenberg books have not been fetched. Either alone is more than the window had left. Nothing was committed for this task, the tree is unchanged apart from the gitignored data/vrusha.db this probe built, and no half-change exists to finish.
-
-NEXT COMMAND, in this order:
-  1. python scripts/train_tokenizer.py   (writes data/tokens/tokenizer.json, vocab 8192; without it the token floor is unmeasurable)
-  2. python -m vrusha ingest --dir <the repo's markdown set> --licence MIT --json   (expect ~2,400 chunks, ~1.3 MB)
-  3. fetch the 35 Gutenberg books (www.gutenberg.org measured reachable, HTTP 200) and ingest them under their own licence, recording the rejection rate with n
-  4. ingest one book a second time and assert the second copy stores refs, not new chunks - the refs de-duplication proof the spec asks for, and the repo corpus cannot supply it (2,131 of 2,131 chunks hash differently)
-  5. write the three units as one brain metric row with n and a 95% interval
-
-SAFE STATE. ai-dev at this hour's commits; store restored and consistent with snapshot.json; data/vrusha.db holds the docs/ probe only and is gitignored; no task left active after the release.
 
 ## Recent numbers
 

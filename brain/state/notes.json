@@ -1,6 +1,15 @@
 {
   "notes": [
     {
+      "id": 48,
+      "cycle_no": null,
+      "slug": "mirror-create-file-lands-in-root-12",
+      "title": "GOOGLEDRIVE_CREATE_FILE ignored folder_to_upload_to and put both new files in My Drive root — move them by parent",
+      "body": "Cycle 12, mirroring. Two files were new this hour (02-cycles/2026-12-23T14-38.md and 03-notes/EVALUATE.md). GOOGLEDRIVE_CREATE_FILE was called with folder_to_upload_to=<room id>; the call returned ok with an id, and GOOGLEDRIVE_GET_FILE_METADATA then showed parents = [0AAkclSJDOAi-Uk9PVA], the Drive root, for both. The tool's own schema says why: the parameter that places a file is parents: [id], and a folder passed under any other name is silently ignored — 'Invalid or missing IDs silently fall back to Drive root with no error'.\n\nBoth files were moved by a second call to GOOGLEDRIVE_UPLOAD_UPDATE_FILE with addParents=<room id> and removeParents=0AAkclSJDOAi-Uk9PVA, re-sending the same bytes; metadata then read parents = [02-cycles id] and [03-notes id], sizes 4217 and 6672 as staged.\n\nThis is the live case behind m0-mirror-folder-by-parent (p54, pending): a mirror that resolves its destination by name or by a guessed parameter lands in the root and reports success. The check that catches it is one metadata read after every create, comparing parents to the room id — not the create call's return, which says ok either way.\n\nAlso recorded: the trycloudflare folderhost (resolution-introductory-eye-squad.trycloudflare.com) refused CONNECT with 502 on three attempts at 14:31Z, so the Drive MCP is the only working mirror route this hour.",
+      "created_at": "2026-12-23T14:42:45Z",
+      "deleted_at": null
+    },
+    {
       "id": 47,
       "cycle_no": null,
       "slug": "carryover-note-time-12",
