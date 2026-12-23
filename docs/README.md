@@ -46,7 +46,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [DRIVE.md](DRIVE.md) | The Drive contract — one folder, nine rooms, nothing that can drift |
 | [EVALUATE.md](EVALUATE.md) | Evaluation: the numbers that make other claims checkable |
 | [EXTRACT.md](EXTRACT.md) | From raw pages to related records |
-| [LANES.md](LANES.md) | The lanes — six schedules, two pens, nothing that races |
+| [LANES.md](LANES.md) | The lanes — nine schedules, three tiers, two pens |
 | [MASTER-PLAN-V6.md](MASTER-PLAN-V6.md) | MASTER-PLAN-V6 — the ecosystem, built one hour at a time |
 | [MASTER-PLAN.md](MASTER-PLAN.md) | Master plan: where this project goes next |
 | [MASTER-PROMPT.md](MASTER-PROMPT.md) | The master prompt — one hour, one task, nothing lost |
