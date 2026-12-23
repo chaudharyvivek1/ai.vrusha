@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 12,
+      "cycle_no": 12,
+      "agent": "hour-14",
+      "started_at": "2026-12-23T14:33:11Z",
+      "ended_at": "2026-12-23T14:38:45Z",
+      "status": "done",
+      "summary": "p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512",
+      "deleted_at": null
+    },
+    {
       "id": 11,
       "cycle_no": 11,
       "agent": "hour-13",

@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 11,
+  "cycle_no": 12,
   "last_cycle": {
-    "id": 11,
-    "cycle_no": 11,
-    "agent": "hour-13",
-    "started_at": "2026-12-23T13:36:39Z",
-    "ended_at": "2026-12-23T13:43:04Z",
-    "status": "failed",
-    "summary": "m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped",
+    "id": 12,
+    "cycle_no": 12,
+    "agent": "hour-14",
+    "started_at": "2026-12-23T14:33:11Z",
+    "ended_at": "2026-12-23T14:38:45Z",
+    "status": "done",
+    "summary": "p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512",
     "deleted_at": null
   },
   "tasks_open": 11,
-  "tasks_done": 8,
+  "tasks_done": 9,
   "tasks_failed": 1,
-  "notes": 43,
+  "notes": 48,
   "blobs": 0,
   "addresses": 0,
-  "events": 37,
-  "generated_at": "2026-12-23T13:46:09Z"
+  "events": 40,
+  "generated_at": "2026-12-23T14:42:45Z"
 }

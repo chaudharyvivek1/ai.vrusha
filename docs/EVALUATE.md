@@ -100,3 +100,34 @@ five entirely: a question about stale results after new pages, one about address
 collisions, and one about splitting a document. Those three are the first
 candidates for the reranker in Phase 2 — and if the reranker cannot lift them,
 that is the answer to "was it worth it".
+
+## The composition metric — the gap between what retrieval hands over and what the composer says
+
+`vrusha/composition.py` scores **one question at a time into exactly one of four buckets**,
+and `scripts/composition_metric.py` produces the number from a committed script:
+
+| bucket | meaning | whose loss |
+|---|---|---|
+| `found_and_said` | the fact was in the context and the answer used it | — |
+| `found_and_dropped` | the fact was in the context and the answer did not say it | **the composer** |
+| `missed_and_said` | the right answer without the evidence | nobody's — a leak worth watching |
+| `missed_and_dropped` | the fact was never in the context | **retrieval** |
+
+**The instrument is symmetric, and that is the whole point.** Both halves ask the same
+question of a string: does the item's verified `fact` occur, after SQuAD normalisation
+(lower-case, punctuation stripped, `a`/`an`/`the` dropped), as a **contiguous run of whole
+tokens**? *Found* asks it of the context the composer was actually handed —
+`build_context(retrieval.hits)` at the same `top_k` — and *said* asks it of the answer body.
+Wave 176's 0.806-vs-0.408 gap was measured with a keyword-union over eight concatenated
+chunks on one side and a two-sentence answer on the other, which inflates the ceiling; the
+symmetric instrument replaces that number rather than restating it.
+
+```bash
+python scripts/composition_metric.py            # builds a store from docs/, measures
+python scripts/composition_metric.py --json     # one object, for the loop
+```
+
+Every rate carries `n` and a Wilson 95% interval, because a proportion without its
+denominator is not a measurement. Each item may carry an optional `aliases` tuple, and the
+report prints **strict** and **alias-tolerant** columns side by side: the difference is the
+paraphrase share, which is a metric fix, and it must not be read as a composer fix.

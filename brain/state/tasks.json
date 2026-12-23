@@ -75,14 +75,14 @@
       "spec": "For every question record four outcomes: found-and-said, found-and-dropped, missed-and-said, missed-and-dropped. Wave 176 found this gap by hand (80.6% ceiling vs 40.8% answer); this makes it permanent. T2 is measured by this and nothing else.",
       "level": "L3",
       "parent_slug": null,
-      "state": "backlog",
+      "state": "done",
       "priority": 95,
-      "attempts": 0,
+      "attempts": 1,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "vrusha/composition.py scores each question into one of four buckets with ONE instrument: the item's verified fact, SQuAD-normalised, as a contiguous whole-token run, asked of the context the composer was handed (top_k=8) and of the answer body. scripts/composition_metric.py is committed and re-runnable. Measured on 110 items over 225 ingested docs: ceiling 0.3636 n=110 [0.2798,0.4567], answer_rate 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750], buckets 31/9/0/70. Retires wave 176's 0.806-vs-0.408 as an instrument artefact. Suite 1504 passed / 8 skipped / 0 failed of 1512; 18 new tests in tests/test_composition_metric.py.",
       "created_at": "2026-12-23T09:56:00Z",
-      "updated_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T14:38:43Z",
       "deleted_at": null
     },
     {
@@ -494,6 +494,23 @@
       "deleted_at": null
     },
     {
+      "id": 45,
+      "slug": "m0-mirror-mark-export",
+      "title": "Carry the mirror mark through the export, so 'mirror confirmed' is true in a clone",
+      "spec": "mirrored_cycle and mirrored_at live in brain.db meta, which no commit contains, so python -m brain mirror check exits 1 in every fresh clone and the four-hour-old commit message 'state: mirror for cycle N confirmed' is false. Either add both keys to brain/export.py's snapshot and restore them in import, or make mirror check compare the store's newest cycle against the newest 02-cycles/ file on Drive. Test: a clone restored from a snapshot whose meta says mirrored_cycle=N reports mirror check clean, and one whose newest cycle is N+1 exits 1. Source: review-2026-12-23T13-49.md F1, note mirror-mark-not-exported-12.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 50,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T14:38:41Z",
+      "updated_at": "2026-12-23T14:38:41Z",
+      "deleted_at": null
+    },
+    {
       "id": 21,
       "slug": "m0-reconcile-0921",
       "title": "Close the tasks 2e49bc1 actually delivered",
@@ -647,6 +664,40 @@
       "deleted_at": null
     },
     {
+      "id": 46,
+      "slug": "m0-composition-found-elsewhere",
+      "title": "The composition ceiling must separate found-in-own-document from found-in-window",
+      "spec": "Cycle 12 measured 11 of 40 founds where the fact occurs in the shown context but the item's named document is not among the 8 hits, so ceiling 0.3636 is an upper bound on 'found in the right place'. Add found_in_own_document beside found_in_window in vrusha/composition.py (the item's document is already on every AnswerItem), report both in scripts/composition_metric.py, and add a test where a fact appears only in a sibling document. Source: note composition-four-way-12.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 40,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T14:38:41Z",
+      "updated_at": "2026-12-23T14:38:41Z",
+      "deleted_at": null
+    },
+    {
+      "id": 47,
+      "slug": "m0-note-release-time",
+      "title": "A carry-over note must not name a release time that has not happened",
+      "spec": "Note 42 (cycle 10) was created at 12:42:18Z and says 'released 12:47Z', while the cycle ended at 12:43:32Z. The note is the field the next hour trusts for 'where it stopped', so a wrong release time is a wrong starting point. Write the release time from the store's ended_at after brain release, or state 'released in this cycle' without a clock reading. Source: review-2026-12-23T13-49.md F2, note carryover-note-time-12.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 40,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T14:38:41Z",
+      "updated_at": "2026-12-23T14:38:41Z",
+      "deleted_at": null
+    },
+    {
       "id": 13,
       "slug": "m0-task-block-verb",
       "title": "Reach the blocked state from the CLI",
@@ -752,10 +803,10 @@
   "counts": {
     "pending": 11,
     "active": 0,
-    "done": 8,
+    "done": 9,
     "failed": 1,
     "blocked": 1,
-    "backlog": 23,
-    "total": 44
+    "backlog": 25,
+    "total": 47
   }
 }

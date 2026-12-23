@@ -295,6 +295,30 @@
       "kind": "progress",
       "subject": "cycle-11",
       "body": "{\"event\": \"end\", \"status\": \"failed\", \"summary\": \"m1-ingest-10k failed on one clause: three-unit floor met (16,324 unique chunks / 54.2 MB / 27.6M tokens n=200 CI [27.14M,28.11M]) with 67 Gutenberg books + 237 repo docs and the 8192 tokenizer trained, but the refs proof refuted ingest de-duplication (398 duplicate chunk rows) and the repo sub-floor is 12 short of a stale absolute; two follow-up tasks queued; suite 1488 passed / 6 skipped\"}"
+    },
+    {
+      "id": 38,
+      "cycle_no": 12,
+      "ts": "2026-12-23T14:33:11Z",
+      "kind": "progress",
+      "subject": "cycle-12",
+      "body": "{\"agent\": \"hour-14\", \"event\": \"begin\", \"promoted\": [\"p0-composition-metric\"]}"
+    },
+    {
+      "id": 39,
+      "cycle_no": null,
+      "ts": "2026-12-23T14:38:43Z",
+      "kind": "progress",
+      "subject": "p0-composition-metric",
+      "body": "{\"status\": \"done\", \"summary\": \"vrusha/composition.py scores each question into one of four buckets with ONE instrument: the item's verified fact, SQuAD-normalised, as a contiguous whole-token run, asked of the context the composer was handed (top_k=8) and of the answer body. scripts/composition_metric.py is committed and re-runnable. Measured on 110 items over 225 ingested docs: ceiling 0.3636 n=110 [0.2798,0.4567], answer_rate 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750], buckets 31/9/0/70. Retires wave 176's 0.806-vs-0.408 as an instrument artefact. Suite 1504 passed / 8 skipped / 0 failed of 1512; 18 new tests in tests/test_composition_metric.py.\"}"
+    },
+    {
+      "id": 40,
+      "cycle_no": 12,
+      "ts": "2026-12-23T14:38:45Z",
+      "kind": "progress",
+      "subject": "cycle-12",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"p0-composition-metric done: the four-way gap is now a committed metric on one symmetric instrument — ceiling 0.3636 n=110 [0.2798,0.4567] vs answer 0.2818 n=110 [0.2062,0.3722], selection_loss 0.2250 n=40 [0.1232,0.3750]; wave 176's 0.806 retired as an instrument artefact; PR 176 refused at the gate on (a),(b),(c); 4 notes, 4 metrics, 3 tasks, suite 1504/8/0 of 1512\"}"
     }
   ]
 }
