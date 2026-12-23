@@ -159,6 +159,128 @@ def _apply_merge(symbols: Tuple[int, ...], pair: Tuple[int, int], new_id: int) -
     return tuple(out)
 
 
+def _train_merges_naive(words: Dict[Tuple[int, ...], int], vocab: List[str], target: int,
+                        min_frequency: int) -> List[Tuple[int, int]]:
+    """The obvious trainer: recount every pair, every merge.
+
+    Kept as the reference the fast trainer is checked against. It is O(vocab x
+    corpus symbols), which is why it cannot train 8192 merges on a real corpus:
+    the same corpus at the same settings is minutes against hours.
+    """
+    merges: List[Tuple[int, int]] = []
+    words = dict(words)
+    for _ in range(target):
+        pairs: Counter = Counter()
+        for symbols, count in words.items():
+            for pair in zip(symbols, symbols[1:]):
+                pairs[pair] += count
+        if not pairs:
+            break
+        best, best_count = max(pairs.items(), key=lambda kv: (kv[1], kv[0]))
+        if best_count < min_frequency:
+            break
+        new_id = len(vocab)
+        merges.append(best)
+        vocab.append(vocab[best[0]] + vocab[best[1]])
+        merged: Dict[Tuple[int, ...], int] = {}
+        for symbols, count in words.items():
+            key = _apply_merge(symbols, best, new_id)
+            merged[key] = merged.get(key, 0) + count
+        words = merged
+    return merges
+
+
+def _train_merges(words: Dict[Tuple[int, ...], int], vocab: List[str], target: int,
+                  min_frequency: int) -> List[Tuple[int, int]]:
+    """The same merges as `_train_merges_naive`, in time that fits an hour.
+
+    Three things make the naive loop slow, and each is fixed here:
+
+    * it recounts every pair in the corpus for every merge. Here a pair count is
+      maintained incrementally and an inverted index (pair -> the words that
+      contain it) means a merge only touches the words it can change;
+    * it scans the whole pair table to find the maximum. Here a heap holds
+      candidate maxima and stale entries are discarded on pop;
+    * it rebuilds the word table each merge. Here words are updated in place.
+
+    The selection rule is the naive one, unchanged — highest count, ties broken
+    by the higher pair — so the two trainers produce the same merge list, which
+    `tests/test_tokenizer_bpe.py` asserts rather than assumes.
+    """
+    import heapq
+
+    counts: Counter = Counter()
+    index: Dict[Tuple[int, int], set] = {}
+    for symbols, count in words.items():
+        for pair in zip(symbols, symbols[1:]):
+            counts[pair] += count
+            bucket = index.get(pair)
+            if bucket is None:
+                index[pair] = bucket = set()
+            bucket.add(symbols)
+
+    def push(pair: Tuple[int, int], count: int) -> None:
+        # max-heap on (count, pair): negate both, and keep the pair for the check
+        heapq.heappush(heap, (-count, -pair[0], -pair[1], pair))
+
+    heap: List[Tuple[int, int, int, Tuple[int, int]]] = []
+    for pair, count in counts.items():
+        if count >= min_frequency:
+            push(pair, count)
+
+    merges: List[Tuple[int, int]] = []
+    for _ in range(target):
+        best: Optional[Tuple[int, int]] = None
+        while heap:
+            neg_count, neg_a, neg_b, pair = heapq.heappop(heap)
+            live = counts.get(pair, 0)
+            if live == -neg_count and live >= min_frequency:
+                best = pair
+                break
+            # stale: the count moved after this entry was pushed
+        if best is None:
+            break
+
+        new_id = len(vocab)
+        merges.append(best)
+        vocab.append(vocab[best[0]] + vocab[best[1]])
+
+        pending: Dict[Tuple[int, ...], int] = {}
+        for symbols in list(index.get(best, ())):
+            count = words.pop(symbols, 0)
+            if not count:
+                continue
+            for pair in zip(symbols, symbols[1:]):
+                left = counts.get(pair, 0) - count
+                if left > 0:
+                    counts[pair] = left
+                    push(pair, left)
+                else:
+                    counts.pop(pair, None)
+                    index.pop(pair, None)
+                bucket = index.get(pair)
+                if bucket is not None:
+                    bucket.discard(symbols)
+            merged = _apply_merge(symbols, best, new_id)
+            pending[merged] = pending.get(merged, 0) + count
+        index.pop(best, None)
+
+        for merged, count in pending.items():
+            # two words can merge to the same key: fold the counts, not the words
+            count += words.pop(merged, 0)
+            words[merged] = count
+            for pair in zip(merged, merged[1:]):
+                left = counts.get(pair, 0) + count
+                counts[pair] = left
+                push(pair, left)
+                bucket = index.get(pair)
+                if bucket is None:
+                    index[pair] = bucket = set()
+                bucket.add(merged)
+
+    return merges
+
+
 class PureBPE:
     """Byte-level BPE over word frequencies.
 
@@ -200,27 +322,9 @@ class PureBPE:
 
         vocab: List[str] = list(SPECIALS)
         vocab.extend(bytes([i]).decode("latin-1") for i in range(256))
-        merges: List[Tuple[int, int]] = []
         target = max(0, vocab_size - len(vocab))
 
-        for _ in range(target):
-            pairs: Counter = Counter()
-            for symbols, count in words.items():
-                for pair in zip(symbols, symbols[1:]):
-                    pairs[pair] += count
-            if not pairs:
-                break
-            best, best_count = max(pairs.items(), key=lambda kv: (kv[1], kv[0]))
-            if best_count < min_frequency:
-                break
-            new_id = len(vocab)
-            merges.append(best)
-            vocab.append(vocab[best[0]] + vocab[best[1]])
-            merged: Dict[Tuple[int, ...], int] = {}
-            for symbols, count in words.items():
-                key = _apply_merge(symbols, best, new_id)
-                merged[key] = merged.get(key, 0) + count
-            words = merged
+        merges = _train_merges(words, vocab, target, min_frequency)
 
         return cls([list(m) for m in merges], vocab)
 
