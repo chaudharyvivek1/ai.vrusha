@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 3,
+  "cycle_no": 4,
   "last_cycle": {
-    "id": 3,
-    "cycle_no": 3,
-    "agent": "hour-05",
-    "started_at": "2026-12-23T05:37:49Z",
-    "ended_at": "2026-12-23T05:40:33Z",
+    "id": 4,
+    "cycle_no": 4,
+    "agent": "hour-06",
+    "started_at": "2026-12-23T06:41:56Z",
+    "ended_at": "2026-12-23T06:43:38Z",
     "status": "done",
-    "summary": "m0-hour-guard: read-only hour guard on the branch plus CycleExists backstop; 1424 passed, 6 skipped, 0 failed of 1430",
+    "summary": "m0-wire-guard: STEP 1 of the master prompt now calls the hour guard, three doc-pinning tests added, 1441 passed of 1447; live cron paste queued as m0-paste-guard-into-cron",
     "deleted_at": null
   },
-  "tasks_open": 5,
-  "tasks_done": 3,
+  "tasks_open": 7,
+  "tasks_done": 4,
   "tasks_failed": 0,
-  "notes": 8,
+  "notes": 13,
   "blobs": 0,
   "addresses": 0,
-  "events": 12,
-  "generated_at": "2026-12-23T05:40:35Z"
+  "events": 15,
+  "generated_at": "2026-12-23T06:43:41Z"
 }

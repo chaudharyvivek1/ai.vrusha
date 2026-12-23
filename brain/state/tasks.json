@@ -41,14 +41,31 @@
       "spec": "brain/guard.py is written and tested but nothing runs it. docs/MASTER-PROMPT.md STEP 1 must gain one line after 'git pull --rebase origin ai-dev': run 'python -m brain guard --strict' and, on rc 3, print the refusal and exit 0 without restoring the store or opening a cycle. This is a master-lane edit because the prompt is pasted into the cron; the builder must not edit crons. Do not relax the guard's clock-hour test to make hand-run hours pass - it is one run per UTC clock hour by design.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "done",
       "priority": 95,
+      "attempts": 1,
+      "owner": null,
+      "lease_until": null,
+      "result": "docs/MASTER-PROMPT.md rev 7: STEP 1 gains 'python -m brain guard --strict' with the rc-3 -> exit 0 refusal; 3 tests in tests/test_brain_hour_guard.py pin the doc text and the code's rc; 1441 passed, 6 skipped, 0 failed of 1447. Wiring into the live cron remains open as m0-paste-guard-into-cron.",
+      "created_at": "2026-12-23T05:40:30Z",
+      "updated_at": "2026-12-23T06:43:38Z",
+      "deleted_at": null
+    },
+    {
+      "id": 9,
+      "slug": "m0-paste-guard-into-cron",
+      "title": "Paste the STEP 1 guard line into the live builder cron",
+      "spec": "docs/MASTER-PROMPT.md revision 7 ends STEP 1 with 'python -m brain guard --strict' and the rc-3 refusal that exits 0. The repo copy is committed; the live cron prompt is not, so no scheduled hour runs the guard yet. Only a lane that actually holds the cron tool (or a person) can close this. Take the STEP 1 block verbatim from docs/MASTER-PROMPT.md revision 7, validate it against docs/LANES.md section 6 guardrail 2, apply it, and record the applied text in a plan- note. Do not change the guard's clock-hour test.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 94,
       "attempts": 0,
       "owner": null,
       "lease_until": null,
       "result": "",
-      "created_at": "2026-12-23T05:40:30Z",
-      "updated_at": "2026-12-23T05:40:30Z",
+      "created_at": "2026-12-23T06:43:34Z",
+      "updated_at": "2026-12-23T06:43:34Z",
       "deleted_at": null
     },
     {
@@ -83,6 +100,23 @@
       "result": "",
       "created_at": "2026-12-23T04:09:39Z",
       "updated_at": "2026-12-23T04:09:39Z",
+      "deleted_at": null
+    },
+    {
+      "id": 10,
+      "slug": "m0-export-drop-guard",
+      "title": "An export that shrinks a table must be visible before it is written",
+      "spec": "On 2026-12-23 a 'brain export' rewrote cycles.json from 1 row to 0 and events.json from 3 to 1, and the commit message did not mention it (review-2026-12-23T05-49). Add a comparison in brain/export.py: before writing, load the snapshot already in the target directory, count rows per table, and if any table would shrink, refuse unless --allow-drop is passed; the CLI prints the per-table delta. Test: export a store with 2 cycles into a directory holding a snapshot with 3, assert exit 5 and no file written; then with --allow-drop, assert it writes and the printed delta names the table and both counts. Keep soft delete working - a soft-deleted row still counts as a row.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 72,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T06:43:34Z",
+      "updated_at": "2026-12-23T06:43:34Z",
       "deleted_at": null
     },
     {
@@ -135,14 +169,31 @@
       "created_at": "2026-12-23T05:29:27Z",
       "updated_at": "2026-12-23T05:29:27Z",
       "deleted_at": null
+    },
+    {
+      "id": 11,
+      "slug": "m0-metric-label",
+      "title": "A metric must say which bound it quotes",
+      "spec": "verify-2026-12-23T05-49 found a note calling 0.0027 'the rule of three' when the rule of three is 3/1397 = 0.00215 and 0.0027 is Clopper-Pearson 97.5%. Add an optional --bound {rule-of-three,wilson,clopper-pearson} to 'brain metric add' that is required whenever --ci-low/--ci-high are given, store it in the note, and have the handoff table print it in the interval column header. Test: add with an interval and no --bound exits 2 and writes nothing; with --bound it records the name; a zero-failure metric whose --ci-low disagrees with 3/n by more than 1e-9 under --bound rule-of-three exits 2.",
+      "level": "L2",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 40,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T06:43:35Z",
+      "updated_at": "2026-12-23T06:43:35Z",
+      "deleted_at": null
     }
   ],
   "counts": {
-    "pending": 5,
+    "pending": 7,
     "active": 0,
-    "done": 3,
+    "done": 4,
     "failed": 0,
     "blocked": 0,
-    "total": 8
+    "total": 11
   }
 }

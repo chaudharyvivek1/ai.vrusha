@@ -95,6 +95,30 @@
       "kind": "progress",
       "subject": "cycle-3",
       "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-hour-guard: read-only hour guard on the branch plus CycleExists backstop; 1424 passed, 6 skipped, 0 failed of 1430\"}"
+    },
+    {
+      "id": 13,
+      "cycle_no": 4,
+      "ts": "2026-12-23T06:41:56Z",
+      "kind": "progress",
+      "subject": "cycle-4",
+      "body": "{\"agent\": \"hour-06\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 14,
+      "cycle_no": null,
+      "ts": "2026-12-23T06:43:38Z",
+      "kind": "progress",
+      "subject": "m0-wire-guard",
+      "body": "{\"status\": \"done\", \"summary\": \"docs/MASTER-PROMPT.md rev 7: STEP 1 gains 'python -m brain guard --strict' with the rc-3 -> exit 0 refusal; 3 tests in tests/test_brain_hour_guard.py pin the doc text and the code's rc; 1441 passed, 6 skipped, 0 failed of 1447. Wiring into the live cron remains open as m0-paste-guard-into-cron.\"}"
+    },
+    {
+      "id": 15,
+      "cycle_no": 4,
+      "ts": "2026-12-23T06:43:38Z",
+      "kind": "progress",
+      "subject": "cycle-4",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-wire-guard: STEP 1 of the master prompt now calls the hour guard, three doc-pinning tests added, 1441 passed of 1447; live cron paste queued as m0-paste-guard-into-cron\"}"
     }
   ]
 }
