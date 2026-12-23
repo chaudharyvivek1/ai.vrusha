@@ -183,6 +183,53 @@ def complete(conn: sqlite3.Connection, slug: str, summary: str = "",
     return get(conn, slug)  # type: ignore[return-value]
 
 
+def edit(conn: sqlite3.Connection, slug: str, *, spec: Optional[str] = None,
+         title: Optional[str] = None,
+         priority: Optional[int] = None) -> Dict[str, Any]:
+    """Rewrite a task's spec, title or priority, and nothing else.
+
+    The queue could add, claim, complete, release and block a task but never
+    change one, so a spec that a measurement falsified could only be worked
+    around or failed. A spec is a hypothesis: when an hour proves it wrong, the
+    record should carry the corrected one rather than a note beside it.
+
+    Deliberately narrow. `state`, `attempts`, `owner` and `lease_until` are not
+    editable here — those belong to claim, release, block and complete, and an
+    edit that could also set them would be a way to move work without a lease.
+    A `done` task is refused outright: its spec is the record of what was
+    actually built, and rewriting it rewrites history.
+    """
+    task = get(conn, slug)
+    if task is None:
+        raise KeyError(f"no task {slug!r}")
+    if task["state"] == "done":
+        raise ValueError(f"task {slug!r} is done; its spec is the record of what was built")
+    sets: List[str] = []
+    params: List[Any] = []
+    if title is not None:
+        if not title.strip():
+            raise ValueError("a title cannot be emptied")
+        sets.append("title = ?")
+        params.append(title)
+    if spec is not None:
+        if not spec.strip():
+            raise ValueError("a spec cannot be emptied; fail the task instead")
+        sets.append("spec = ?")
+        params.append(spec)
+    if priority is not None:
+        if not 0 <= priority <= 100:
+            raise ValueError(f"priority {priority} is outside 0..100")
+        sets.append("priority = ?")
+        params.append(priority)
+    if not sets:
+        raise ValueError("nothing to edit: give --spec, --title or --priority")
+    sets.append("updated_at = ?")
+    params.extend([db.utcnow(), slug])
+    with db.transaction(conn):
+        conn.execute(f"UPDATE tasks SET {', '.join(sets)} WHERE slug = ?", params)
+    return get(conn, slug)  # type: ignore[return-value]
+
+
 def release(conn: sqlite3.Connection, slug: str, reason: str = "") -> Dict[str, Any]:
     """Give a claimed task back without calling it done or failed.
 

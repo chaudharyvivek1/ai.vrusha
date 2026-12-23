@@ -15,6 +15,7 @@ There is no command that deletes, on purpose.
     python -m brain fail --slug x --error "…"
     python -m brain release --slug x --reason "…"
     python -m brain task add --slug x --title "…" [--priority 80]
+    python -m brain task edit --slug x --spec "…"     # a spec is a hypothesis
     python -m brain task list [--state pending]
     python -m brain goal set --text "…"        record the goal in meta
     python -m brain goal show                  read it back
@@ -121,6 +122,11 @@ def build_parser() -> argparse.ArgumentParser:
     t_block = task_sub.add_parser("block", help="park on something outside the loop")
     t_block.add_argument("--slug", required=True)
     t_block.add_argument("--why", required=True)
+    t_edit = task_sub.add_parser("edit", help="rewrite a spec, title or priority")
+    t_edit.add_argument("--slug", required=True)
+    t_edit.add_argument("--spec", default=None)
+    t_edit.add_argument("--title", default=None)
+    t_edit.add_argument("--priority", type=int, default=None)
 
     p_approach = sub.add_parser("approach", help="what was already tried")
     approach_sub = p_approach.add_subparsers(dest="action", required=True)
@@ -256,6 +262,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             _print(queue.escalate(conn, args.slug, args.why, args.next_approach))
         elif args.command == "task" and args.action == "block":
             _print(queue.block(conn, args.slug, args.why))
+        elif args.command == "task" and args.action == "edit":
+            _print(queue.edit(conn, args.slug, spec=args.spec, title=args.title,
+                              priority=args.priority))
         elif args.command == "task":
             _print(queue.list_tasks(conn, args.state))
         elif args.command == "approach" and args.action == "add":
