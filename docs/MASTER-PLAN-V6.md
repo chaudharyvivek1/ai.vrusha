@@ -81,7 +81,10 @@ loop produces.
 ## Part 3 — The model, from scratch, on a CPU
 
 Vrusha stays as the reference and the retrieval half. The model is new, in
-`model/`, and `model/SPEC.md` is its contract. The short version:
+`model/`, and `model/SPEC.md` is its contract. **`docs/SCOPE.md` is the boundary**
+and it is not negotiable by an hour: it says with arithmetic what this system can
+win at and what the hardware makes impossible, so that no future hour spends its
+budget chasing a target that cannot be reached from a 2-core box. The short version:
 
 | | |
 |---|---|

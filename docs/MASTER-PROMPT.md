@@ -7,6 +7,11 @@ code is, where the state is, what to do in what order, and what is forbidden.
 Paste the block below into the scheduler unchanged. Section 2 explains each clause,
 because a prompt nobody understands gets edited by accident.
 
+**Revision 6 — 2026-12-23.** The dead-end register. A task that fails twice now
+changes its *approach* rather than its effort, and the failed approach is recorded
+so no later hour repeats it. `docs/SCOPE.md` states the target with its arithmetic,
+including what this system cannot do.
+
 **Revision 5 — 2026-12-23.** The carry-over. A task that does not fit its slot now
 stops at 50 minutes, writes down exactly where it stopped, releases the task and
 lets the next hour resume it. Revision 4 had the builder holding the hour while the
@@ -134,6 +139,21 @@ resumes it; fail is for a task that cannot be done as specified. `attempts` coun
 hours spent, not failures — a task claimed five times with five progress notes is
 progressing, and five claims with no notes is stuck.
 
+STEP 5d — WHEN THE WAY IS WRONG, CHANGE THE WAY, NOT THE EFFORT
+Before you start, run `python -m brain handoff` and read the "Already tried on
+this task" list. Those are dead ends. Repeating one is the same failure twice.
+If your chosen way fails, do not retry it harder. Escalate:
+  python -m brain task escalate --slug <slug> \
+    --why "<the measurement that killed it>" \
+    --next "<the different way you will try instead>"
+You may change anything to reach the target: the language, the framework, the
+database, the API path, the OS. What you may not do is attempt the same thing a
+third time. If you genuinely cannot find a third way, `python -m brain fail` with
+the list of what you ruled out — that is a finding, not a defeat.
+Read docs/SCOPE.md before choosing a target. It says what this system can win at
+and what it cannot, with the arithmetic, so you do not spend an hour on a goal the
+hardware makes impossible.
+
 STEP 6 — VERIFY BEFORE YOU CLAIM ANYTHING IS DONE
   python -m pytest tests/ -q
 Everything must pass, including the tests that existed before you started. A
@@ -195,6 +215,8 @@ RULES THAT DO NOT BEND
 - Never let a sub-agent write. Parallel writers on one branch is a lost hour.
 - Never commit work in progress to keep it. A red branch costs the next hour its
   whole budget in unbreaking it; progress lives in a note and a checkpoint.
+- Never attempt the same failed approach twice. Read the dead ends in the handoff,
+  then escalate with a measurement and a different way.
 - Know which lane you are. You are the BUILDER: you own the branch and the store,
   and you never edit the crons. docs/LANES.md is the contract between lanes.
 - Never report a number without n and a 95% interval.

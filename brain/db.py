@@ -36,7 +36,8 @@ DEFAULT_PATH = os.environ.get(
 
 #: Tables whose rows carry `deleted_at`. Anything else in this schema is either a
 #: journal (`events`) or a key/value pair (`meta`), and neither is deleted.
-SOFT_TABLES: Tuple[str, ...] = ("cycles", "tasks", "notes", "blobs", "addresses", "metrics")
+SOFT_TABLES: Tuple[str, ...] = ("cycles", "tasks", "notes", "blobs", "addresses", "metrics",
+                                "approaches")
 
 
 def utcnow() -> str:

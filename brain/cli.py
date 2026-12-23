@@ -114,6 +114,20 @@ def build_parser() -> argparse.ArgumentParser:
     t_add.add_argument("--priority", type=int, default=50)
     t_list = task_sub.add_parser("list")
     t_list.add_argument("--state", default=None)
+    t_esc = task_sub.add_parser("escalate", help="this approach failed; try another")
+    t_esc.add_argument("--slug", required=True)
+    t_esc.add_argument("--why", required=True)
+    t_esc.add_argument("--next", dest="next_approach", required=True)
+
+    p_approach = sub.add_parser("approach", help="what was already tried")
+    approach_sub = p_approach.add_subparsers(dest="action", required=True)
+    a_add = approach_sub.add_parser("add")
+    a_add.add_argument("--slug", required=True)
+    a_add.add_argument("--approach", required=True)
+    a_add.add_argument("--verdict", default="trying", choices=list(queue.VERDICTS))
+    a_add.add_argument("--why", default="")
+    a_list = approach_sub.add_parser("list")
+    a_list.add_argument("--slug", default=None)
 
     p_note = sub.add_parser("note", help="notes")
     note_sub = p_note.add_subparsers(dest="action", required=True)
@@ -233,8 +247,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.command == "task" and args.action == "add":
             _print(queue.add_task(conn, args.slug, args.title, args.spec,
                                   args.level, None, args.priority))
+        elif args.command == "task" and args.action == "escalate":
+            _print(queue.escalate(conn, args.slug, args.why, args.next_approach))
         elif args.command == "task":
             _print(queue.list_tasks(conn, args.state))
+        elif args.command == "approach" and args.action == "add":
+            _print(queue.record_approach(conn, args.slug, args.approach, args.verdict, args.why))
+        elif args.command == "approach":
+            _print(queue.approaches(conn, args.slug))
         elif args.command == "note" and args.action == "add":
             slug = args.slug or args.title.lower().replace(" ", "-")[:60]
             _print({"id": db.add_note(conn, slug, args.title, args.body)})

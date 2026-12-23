@@ -132,3 +132,25 @@ CREATE TABLE IF NOT EXISTS metrics (
 );
 
 CREATE INDEX IF NOT EXISTS idx_metrics_name ON metrics (name, id DESC);
+
+-- What has already been tried on a task, and what it cost.
+--
+-- This table exists because "the task failed" is not actionable and "we tried
+-- three ways and here is why each one died" is. A task retried with the same
+-- approach is not a retry, it is the same failure again — and the hour that
+-- repeats a dead end is the hour that was wasted.
+--
+-- A failed approach is recorded, never deleted. Six months from now the question
+-- "did we try Rust and reject it?" has an answer with a reason attached.
+CREATE TABLE IF NOT EXISTS approaches (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_slug  TEXT NOT NULL,
+    approach   TEXT NOT NULL,                   -- what was tried, in one line
+    verdict    TEXT NOT NULL DEFAULT 'trying',  -- trying | worked | failed | abandoned
+    why        TEXT NOT NULL DEFAULT '',        -- the reason, not the excuse
+    cycle_no   INTEGER,
+    created_at TEXT NOT NULL,
+    deleted_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_approaches_task ON approaches (task_slug, id DESC);

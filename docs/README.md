@@ -1,6 +1,6 @@
 # The documentation, indexed
 
-**35 design documents, 129 work logs, 55 benchmark
+**36 design documents, 129 work logs, 55 benchmark
 reports, and a changelog.** This page is generated from the files themselves — run
 `python tools/docs_index.py` after adding a document, and a test fails if it is stale.
 
@@ -17,7 +17,7 @@ reports, and a changelog.** This page is generated from the files themselves —
 
 | register | holds | count |
 |---|---|---|
-| `docs/*.md` | **design** — what a subsystem is and why | 35 |
+| `docs/*.md` | **design** — what a subsystem is and why | 36 |
 | `docs/work/` | **evidence** — what a wave built, what broke, what is next | 129 |
 | `docs/benchmarks/` | **numbers** — one report per subsystem, with method | 55 |
 
@@ -60,6 +60,7 @@ benchmark is a claim nobody measured. The three are meant to be read together.
 | [RESEARCH.md](RESEARCH.md) | Research: a question, an answer, and every source that made it |
 | [REVIEW-SCHEDULE.md](REVIEW-SCHEDULE.md) | The review schedule — file by file, in order |
 | [RULES.md](RULES.md) | The ten levels |
+| [SCOPE.md](SCOPE.md) | Scope — what this can win at, and what it cannot |
 | [SERVE.md](SERVE.md) | The JSON API |
 | [SURVEY.md](SURVEY.md) | The AI repo survey |
 | [TOOLS.md](TOOLS.md) | Tools: dubforge, forge3d, cutforge |

@@ -140,13 +140,16 @@ def handoff(conn: sqlite3.Connection, cycles: int = DEFAULT_CYCLES,
             "SELECT id, cycle_no, ts, kind, subject FROM events ORDER BY id DESC LIMIT 25"
         ).fetchall()
     ]
+    nxt = queue.next_pending(conn)
     return {
         "generated_at": db.utcnow(),
         "state": db.summary(conn),
         "cycles": history(conn, cycles),
         "open_tasks": [task for task in queue.list_tasks(conn, limit=50)
                        if task["state"] in ("pending", "active", "blocked")],
-        "next_task": queue.next_pending(conn),
+        "next_task": nxt,
+        # What the next hour must NOT try again. Read before choosing an approach.
+        "tried": queue.dead_ends(conn, nxt["slug"]) if nxt else [],
         "notes": [
             {
                 "slug": row["slug"],
@@ -205,6 +208,16 @@ def render_handoff(bundle: Dict[str, Any]) -> str:
             add("")
             add(nxt["spec"])
     add("")
+
+    if bundle.get("tried"):
+        add("### Already tried on this task — do not repeat")
+        add("")
+        for dead_end in bundle["tried"]:
+            add(f"- {dead_end}")
+        add("")
+        add("Pick a different approach, or escalate again with the reason. Repeating one of")
+        add("these is the same failure twice, and the hour spent on it is gone.")
+        add("")
 
     open_tasks = [task for task in bundle["open_tasks"] if nxt is None or task["slug"] != nxt["slug"]]
     if open_tasks:

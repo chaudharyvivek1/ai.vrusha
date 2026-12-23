@@ -161,3 +161,88 @@ def stats(conn: sqlite3.Connection) -> Dict[str, int]:
         counts[row["state"]] = int(row["n"])
     counts["total"] = sum(counts[state] for state in STATES)
     return counts
+
+
+# -- approaches: what was already tried, and why it died --------------------
+
+VERDICTS = ("trying", "worked", "failed", "abandoned")
+
+
+def record_approach(conn: sqlite3.Connection, slug: str, approach: str,
+                    verdict: str = "trying", why: str = "",
+                    cycle_no: Optional[int] = None) -> Dict[str, Any]:
+    """Remember one way of doing this task, and what came of it.
+
+    This is the table that stops an hour repeating a dead end. "The task failed"
+    is not actionable; "we tried tokenizers, it is not installable on this box"
+    is. The next hour reads these before it chooses an approach.
+    """
+    if verdict not in VERDICTS:
+        raise ValueError(f"verdict {verdict!r} is not one of {', '.join(VERDICTS)}")
+    if not approach.strip():
+        raise ValueError("an approach needs a description; an empty one records nothing")
+    cursor = conn.execute(
+        "INSERT INTO approaches (task_slug, approach, verdict, why, cycle_no, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (slug, approach.strip(), verdict, why, cycle_no, db.utcnow()),
+    )
+    return {"id": int(cursor.lastrowid), "task_slug": slug, "approach": approach.strip(),
+            "verdict": verdict, "why": why}
+
+
+def approaches(conn: sqlite3.Connection, slug: Optional[str] = None,
+               limit: int = 50) -> List[Dict[str, Any]]:
+    if slug:
+        rows = conn.execute(
+            "SELECT * FROM approaches WHERE task_slug = ? AND deleted_at IS NULL "
+            "ORDER BY id DESC LIMIT ?", (slug, limit),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT * FROM approaches WHERE deleted_at IS NULL ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def dead_ends(conn: sqlite3.Connection, slug: str) -> List[str]:
+    """The approaches already ruled out for this task — what NOT to try again."""
+    rows = conn.execute(
+        "SELECT approach, why FROM approaches WHERE task_slug = ? "
+        "AND verdict IN ('failed', 'abandoned') AND deleted_at IS NULL ORDER BY id",
+        (slug,),
+    ).fetchall()
+    return [f"{row['approach']} — {row['why']}" if row["why"] else row["approach"]
+            for row in rows]
+
+
+def escalate(conn: sqlite3.Connection, slug: str, why: str, next_approach: str,
+             cycle_no: Optional[int] = None) -> Dict[str, Any]:
+    """Give up on this approach, keep the task, and say what to try instead.
+
+    The difference between this and `fail` is the whole point: `fail` says the task
+    cannot be done as specified, `escalate` says *this way* of doing it cannot.
+    The task goes back to `pending` so the next hour picks it up with a different
+    approach, and the dead end is on the record so nobody tries it twice.
+    """
+    task = get(conn, slug)
+    if task is None:
+        raise KeyError(f"no task {slug!r}")
+    if not why.strip():
+        raise ValueError("an escalation needs a reason; 'it did not work' teaches nothing")
+    if not next_approach.strip():
+        raise ValueError("an escalation needs the next approach to try")
+
+    record_approach(conn, slug, why.split(".")[0][:120] or why, "failed", why, cycle_no)
+    record_approach(conn, slug, next_approach, "trying", "chosen after the previous attempt failed",
+                    cycle_no)
+    with db.transaction(conn):
+        conn.execute(
+            "UPDATE tasks SET state = 'pending', owner = NULL, lease_until = NULL, "
+            "result = ?, updated_at = ? WHERE slug = ?",
+            (f"escalated: {why}", db.utcnow(), slug),
+        )
+    db.add_event(conn, kind="decision", subject=slug,
+                 body={"escalated": why, "next": next_approach}, cycle_no=cycle_no)
+    return {"task": get(conn, slug), "next_approach": next_approach,
+            "dead_ends": dead_ends(conn, slug)}
