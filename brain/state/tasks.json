@@ -160,14 +160,14 @@
       "spec": "Ingest 10,000 unique chunks from the corpus named in note corpus-supply-measured-2131, and prove refs de-duplication. CORPUS: this repo's 314 markdown documents (2,131 chunks measured at HEAD 1f3fc73) plus 35 Project Gutenberg books (226 chunks/book, observed range 123-350 over n=3). ACCEPTANCE IS A FLOOR IN THREE UNITS, not one: >=10,000 unique chunks, >=24,000,000 bytes of chunk text, >=12,000,000 tokens, with the per-source split recorded (repo >=2,000 chunks, books >=7,900). The three-unit floor exists because the same 10,000 chunks is 5.9 MB of repo prose and 29.8 MB of book prose - a chunk count alone is met by whichever source has the smallest chunks. Measure tokens with data/tokens/tokenizer.json (vocab 8192, trained by scripts/train_tokenizer.py); measured bytes/token is 2.461 for repo markdown (n=237 files, CI [2.446, 2.476]) and 2.013 for book prose (n=3, CI [1.983, 2.043]), so a 4-chars-per-token constant understates the token count by half and a single ratio cannot price a mixed corpus. DE-DUPLICATION: the repo corpus has zero exact duplicate chunks (2,131 of 2,131 hash differently), so the refs test needs a deliberately repeated document - ingest one book twice and assert the second copy stores refs, not new chunks. SOURCES: www.gutenberg.org is reachable from this sandbox (HTTP 200, three books fetched byte-identical to the sizes in research-2026-12-23T08-45); html.duckduckgo.com still times out and is not a source. If ingest's evaluate() gate rejects a large share of Gutenberg front/back matter, report the rejection rate with n rather than lowering the floor.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "failed",
       "priority": 80,
-      "attempts": 3,
+      "attempts": 4,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "Three-unit floor MET (16,324 unique chunks, 54,171,136 chars, 27,617,274 tokens at n=200 CI [27,141,350,28,110,187]); repo sub-floor 1,988 vs 2,000 short by 12 because the tree has 240 tracked md files not the 314 the spec was calibrated on; refs de-duplication REFUTED - the same book ingested twice wrote 199 new chunk rows each time (14,365 -> 14,763 book chunks, 228 sha groups with >1 active chunk) while documents.content_hash did detect the repeat. Defect queued as m1-ingest-dedup p55; stale sub-floor queued as m1-repo-subfloor-ratio p40.",
       "created_at": "2026-12-23T04:09:39Z",
-      "updated_at": "2026-12-23T12:43:32Z",
+      "updated_at": "2026-12-23T13:43:04Z",
       "deleted_at": null
     },
     {
@@ -409,6 +409,23 @@
       "deleted_at": null
     },
     {
+      "id": 43,
+      "slug": "m1-ingest-dedup",
+      "title": "Make ingest store refs for a repeated document instead of re-chunking it",
+      "spec": "Measured in cycle 11 (note m1-ingest-10k-floor-met-refs-refuted): ingesting the same book bytes twice, once under the same path and once as a copy, wrote 199 new chunk rows each time; documents.content_hash does detect the repeat (one content_hash group holds 3 documents) but the chunks are inserted anyway, and 228 sha groups now hold more than one active chunk. Fix: when a document's content_hash matches an active document, record a ref to that doc_id and write zero chunks. Acceptance: ingest pg1342.txt, then the same bytes as a second file, and assert the second run reports 0 new chunks and 1 ref, with the chunk table's active row count unchanged; pin it in tests/. Do not delete the 398 duplicate rows by hand - re-ingest from an empty store and show 14,365 not 14,763.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 55,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T13:41:49Z",
+      "updated_at": "2026-12-23T13:41:49Z",
+      "deleted_at": null
+    },
+    {
       "id": 18,
       "slug": "m0-mirror-folder-by-parent",
       "title": "A mirror must resolve its destination folder by parent, not by name",
@@ -613,6 +630,23 @@
       "deleted_at": null
     },
     {
+      "id": 44,
+      "slug": "m1-repo-subfloor-ratio",
+      "title": "Restate the ingest repo sub-floor as a ratio, not an absolute tied to a stale document count",
+      "spec": "Cycle 11 measured the repo half at 1,988 chunks from 237 stored documents (8.39/doc), 12 short of the >=2,000 absolute sub-floor in m1-ingest-10k. That floor was calibrated when the tree had 314 markdown documents; it now has 240 tracked *.md, and 3 more are refused by the level-1 secrets rule. A floor expressed as an absolute number drifts with the tree. Restate it as >=6.7 chunks per stored document (the 1f3fc73 ratio) x the current document count, and record the document count in the same row. Update the m1 spec text where it is quoted.",
+      "level": "L2",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 40,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T13:41:52Z",
+      "updated_at": "2026-12-23T13:41:52Z",
+      "deleted_at": null
+    },
+    {
       "id": 13,
       "slug": "m0-task-block-verb",
       "title": "Reach the blocked state from the CLI",
@@ -716,12 +750,12 @@
     }
   ],
   "counts": {
-    "pending": 12,
+    "pending": 11,
     "active": 0,
     "done": 8,
-    "failed": 0,
+    "failed": 1,
     "blocked": 1,
-    "backlog": 21,
-    "total": 42
+    "backlog": 23,
+    "total": 44
   }
 }
