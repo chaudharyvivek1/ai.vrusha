@@ -18,6 +18,23 @@
       "deleted_at": null
     },
     {
+      "id": 24,
+      "slug": "p0-scifact-full",
+      "title": "SciFact nDCG@10 on the FULL judged set",
+      "spec": "Run SciFact on the full judged set, not the 100-query subset. Report nDCG@10, n, and a 95% interval. This one number decides whether T1 (beat BM25 at 66.5%) is a 6-point climb or already met. No subset without saying so.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 100,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
       "id": 2,
       "slug": "m0-first-cycle",
       "title": "Run one cycle end to end and commit the snapshot",
@@ -49,6 +66,23 @@
       "result": "docs/MASTER-PROMPT.md rev 7: STEP 1 gains 'python -m brain guard --strict' with the rc-3 -> exit 0 refusal; 3 tests in tests/test_brain_hour_guard.py pin the doc text and the code's rc; 1441 passed, 6 skipped, 0 failed of 1447. Wiring into the live cron remains open as m0-paste-guard-into-cron.",
       "created_at": "2026-12-23T05:40:30Z",
       "updated_at": "2026-12-23T06:43:38Z",
+      "deleted_at": null
+    },
+    {
+      "id": 25,
+      "slug": "p0-composition-metric",
+      "title": "Make the retrieval-to-answer gap a metric that runs hourly",
+      "spec": "For every question record four outcomes: found-and-said, found-and-dropped, missed-and-said, missed-and-dropped. Wave 176 found this gap by hand (80.6% ceiling vs 40.8% answer); this makes it permanent. T2 is measured by this and nothing else.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 95,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
       "deleted_at": null
     },
     {
@@ -86,6 +120,40 @@
       "deleted_at": null
     },
     {
+      "id": 26,
+      "slug": "p0-ledger-split",
+      "title": "Split the benchmark ledger by configuration",
+      "spec": "The external audit found historical measurements from different configurations and sample sizes mixed together. A number without its configuration is not comparable. Split the ledger so every row carries its config and its n.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 90,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
+      "id": 27,
+      "slug": "p1-answer-window",
+      "title": "Answer-window selection: score sentences, cover the retrieved set",
+      "spec": "Rewrite answer-window selection: sentence scoring and coverage of the whole retrieved set rather than the top-ranked chunk. Success is measured by p0-composition-metric, not by impression.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 85,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
       "id": 3,
       "slug": "m1-ingest-10k",
       "title": "Ingest 10k chunks, prove refs de-duplication",
@@ -100,6 +168,40 @@
       "result": "Unblocked by m1-corpus-supply (cycle 7): the corpus is named and measured. 314 repo markdown documents (2,131 chunks) + 35 Project Gutenberg books (226 chunks/book, n=3) = 10,041 chunks, 29.8 MB, 14.9 M tokens; the spec now carries a chunk, byte and token floor with the measured bytes/token ratios. No longer waiting on the researcher.",
       "created_at": "2026-12-23T04:09:39Z",
       "updated_at": "2026-12-23T09:41:47Z",
+      "deleted_at": null
+    },
+    {
+      "id": 28,
+      "slug": "p1-refusal",
+      "title": "Build the unanswerable set, then measure refusal",
+      "spec": "Refusal is currently unverified. Build the unanswerable question set first, then measure: target >=90% refused on unanswerable, <=10% refused on answerable. A system that answers what it cannot support is worse than one that says 'not in the corpus'.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 80,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
+      "id": 29,
+      "slug": "p1-remeasure",
+      "title": "Re-measure prose and identifier sets with intervals",
+      "spec": "Re-measure the 1,259 prose and 400 identifier questions with intervals, and derive the new retrieval ceiling from the same run. No comparison across configurations.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 75,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
       "deleted_at": null
     },
     {
@@ -154,6 +256,23 @@
       "deleted_at": null
     },
     {
+      "id": 30,
+      "slug": "p2-hybrid",
+      "title": "Hybrid BM25 + dense fusion on SciFact",
+      "spec": "BM25 alone scores 66.5 and the dense path 60.35. The store already fuses by rank, so a proper hybrid should exceed both. Target nDCG@10 >= 66.5 on the full judged set. Cheapest available win; tried BEFORE swapping embedders.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 70,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
       "id": 15,
       "slug": "m1-corpus-supply",
       "title": "Measure the chunk supply, and say what a corpus must contain",
@@ -205,6 +324,40 @@
       "deleted_at": null
     },
     {
+      "id": 31,
+      "slug": "p2-embedder",
+      "title": "Only if the hybrid falls short: one better CPU embedder",
+      "spec": "Fusion beats substitution. Only after p2-hybrid: test one better CPU embedder against the hybrid baseline, same judged set, same intervals.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 60,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
+      "id": 32,
+      "slug": "p3-hostile",
+      "title": "Held-out hostile input detection 25% -> 90%",
+      "spec": "Currently 4 of 16 caught. Build a larger held-out set first, then target 90% on inputs the scanner has not seen. Testable without a model, and the kind of gap that gets a system rejected before anyone reads its accuracy.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 55,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
       "id": 18,
       "slug": "m0-mirror-folder-by-parent",
       "title": "A mirror must resolve its destination folder by parent, not by name",
@@ -239,6 +392,23 @@
       "deleted_at": null
     },
     {
+      "id": 33,
+      "slug": "p4-train-8m",
+      "title": "Train the tiny preset against the NEW baseline",
+      "spec": "The 8M preset on a real corpus. Acceptance test changed: it must beat the baseline as it stands after phases 1-3, not the 14.9% of today. Training before the baseline is fixed measures the model against a broken instrument. Needs m3-dataset.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 50,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
+      "deleted_at": null
+    },
+    {
       "id": 21,
       "slug": "m0-reconcile-0921",
       "title": "Close the tasks 2e49bc1 actually delivered",
@@ -270,6 +440,23 @@
       "result": "",
       "created_at": "2026-12-23T07:38:35Z",
       "updated_at": "2026-12-23T07:38:35Z",
+      "deleted_at": null
+    },
+    {
+      "id": 34,
+      "slug": "p5-context-efficiency",
+      "title": "Context efficiency as a controlled experiment",
+      "spec": "T3: >=100 questions, equal or better accuracy at <=1/10th the context, with intervals. 96% less context on three facts is a demonstration; on a hundred questions with an interval it is a product claim.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "backlog",
+      "priority": 45,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T09:56:00Z",
+      "updated_at": "2026-12-23T09:56:00Z",
       "deleted_at": null
     },
     {
@@ -393,12 +580,12 @@
     }
   ],
   "counts": {
-    "pending": 11,
+    "pending": 12,
     "active": 0,
     "done": 7,
     "failed": 0,
     "blocked": 1,
-    "backlog": 4,
-    "total": 23
+    "backlog": 14,
+    "total": 34
   }
 }
