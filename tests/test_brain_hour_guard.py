@@ -243,3 +243,45 @@ def test_cycle_begin_refusal_exits_four(tmp_path, capsys):
                      "hour-02", "--cycle-no", "1"]) == 4
     out = capsys.readouterr().out
     assert "already exists" in out
+
+
+# -- the wiring: the prompt calls the guard, and the doc says what it does -----
+
+def _step_one_block():
+    """The STEP 1 section of the master prompt, as the scheduler receives it."""
+    path = os.path.join(ROOT, "docs", "MASTER-PROMPT.md")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    start = text.index("STEP 1 — GET THE CODE")
+    end = text.index("STEP 2 — RESTORE THE STORE")
+    return text[start:end]
+
+
+def test_the_prompt_calls_the_guard_in_step_one():
+    block = _step_one_block()
+    assert "python -m brain guard --strict" in block
+    # After `pip install`, because that is when `python -m brain` resolves.
+    assert block.index("pip install -q numpy pytest") < block.index("python -m brain guard")
+    # Before STEP 2, which is the first write (`import` creates brain.db).
+    assert "do not run `brain import`" in block
+
+
+def test_the_prompt_says_a_refusal_exits_zero_and_touches_nothing():
+    block = _step_one_block()
+    assert "3" in block and "exit 0" in block.lower()
+    for phrase in ("brain import", "open a cycle", "commit"):
+        assert phrase in block.lower()
+    assert "no database" in block.lower()
+
+
+def test_the_documented_refusal_is_the_code_s_rc(tmp_path):
+    """The doc promises rc 3 under `--strict`. Run the refusal and check it."""
+    start, _ = guard.hour_window(datetime.now(timezone.utc))
+    repo, local = _repo(tmp_path, [
+        {"cycle_no": 7, "agent": "hour-now", "started_at": guard._iso(start),
+         "ended_at": None, "status": "running", "summary": ""},
+    ], guard._iso(start))
+    assert cli.main(["guard", "--repo", repo, "--ref", "ai-dev",
+                     "--local-dir", local, "--strict"]) == 3
+    # The prompt's own line turns that 3 back into 0 for the scheduler.
+    assert "exit 0" in _step_one_block().lower()

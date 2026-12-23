@@ -7,6 +7,13 @@ code is, where the state is, what to do in what order, and what is forbidden.
 Paste the block below into the scheduler unchanged. Section 2 explains each clause,
 because a prompt nobody understands gets edited by accident.
 
+**Revision 7 — 2026-12-23.** The guard is wired in. `brain/guard.py` was written
+and tested in cycle 3 but nothing called it, so a second clone could still open a
+second cycle for the same hour. STEP 1 now ends with `python -m brain guard
+--strict` and the rc-3 refusal. `tests/test_brain_hour_guard.py` pins both halves:
+the doc says it, and the code does what the doc says. §2 says why the refusal
+exits 0 rather than 3.
+
 **Revision 6 — 2026-12-23.** The dead-end register. A task that fails twice now
 changes its *approach* rather than its effort, and the failed approach is recorded
 so no later hour repeats it. `docs/SCOPE.md` states the target with its arithmetic,
@@ -56,9 +63,19 @@ STEP 1 — GET THE CODE, AND SAY WHO YOU ARE
   git config user.name  "Vivek Chaudhary"
   git config user.email "vivekchaudhary.b@gmail.com"
   pip install -q numpy pytest
+  python -m brain guard --strict    # rc 3 = this hour is already claimed: stop
 The git identity is not optional. A commit authored "Vrusha Hourly Builder" is
 work that does not appear on your contribution graph, and the history stops
 answering the question "who built this".
+
+The guard is the last line of STEP 1 and the first thing that may stop the hour.
+It reads `origin/ai-dev` and nothing else: no database, no file, no cycle. If it
+exits **3**, another clone has already opened a cycle inside this UTC hour, or the
+branch's snapshot is newer than this clone's. Print the refusal, **exit 0**, and
+stop there — do not run `brain import`, do not open a cycle, do not commit. The
+scheduler must see a clean exit or it retries the hour it was just told to skip.
+A refused hour that leaves no trace is the intended outcome; a second cycle 2 was
+not. Any other exit code, or `go`, means the hour is yours: carry on to STEP 2.
 
 STEP 2 — RESTORE THE STORE BEFORE YOU READ IT
   python -m brain import --dir brain/state
@@ -249,6 +266,19 @@ re-derive something the store already settled — or worse, contradict it.
 identity and nothing told it to set one. The work was real and the credit was
 nobody's. The name and email are the two lines that fix it, and they have to be in
 the prompt because the sandbox is rebuilt every hour.
+
+**"Run the guard before the store exists."** *(added in revision 7)* `guard.py`
+shipped in cycle 3 with sixteen cases green and no caller, which is the failure it
+was written to prevent: two clones started two minutes apart on 2026-12-23, each
+restored its own `brain.db`, and both closed cycle 2, because the lease protects a
+store and not a branch. A check nobody runs is a comment. The line sits after `pip
+install` because that is the first moment `python -m brain` resolves, and before
+STEP 2 because `import` is the first write and a refused hour must not write.
+**Why a refusal exits 0 and not 3:** the scheduler reads the exit code as "did this
+hour succeed", and an hour correctly skipped is a success. `--strict` exists so a
+shell can branch on 3, and the prompt's own line is the only place that turns 3
+back into 0. Exit 3 out of the scheduler would mean a retry loop over an hour that
+is already somebody else's.
 
 **"Restore the store before you read it."** *(added in revision 2)* The first
 scheduled hour cloned the branch, found no `brain.db` — correctly, it is ignored —
