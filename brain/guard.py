@@ -15,13 +15,21 @@ This module looks at the branch. It is read-only by construction:
   exits **0** so the scheduler does not retry it. `--strict` turns a refusal into
   exit 3 for a shell that wants to branch on it.
 
-The two refusals, in the order they are checked:
+The three refusals, in the order they are checked:
 
 1. **The newest cycle on the branch started inside this hour.** Somebody is
    already running it. Wait for the next hour.
 2. **The branch's snapshot is newer than this clone's.** This clone pulled before
    the other one pushed, so it would work from state that is already behind.
    `git pull --rebase` first, then the check passes.
+3. **The branch's code is newer than its state.** An hour committed code that
+   touches `brain/` or `vrusha/` and never ran `brain export`, so the store it
+   hands the next hour is behind the code on the same branch — the 09:00 hour
+   did exactly that with `2e49bc1` and `1f3fc73`. It is the same divergence as
+   refusal 2 read backwards, and equally wrong to build on. Export (and commit
+   the state) before running, or adopt the ref's snapshot. The export commit
+   itself touches `brain/state/`, so that path is excluded from the comparison:
+   otherwise every correctly exported hour would look stale.
 """
 from __future__ import annotations
 
@@ -35,6 +43,12 @@ from typing import Any, Dict, List, Optional, Tuple
 STATE_DIR = os.path.join("brain", "state")
 SNAPSHOT = os.path.join(STATE_DIR, "snapshot.json")
 CYCLES = os.path.join(STATE_DIR, "cycles.json")
+
+#: The paths whose commits are code, and the one path inside them that is state.
+#: A commit touching only `brain/state/` *is* the export, so counting it would
+#: make every correctly exported hour look stale by its own export commit.
+CODE_PATHS = ("brain", "vrusha")
+STATE_PATHSPEC = ":(exclude)brain/state"
 
 
 def parse_ts(text: Optional[str]) -> Optional[datetime]:
@@ -89,6 +103,31 @@ def _git_show(repo: str, ref: str, path: str) -> Optional[str]:
     return proc.stdout
 
 
+def _newest_code_commit(repo: str, ref: str) -> Tuple[Optional[str], Optional[datetime]]:
+    """The newest commit on `ref` that changed code, as `(sha, committed_at)`.
+
+    Code means `brain/` or `vrusha/` minus `brain/state/`, because the export
+    writes its snapshot into `brain/state/` and a commit that only moves the
+    state is the export itself, not a change the state has yet to catch up with.
+    A `git log` that fails, or a ref with no such commit, answers `(None, None)`:
+    absent evidence is not evidence of staleness.
+    """
+    try:
+        proc = subprocess.run(
+            ["git", "-C", repo, "log", "-1", "--format=%H %cI", ref, "--",
+             *CODE_PATHS, STATE_PATHSPEC],
+            capture_output=True, text=True, timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None, None
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return None, None
+    parts = proc.stdout.strip().split(None, 1)
+    if len(parts) != 2:
+        return None, None
+    return parts[0], parse_ts(parts[1])
+
+
 def _loads(text: Optional[str]) -> Optional[Dict[str, Any]]:
     if not text:
         return None
@@ -135,6 +174,7 @@ def check(ref: str = "origin/ai-dev", now: Optional[datetime] = None,
     remote_cycles = _newest_cycle(_loads(_git_show(repo, ref, CYCLES)))
     remote_generated = parse_ts((remote_manifest or {}).get("generated_at"))
     local_generated = _local_generated_at(local_dir)
+    code_sha, code_committed = _newest_code_commit(repo, ref)
 
     report: Dict[str, Any] = {
         "status": "go",
@@ -145,6 +185,8 @@ def check(ref: str = "origin/ai-dev", now: Optional[datetime] = None,
         "checked_at": _iso(moment),
         "remote_generated_at": _iso(remote_generated),
         "local_generated_at": _iso(local_generated),
+        "remote_code_at": _iso(code_committed),
+        "remote_code_sha": code_sha,
         "warnings": [],
     }
 
@@ -167,6 +209,19 @@ def check(ref: str = "origin/ai-dev", now: Optional[datetime] = None,
             f"the state on {ref} is newer than this clone "
             f"(remote {_iso(remote_generated)}, local {_iso(local_generated)}); "
             f"pull --rebase before running"
+        )
+        return report
+
+    if code_committed is not None and remote_generated is not None \
+            and code_committed > remote_generated:
+        report["status"] = "refused"
+        report["cycle_no"] = int((remote_cycles or {}).get("cycle_no") or 0) or None
+        report["reason"] = (
+            f"the code on {ref} is newer than its state "
+            f"({(code_sha or '')[:7]} committed {_iso(code_committed)}, snapshot "
+            f"generated_at {_iso(remote_generated)}); an hour committed code and "
+            f"never exported — export the store and commit it, or adopt the ref's "
+            f"snapshot, before running"
         )
         return report
 
