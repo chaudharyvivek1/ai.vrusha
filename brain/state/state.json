@@ -1,23 +1,23 @@
 {
   "schema_version": "1",
   "goal": "A CPU-only AI ecosystem: a small transformer (8M/35M/90M presets) that composes answers from retrieved passages. Facts live in the store, not the weights. Everything runs on 2 cores and 2 GB of RAM with no GPU.",
-  "cycle_no": 5,
+  "cycle_no": 6,
   "last_cycle": {
-    "id": 5,
-    "cycle_no": 5,
-    "agent": "hour-07",
-    "started_at": "2026-12-23T07:38:48Z",
-    "ended_at": "2026-12-23T07:41:23Z",
+    "id": 6,
+    "cycle_no": 6,
+    "agent": "hour-08",
+    "started_at": "2026-12-23T08:40:40Z",
+    "ended_at": "2026-12-23T08:46:29Z",
     "status": "done",
-    "summary": "m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md",
+    "summary": "m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md",
     "deleted_at": null
   },
-  "tasks_open": 9,
-  "tasks_done": 5,
+  "tasks_open": 11,
+  "tasks_done": 6,
   "tasks_failed": 0,
-  "notes": 17,
+  "notes": 23,
   "blobs": 0,
   "addresses": 0,
-  "events": 20,
-  "generated_at": "2026-12-23T07:42:21Z"
+  "events": 23,
+  "generated_at": "2026-12-23T08:46:29Z"
 }

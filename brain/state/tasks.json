@@ -126,14 +126,14 @@
       "spec": "Byte-level BPE, vocab 8192. decode(encode(x)) == x on 100k bytes of held-out text, byte for byte.",
       "level": "L3",
       "parent_slug": null,
-      "state": "pending",
+      "state": "done",
       "priority": 70,
-      "attempts": 0,
+      "attempts": 1,
       "owner": null,
       "lease_until": null,
-      "result": "",
+      "result": "8192 byte-level BPE: indexed trainer (equal merges to the naive reference, asserted), 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] n=16 files, suite 1458/1464",
       "created_at": "2026-12-23T04:09:39Z",
-      "updated_at": "2026-12-23T04:09:39Z",
+      "updated_at": "2026-12-23T08:46:24Z",
       "deleted_at": null
     },
     {
@@ -154,6 +154,23 @@
       "deleted_at": null
     },
     {
+      "id": 17,
+      "slug": "m0-export-escalate-register",
+      "title": "Make 4fb13ca's dead-end register and SCOPE.md visible in the store",
+      "spec": "review-2026-12-23T06-48 returned blocked on 4fb13ca: docs/SCOPE.md and the dead-end register were committed with no cycle, no note and no export, so no store table mentions them; review-07-52 re-checked at 7394e8c and it still holds (`git grep -ilE 'escalat|dead.end|SCOPE' <sha> -- brain/state/` is empty). Done means a brain note that names the escalate verb, the dead-end register and docs/SCOPE.md, the approaches table carrying the dead ends the notes already hold, a cycle, an export, and a test that asserts the note and the approach rows exist. Do not re-commit the files: they are already on the branch; what is missing is the store's knowledge of them.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 66,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T08:40:37Z",
+      "updated_at": "2026-12-23T08:40:37Z",
+      "deleted_at": null
+    },
+    {
       "id": 5,
       "slug": "m3-dataset",
       "title": "Shards plus a seeded held-out split",
@@ -168,6 +185,23 @@
       "result": "",
       "created_at": "2026-12-23T04:09:39Z",
       "updated_at": "2026-12-23T04:09:39Z",
+      "deleted_at": null
+    },
+    {
+      "id": 18,
+      "slug": "m0-mirror-folder-by-parent",
+      "title": "A mirror must resolve its destination folder by parent, not by name",
+      "spec": "VrushaBrain/ has two folders named 03-notes: the real one (1-6gGX6R4FHi-uEMAEZ7tBccNVpi-PPyI) under VrushaBrain, and a duplicate (1GzAdpLaHayz8PJ8w6QUZJzDbokXVK3T1) whose parent is 09-inbox. verify-2026-12-23T07-50.md landed in the duplicate, so it is invisible to a reader listing the real folder. Done means the mirror step resolves each lane folder by (name, parent) and refuses to upload into a folder whose parent is not VrushaBrain, with a test that builds the two-folder shape in a fake and asserts the upload target. Deleting or merging the duplicate is a separate, later, human decision: those folders are append-only.",
+      "level": "L3",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 54,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T08:40:37Z",
+      "updated_at": "2026-12-23T08:40:37Z",
       "deleted_at": null
     },
     {
@@ -271,14 +305,31 @@
       "created_at": "2026-12-23T07:42:20Z",
       "updated_at": "2026-12-23T07:42:20Z",
       "deleted_at": null
+    },
+    {
+      "id": 19,
+      "slug": "m0-summary-note-count",
+      "title": "A cycle summary must separate notes from reader-derived notes",
+      "spec": "review-2026-12-23T07-52 found cycle 4's message said '5 reader notes' where the export held 5 notes of which 3 digested reader files. Nothing was lost; the label misleads the next hour's plan, which quotes it. Done means `brain cycle end --summary` either rejects the phrase 'N reader notes' or the export records reader_note_count separately from note_count, pinned by a test. Cheap; do it only when a higher task is not waiting.",
+      "level": "L4",
+      "parent_slug": null,
+      "state": "pending",
+      "priority": 22,
+      "attempts": 0,
+      "owner": null,
+      "lease_until": null,
+      "result": "",
+      "created_at": "2026-12-23T08:40:37Z",
+      "updated_at": "2026-12-23T08:40:37Z",
+      "deleted_at": null
     }
   ],
   "counts": {
-    "pending": 9,
+    "pending": 11,
     "active": 0,
-    "done": 5,
+    "done": 6,
     "failed": 0,
     "blocked": 2,
-    "total": 16
+    "total": 19
   }
 }

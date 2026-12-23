@@ -1,6 +1,16 @@
 {
   "cycles": [
     {
+      "id": 6,
+      "cycle_no": 6,
+      "agent": "hour-08",
+      "started_at": "2026-12-23T08:40:40Z",
+      "ended_at": "2026-12-23T08:46:29Z",
+      "status": "done",
+      "summary": "m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md",
+      "deleted_at": null
+    },
+    {
       "id": 5,
       "cycle_no": 5,
       "agent": "hour-07",

@@ -159,6 +159,30 @@
       "kind": "progress",
       "subject": "cycle-5",
       "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m0-export-drop-guard: an export that would shrink a table now refuses with a per-table delta before writing, 8 new tests, 1449 of 1455 green; three lane notes recorded, the cron task blocked out of the queue head, plan 07-31 committed as current.md\"}"
+    },
+    {
+      "id": 21,
+      "cycle_no": 6,
+      "ts": "2026-12-23T08:40:40Z",
+      "kind": "progress",
+      "subject": "cycle-6",
+      "body": "{\"agent\": \"hour-08\", \"event\": \"begin\"}"
+    },
+    {
+      "id": 22,
+      "cycle_no": null,
+      "ts": "2026-12-23T08:46:24Z",
+      "kind": "progress",
+      "subject": "m2-tokenizer",
+      "body": "{\"status\": \"done\", \"summary\": \"8192 byte-level BPE: indexed trainer (equal merges to the naive reference, asserted), 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] n=16 files, suite 1458/1464\"}"
+    },
+    {
+      "id": 23,
+      "cycle_no": 6,
+      "ts": "2026-12-23T08:46:29Z",
+      "kind": "progress",
+      "subject": "cycle-6",
+      "body": "{\"event\": \"end\", \"status\": \"done\", \"summary\": \"m2-tokenizer: an indexed BPE trainer replaces the per-merge full recount, merges asserted equal to the naive reference, 8192 vocab trained in 49.8 s, 100,785 held-out bytes round-trip byte for byte, fertility 2.77 [2.45, 3.08] over n=16 files, suite 1458 of 1464 (Wilson [99.11%, 99.81%]); 5 reader notes ingested, 3 tasks queued, plan 08-26 committed as current.md\"}"
     }
   ]
 }
