@@ -19,23 +19,62 @@ to observe a live hour, and start asking them to observe a finished one.
 
 ---
 
-## 1. The two pens
+## 1. The three pens
 
 Everything below follows from one sentence:
 
-> **The builder owns the branch and the store. The master owns the schedule.
-> Nobody else writes anything that can collide.**
+> **The builder owns `ai-dev`. The fixer owns `ai-fix` and may only reach `ai-dev`
+> through a pull request. The master owns the schedule. Nobody writes a resource
+> they do not own.**
 
 | resource | pen | everyone else |
 |---|---|---|
 | branch `ai-dev`, `brain.db`, `01-handoff/`, `02-cycles/`, `04-state/`, `06-metrics/` | **builder** | read only |
-| the five cron jobs and their prompts | **master** | read only |
+| branch `ai-fix` and the pull requests out of it | **fixer** | read only |
+| the nine cron jobs and their prompts | **master** | read only |
 | `05-db/` and the daily digest | **consolidator** | read only |
 | one new file in `03-notes/`, named for the lane | each lane | — |
 
-Two pens, and they never touch the same resource. That is the whole safety
+Three pens, and they never touch the same resource. That is the whole safety
 argument, and it is checkable: a lane that breaks it has written to something it
 does not own.
+
+**Why the fixer is a separate branch and not a second writer on `ai-dev`.** Two
+agents committing to one branch produce a rebase, and a rebase during a training run
+eats an hour. A branch plus a pull request turns that collision into a queue: the
+fixer works in isolation, and `ai-dev` only changes when the merge gate passes.
+
+---
+
+## 1b. The branches, and the merge gate
+
+| branch | who writes it | what it is for |
+|---|---|---|
+| `main` | **nobody in the loop** | the released history. Never committed to, never force-pushed. |
+| `ai-dev` | **builder only** | integration. Everything lands here, one task an hour. |
+| `ai-fix` | **fixer only** | the audit queue. Reaches `ai-dev` by PR, never by push. |
+| `review/<topic>` | any lane, via `gh` | a throwaway branch to open a PR for a human to read. Deleted after merge. |
+
+The loop may create a branch whenever a change is too risky to land directly, or
+whenever a person needs to read a diff before it lands. That is a normal `git`
+operation and needs no permission beyond what the loop already has.
+
+### The merge gate — four conditions, all required
+
+A pull request from `ai-fix` is merged into `ai-dev` **only** when:
+
+1. **the suite is green on the merge result**, not on either side of it
+2. **the reviewer's verdict on that PR is `clean`** — a `minor` or `blocked` stays open
+3. **it rebases onto `ai-dev` with no conflict**
+4. **it touches nothing outside the fix it claims** — same one-concern rule as a commit
+
+**Who merges.** The builder, at STEP 3c. It is the pen on `ai-dev`, so it is the
+only lane allowed to change it — including by merging. The fixer may open, update
+and close its own pull requests; it may never merge one.
+
+**If a PR fails the gate**, the builder writes one line on the PR saying which of
+the four conditions failed, and moves on. A stale PR is not an emergency: the fix is
+still on `ai-fix`, still tested, still there next hour.
 
 ---
 
@@ -52,6 +91,7 @@ does not own.
 | **auditor** | `:20` every 5 h | one new Drive note | every commit in the window, and where it broke |
 | **triage** | `:40` every 5 h | one new Drive note | pending, blocked, database, Drive, the agent, the schedule |
 | **planner** | `23:30` daily | one new Drive note | should any of this exist at all |
+| **fixer** | `:30` hourly | **`ai-fix` and its pull requests** | work the audit queue, one fix an hour, land it by PR |
 
 ### The three tiers, and why a question has a frequency
 
@@ -322,6 +362,32 @@ its own exam.
 
 It never writes `01-handoff/` or `04-state/` — those are the builder's views.
 
+### fixer — `:30` hourly
+
+The second builder, and the answer to "audits that also fix". It works the queue the
+auditor and triage produce, on its own branch, and reaches `ai-dev` only through a
+pull request.
+
+```bash
+git fetch origin && git checkout -B ai-fix origin/ai-fix   # or create it from ai-dev
+python -m brain import --dir brain/state && python -m brain handoff
+```
+
+It takes **one** fix an hour, from the top of this order:
+
+1. the `fix first` line of the newest `audit-` note
+2. the newest `triage-` note's `fix first`
+3. the highest-priority task in the queue that is a fix rather than a feature
+
+Then: fix it, run the whole suite, commit one concern, push to `ai-fix`, and open or
+update a pull request into `ai-dev` with `gh pr create --fill`. If a PR already
+exists from `ai-fix`, update it rather than opening a second one.
+
+**It never merges.** Merging is the builder's, because the builder holds the pen on
+`ai-dev`. It also never rebases onto `ai-dev` destructively: if the branch will not
+rebase cleanly, it closes the PR with the reason and starts a fresh `ai-fix` from
+`ai-dev` next hour.
+
 ### auditor — `:20` every five hours
 
 The five-hour window, commit by commit. This is the only lane that is allowed to
@@ -397,6 +463,8 @@ It reports in `03-notes/deep-<date>.md`:
 | **master: delete, pause, create or reschedule a lane** | the six and their slots are fixed |
 | **master: cancel or fail a task** | work in flight belongs to the builder and the queue |
 | **auditor / triage / planner: commit, push, or fix anything** | they are readers. They name the fix and its reproducing command; the builder applies it. A lane that fixes is a lane that can break the thing it was auditing. |
+| **fixer: merge its own pull request, or push to `ai-dev`** | the builder holds the pen on `ai-dev`. A fixer that can merge is a second writer with a slower clock. |
+| **fixer: rebase `ai-dev` into `ai-fix` destructively, or force-push** | a force-push destroys the only record of what was tried |
 
 ---
 
@@ -413,9 +481,11 @@ It reports in `03-notes/deep-<date>.md`:
 | auditor | 5 | up to 5 audit notes |
 | triage | 5 | up to 5 triage notes |
 | planner | 1 | 1 deep note |
+| fixer | 24 | up to 24 commits on `ai-fix`, 1 open PR |
 
-**132 runs a day, 25 of which change the project.** The readers defer instead of
-writing when there is nothing new, so the real note count is lower than the cap.
+**156 runs a day, 49 of which write something** — 24 to `ai-dev`, 24 to `ai-fix`, one
+to `05-db/`. The readers defer instead of writing when there is nothing new, so the
+real note count is lower than the cap.
 
 The audit tiers add 11 runs a day and they are the cheapest runs in the system per
 finding: a bisect across five hours costs minutes and finds the commit that broke

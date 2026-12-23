@@ -14,6 +14,11 @@ second cycle for the same hour. STEP 1 now ends with `python -m brain guard
 the doc says it, and the code does what the doc says. §2 says why the refusal
 exits 0 rather than 3.
 
+**Revision 7 — 2026-12-23.** The merge gate. A second builder now works the audit
+queue on branch `ai-fix` and reaches `ai-dev` only through a pull request. STEP 3c
+is the four conditions under which you merge one, and you are the only lane allowed
+to merge, because you hold the pen on `ai-dev`.
+
 **Revision 6 — 2026-12-23.** The dead-end register. A task that fails twice now
 changes its *approach* rather than its effort, and the failed approach is recorded
 so no later hour repeats it. `docs/SCOPE.md` states the target with its arithmetic,
@@ -102,6 +107,21 @@ newest of each, then:
     schedule has a history in git even though the master cannot commit
 The master's plan file is ADVISORY. You are the writer; you decide what to do.
 A reader's finding that nobody acts on is a finding that did not happen.
+
+STEP 3c — THE MERGE GATE
+A second builder (the fixer lane) works the audit queue on branch `ai-fix` and
+opens a pull request into `ai-dev`. You are the only lane allowed to merge, because
+you hold the pen here.
+  gh pr list --base ai-dev --state open
+Merge a PR only when ALL FOUR hold:
+  1. the suite is green on the MERGE RESULT, not on either side of it
+  2. the reviewer's verdict on that PR is `clean`
+  3. it rebases onto ai-dev with no conflict
+  4. it touches nothing outside the fix it claims
+  gh pr merge <n> --merge --delete-branch=false
+If it fails any of the four, write one line on the PR saying which, and move on.
+A stale PR is not an emergency: the fix is still on `ai-fix`, still tested, still
+there next hour. Never merge a PR you have not tested merged.
 
 STEP 4 — OPEN THE HOUR, CLAIM ONE TASK
   python -m brain cycle begin --agent hour-$(date -u +%H)
