@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The vector index · Vrusha</title>
+<meta name="description" content="A self-hosted retrieval engine: a five-stage pipeline that also reads office documents, extracts a graph from prose, runs agents over a blackboard, and measures itself against outside benchmarks." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="ann">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Vrusha</a>
+  <span class="tagline">Harvest the web, file it under numeric addresses, train a small model on it.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/ai.vrusha" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Vrusha</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="address.html" data-slug="address">The address</a></li><li><a href="agents.html" data-slug="agents">The agent fabric: four levels, sixty-four workers, one blackboard</a></li><li><a href="ann.html" data-slug="ann">The vector index</a></li><li><a href="answer-selection.html" data-slug="answer-selection">Which sentence gets quoted, and why</a></li><li><a href="architecture-week1.html" data-slug="architecture-week1">The week — architecture for 168 unattended hours</a></li><li><a href="architecture.html" data-slug="architecture">Architecture</a></li><li><a href="audit-2.html" data-slug="audit-2">Second audit: the whole package, before the next plan</a></li><li><a href="backends.html" data-slug="backends">Two engines, one store</a></li><li><a href="benchmark-catalogue.html" data-slug="benchmark-catalogue">The benchmark landscape, and which of it this project can use</a></li><li><a href="benchmark-ledger.html" data-slug="benchmark-ledger">The benchmark ledger — every change, and what it did</a></li><li><a href="benchmarks-2.html" data-slug="benchmarks-2">Benchmarks</a></li><li><a href="board.html" data-slug="board">The blackboard</a></li><li><a href="brain.html" data-slug="brain">The brain: durable state for an agent that forgets every hour</a></li><li><a href="decision.html" data-slug="decision">The decision — what to do about the answer layer</a></li><li><a href="drive-sync.html" data-slug="drive-sync">The Drive folder — what it holds, and how to keep it current</a></li><li><a href="drive.html" data-slug="drive">The Drive contract — one folder, nine rooms, nothing that can drift</a></li><li><a href="evaluate.html" data-slug="evaluate">Evaluation: the numbers that make other claims checkable</a></li><li><a href="extract.html" data-slug="extract">From raw pages to related records</a></li><li><a href="lanes.html" data-slug="lanes">The lanes — nine schedules, three tiers, two pens</a></li><li><a href="master-plan-v6.html" data-slug="master-plan-v6">MASTER-PLAN-V6 — the ecosystem, built one hour at a time</a></li><li><a href="master-plan.html" data-slug="master-plan">Master plan: where this project goes next</a></li><li><a href="master-prompt.html" data-slug="master-prompt">The master prompt — one hour, one task, nothing lost</a></li><li><a href="math.html" data-slug="math">Formulae, as formulae</a></li><li><a href="model.html" data-slug="model">The model</a></li><li><a href="operations.html" data-slug="operations">Operations</a></li><li><a href="passes.html" data-slug="passes">The passes</a></li><li><a href="plan-v3.html" data-slug="plan-v3">Plan V3: the review, the repo, and a deeper plan than either</a></li><li><a href="plan-v4.html" data-slug="plan-v4">Plan V4 — from "we built it" to "we can prove it"</a></li><li><a href="plan-v5.html" data-slug="plan-v5">PLAN-V5 — the state, and what comes next</a></li><li><a href="plan-v7.html" data-slug="plan-v7">PLAN-V7 — the evidence reorders the work</a></li><li><a href="program.html" data-slug="program">The program, in parts</a></li><li><a href="readme.html" data-slug="readme">The documentation, indexed</a></li><li><a href="research.html" data-slug="research">Research: a question, an answer, and every source that made it</a></li><li><a href="review-schedule.html" data-slug="review-schedule">The review schedule — file by file, in order</a></li><li><a href="rules.html" data-slug="rules">The ten levels</a></li><li><a href="scope.html" data-slug="scope">Scope — what this can win at, and what it cannot</a></li><li><a href="serve.html" data-slug="serve">The JSON API</a></li><li><a href="survey.html" data-slug="survey">The AI repo survey</a></li><li><a href="tools.html" data-slug="tools">Tools: dubforge, forge3d, cutforge</a></li></ul>
+</div>
+<div class="group" data-group="audit">
+  <p class="group-title">audit</p>
+  <ul><li><a href="audit-phase-1-audit.html" data-slug="audit-phase-1-audit">Vrusha AI — Phase 1 Baseline Audit</a></li><li><a href="audit-remediation-log.html" data-slug="audit-remediation-log">Remediation log</a></li></ul>
+</div>
+<div class="group" data-group="benchmarks">
+  <p class="group-title">benchmarks</p>
+  <ul><li><a href="benchmarks-01-blackboard.html" data-slug="benchmarks-01-blackboard">The blackboard</a></li><li><a href="benchmarks-02-claims.html" data-slug="benchmarks-02-claims">Claims and leases</a></li><li><a href="benchmarks-03-registry.html" data-slug="benchmarks-03-registry">The 64-slot registry</a></li><li><a href="benchmarks-04-address.html" data-slug="benchmarks-04-address">The address ranking</a></li><li><a href="benchmarks-05-rerank.html" data-slug="benchmarks-05-rerank">The reranker</a></li><li><a href="benchmarks-06-retrieval.html" data-slug="benchmarks-06-retrieval">Retrieval, end to end</a></li><li><a href="benchmarks-07-ingest.html" data-slug="benchmarks-07-ingest">Ingestion</a></li><li><a href="benchmarks-08-extract.html" data-slug="benchmarks-08-extract">Extraction</a></li><li><a href="benchmarks-09-serve.html" data-slug="benchmarks-09-serve">The JSON API</a></li><li><a href="benchmarks-10-index-delta.html" data-slug="benchmarks-10-index-delta">Delta indexing</a></li><li><a href="benchmarks-11-snapshot.html" data-slug="benchmarks-11-snapshot">Snapshots</a></li><li><a href="benchmarks-12-entities.html" data-slug="benchmarks-12-entities">Entities from prose</a></li><li><a href="benchmarks-13-edges.html" data-slug="benchmarks-13-edges">Relations with evidence</a></li><li><a href="benchmarks-14-communities.html" data-slug="benchmarks-14-communities">Communities</a></li><li><a href="benchmarks-15-paths.html" data-slug="benchmarks-15-paths">Multi-hop paths</a></li><li><a href="benchmarks-16-graphboost.html" data-slug="benchmarks-16-graphboost">The bounded graph boost</a></li><li><a href="benchmarks-17-compaction.html" data-slug="benchmarks-17-compaction">Compaction</a></li><li><a href="benchmarks-18-anticipate.html" data-slug="benchmarks-18-anticipate">Anticipation</a></li><li><a href="benchmarks-19-orchestrator.html" data-slug="benchmarks-19-orchestrator">The orchestration loop</a></li><li><a href="benchmarks-20-pool.html" data-slug="benchmarks-20-pool">The worker pool</a></li><li><a href="benchmarks-21-remote.html" data-slug="benchmarks-21-remote">Remote agents</a></li><li><a href="benchmarks-22-remote-loop.html" data-slug="benchmarks-22-remote-loop">The loop over HTTP</a></li><li><a href="benchmarks-23-compare.html" data-slug="benchmarks-23-compare">Four levels against one agent</a></li><li><a href="benchmarks-24-render.html" data-slug="benchmarks-24-render">Shell detection</a></li><li><a href="benchmarks-25-ocr.html" data-slug="benchmarks-25-ocr">Identifying an image</a></li><li><a href="benchmarks-26-beir.html" data-slug="benchmarks-26-beir">BEIR sets</a></li><li><a href="benchmarks-27-safety.html" data-slug="benchmarks-27-safety">Scanning for instructions</a></li><li><a href="benchmarks-28-fuzz.html" data-slug="benchmarks-28-fuzz">Fuzzing the parsers</a></li><li><a href="benchmarks-29-graph-real.html" data-slug="benchmarks-29-graph-real">The graph on a real corpus</a></li><li><a href="benchmarks-30-multistep.html" data-slug="benchmarks-30-multistep">A multi-step goal</a></li><li><a href="benchmarks-31-evidence.html" data-slug="benchmarks-31-evidence">Merging findings</a></li><li><a href="benchmarks-32-retrieval-rerun.html" data-slug="benchmarks-32-retrieval-rerun">Retrieval, re-run on one machine</a></li><li><a href="benchmarks-33-docx.html" data-slug="benchmarks-33-docx">Reading and writing a .docx</a></li><li><a href="benchmarks-34-xlsx.html" data-slug="benchmarks-34-xlsx">Reading and writing a .xlsx</a></li><li><a href="benchmarks-35-pptx.html" data-slug="benchmarks-35-pptx">Building a deck</a></li><li><a href="benchmarks-36-pdf.html" data-slug="benchmarks-36-pdf">Writing a PDF</a></li><li><a href="benchmarks-37-pdf-form.html" data-slug="benchmarks-37-pdf-form">A fillable PDF form</a></li><li><a href="benchmarks-38-scan.html" data-slug="benchmarks-38-scan">Finding scanned pages</a></li><li><a href="benchmarks-39-formula.html" data-slug="benchmarks-39-formula">Parsing formulas</a></li><li><a href="benchmarks-40-redact.html" data-slug="benchmarks-40-redact">Redaction</a></li><li><a href="benchmarks-41-media.html" data-slug="benchmarks-41-media">Storing images as chunks</a></li><li><a href="benchmarks-42-beir-scifact.html" data-slug="benchmarks-42-beir-scifact">scifact, a real BEIR set</a></li><li><a href="benchmarks-43-embedders.html" data-slug="benchmarks-43-embedders">Two embedders, side by side</a></li><li><a href="benchmarks-44-docvqa.html" data-slug="benchmarks-44-docvqa">A fact inside a generated document</a></li><li><a href="benchmarks-45-safety-eval.html" data-slug="benchmarks-45-safety-eval">The safety scanner, measured</a></li><li><a href="benchmarks-46-heldout.html" data-slug="benchmarks-46-heldout">Held-out attacks</a></li><li><a href="benchmarks-47-planted.html" data-slug="benchmarks-47-planted">Planted facts through compaction</a></li><li><a href="benchmarks-48-names.html" data-slug="benchmarks-48-names">Who the extractor finds, by name shape</a></li><li><a href="benchmarks-49-baseline.html" data-slug="benchmarks-49-baseline">Vector retrieval against SQLite FTS5 + BM25</a></li><li><a href="benchmarks-51-news-corpus.html" data-slug="benchmarks-51-news-corpus">A third genre: news</a></li><li><a href="benchmarks-52-answers.html" data-slug="benchmarks-52-answers">What ask says</a></li><li><a href="benchmarks-53-answer-facts.html" data-slug="benchmarks-53-answer-facts">The answer, against a fact it must contain</a></li><li><a href="benchmarks-54-identifier-set.html" data-slug="benchmarks-54-identifier-set">A 400-item set, and the first significant result</a></li><li><a href="benchmarks-55-prose-facts.html" data-slug="benchmarks-55-prose-facts">The prose signal, and why it cannot rank</a></li><li><a href="benchmarks-56-density.html" data-slug="benchmarks-56-density">Signal density, measured before building</a></li><li><a href="benchmarks.html" data-slug="benchmarks">Benchmark reports</a></li></ul>
+</div>
+<div class="group" data-group="schedule">
+  <p class="group-title">schedule</p>
+  <ul><li><a href="schedule-current.html" data-slug="schedule-current">plan — 2026-12-23T14-26Z</a></li></ul>
+</div>
+<div class="group" data-group="training">
+  <p class="group-title">training</p>
+  <ul><li><a href="training-datasets.html" data-slug="training-datasets">The corpora — every dataset in this repository</a></li><li><a href="training-measurements.html" data-slug="training-measurements">Every measurement, with its interval and its source</a></li><li><a href="training-plan-scale.html" data-slug="training-plan-scale">PLAN-SCALE — making it bigger without breaking it</a></li><li><a href="training-plan-test.html" data-slug="training-plan-test">PLAN-TEST — how to test and benchmark a model here</a></li><li><a href="training-plan-train.html" data-slug="training-plan-train">PLAN-TRAIN — how to train a model on this</a></li><li><a href="training.html" data-slug="training">Training data — everything a model run needs, in one folder</a></li><li><a href="training-training-results.html" data-slug="training-training-results">The training record — seven stages, four findings, one next step</a></li></ul>
+</div>
+<div class="group" data-group="work">
+  <p class="group-title">work</p>
+  <ul><li><a href="work-ampersand-segmentation.html" data-slug="work-ampersand-segmentation">&amp; segmentation — a name, or two companies</a></li><li><a href="work-bug-hunt-wave122.html" data-slug="work-bug-hunt-wave122">The bug hunt — 426 lint findings, and the one that mattered</a></li><li><a href="work-ci-extras.html" data-slug="work-ci-extras">Two CI workflows, and why the pair is the check</a></li><li><a href="work-conflict-detection.html" data-slug="work-conflict-detection">Conflict detection — reporting, not resolving</a></li><li><a href="work-ddg-blocked.html" data-slug="work-ddg-blocked">"No results" and "blocked" are different failures</a></li><li><a href="work-docs-index.html" data-slug="work-docs-index">The documentation index, generated</a></li><li><a href="work-evidence-aggregator.html" data-slug="work-evidence-aggregator">A cross-stage evidence aggregator</a></li><li><a href="work-formula-sheet-qualifier.html" data-slug="work-formula-sheet-qualifier">The sheet qualifier on a range</a></li><li><a href="work-formula-structured.html" data-slug="work-formula-structured">Structured table references</a></li><li><a href="work-gap-1-not-a-gap.html" data-slug="work-gap-1-not-a-gap">Gap 1 was not a gap</a></li><li><a href="work-hybrid-measured.html" data-slug="work-hybrid-measured">The hybrid, measured — and it does not pay</a></li><li><a href="work-ingest-floor.html" data-slug="work-ingest-floor">The 120-word floor — harvest keeps it, an explicit ingest does not</a></li><li><a href="work-languages-and-drive-export.html" data-slug="work-languages-and-drive-export">Seven more languages, a user profile directory, and the Drive export</a></li><li><a href="work-multistep-second-corpus.html" data-slug="work-multistep-second-corpus">Does the orchestration win generalise?</a></li><li><a href="work-name-fix-ampersand.html" data-slug="work-name-fix-ampersand">The &amp; fix — 0.763 → 0.895 exact</a></li><li><a href="work-new-profiles-validated.html" data-slug="work-new-profiles-validated">The seven new profiles, validated against a sentence each</a></li><li><a href="work-option-1-real-corpus.html" data-slug="work-option-1-real-corpus">Option 1 — a corpus that is not documentation</a></li><li><a href="work-option-1b-resolution-wired.html" data-slug="work-option-1b-resolution-wired">Option 1b — resolution wired into the graph</a></li><li><a href="work-option-1c-bare-suffix.html" data-slug="work-option-1c-bare-suffix">Option 1c — a bare corporate suffix is not a name</a></li><li><a href="work-option-2-graph-boost.html" data-slug="work-option-2-graph-boost">Option 2 — the graph boost, on a corpus that has a graph</a></li><li><a href="work-option-2b-denser-graph.html" data-slug="work-option-2b-denser-graph">Option 2b — a denser graph, and the boost still does nothing</a></li><li><a href="work-option-3-multistep.html" data-slug="work-option-3-multistep">Option 3 — a multi-step goal, and the bug it uncovered</a></li><li><a href="work-option-3b-dependency-graph.html" data-slug="work-option-3b-dependency-graph">Option 3b — the second shape: a dependency graph</a></li><li><a href="work-option-3c-graph-on-real-goal.html" data-slug="work-option-3c-graph-on-real-goal">Option 3c — the graph on the real goal</a></li><li><a href="work-optional-deps-check.html" data-slug="work-optional-deps-check">A static check for optional dependencies</a></li><li><a href="work-part-01-metrics.html" data-slug="work-part-01-metrics">Part 1 — the metrics</a></li><li><a href="work-part-02-eval-set.html" data-slug="work-part-02-eval-set">Part 2 (and 3) — the 40-question set, and the loader that refuses a bad one</a></li><li><a href="work-part-04-cost.html" data-slug="work-part-04-cost">Part 4 — cost accounting</a></li><li><a href="work-part-06-docx.html" data-slug="work-part-06-docx">Part 6 — .docx read and write</a></li><li><a href="work-part-07-xlsx.html" data-slug="work-part-07-xlsx">Part 7 — .xlsx read and write</a></li><li><a href="work-part-08-pptx.html" data-slug="work-part-08-pptx">Part 8 — .pptx build</a></li><li><a href="work-part-09-pdf.html" data-slug="work-part-09-pdf">Part 9 — PDF generation</a></li><li><a href="work-part-10-pdf-form.html" data-slug="work-part-10-pdf-form">Part 10 — PDF form fill</a></li><li><a href="work-part-11-ocr.html" data-slug="work-part-11-ocr">Part 11 — OCR on a scanned page</a></li><li><a href="work-part-12-formula.html" data-slug="work-part-12-formula">Part 12 — spreadsheet formulas as data</a></li><li><a href="work-part-13-redact.html" data-slug="work-part-13-redact">Part 13 — redaction, and Phase 1 closed</a></li><li><a href="work-part-14-rerank-seam.html" data-slug="work-part-14-rerank-seam">Part 14 — the reranker seam</a></li><li><a href="work-part-15-lexical-rerank.html" data-slug="work-part-15-lexical-rerank">Part 15 (and 17) — the lexical reranker, and the decision</a></li><li><a href="work-part-16-cross-encoder.html" data-slug="work-part-16-cross-encoder">Part 16 — the optional cross-encoder, and the honest verdict</a></li><li><a href="work-part-18-delta-index.html" data-slug="work-part-18-delta-index">Part 18 — delta segments: an append must not rewrite the index</a></li><li><a href="work-part-19-upsert-delete.html" data-slug="work-part-19-upsert-delete">Part 19 — upsert and delete: the newest mention wins</a></li><li><a href="work-part-20-compaction.html" data-slug="work-part-20-compaction">Part 20 — compaction, and a lock that can be broken</a></li><li><a href="work-part-21-snapshots.html" data-slug="work-part-21-snapshots">Part 21 — versioned snapshots, and Phase 3 closed</a></li><li><a href="work-part-22-prose-entities.html" data-slug="work-part-22-prose-entities">Part 22 — entities from prose</a></li><li><a href="work-part-23-relations.html" data-slug="work-part-23-relations">Part 23 — relations with evidence</a></li><li><a href="work-part-24-communities.html" data-slug="work-part-24-communities">Part 24 — communities by label propagation</a></li><li><a href="work-part-25-paths.html" data-slug="work-part-25-paths">Part 25 — multi-hop paths</a></li><li><a href="work-part-26-graphboost.html" data-slug="work-part-26-graphboost">Part 26 — bounded graph ranking, and Phase 4 closed</a></li><li><a href="work-part-27-compaction.html" data-slug="work-part-27-compaction">Parts 27–28 — compaction, and a summary you can check</a></li><li><a href="work-part-29-offload.html" data-slug="work-part-29-offload">Part 29 — offload</a></li><li><a href="work-part-30-anticipate.html" data-slug="work-part-30-anticipate">Part 30 — anticipation, and Phase 5 closed</a></li><li><a href="work-part-31-orchestrator.html" data-slug="work-part-31-orchestrator">Part 31 — the orchestration loop</a></li><li><a href="work-part-32-pool.html" data-slug="work-part-32-pool">Part 32 — the bounded worker pool</a></li><li><a href="work-part-33-remote.html" data-slug="work-part-33-remote">Part 33 — remote agents, and the bug that stopped it</a></li><li><a href="work-part-33-run-view.html" data-slug="work-part-33-run-view">Part 33 — GET /run/&lt;id&gt;, the tree and the critical path</a></li><li><a href="work-part-34-remote-loop.html" data-slug="work-part-34-remote-loop">Part 34 — the loop over HTTP</a></li><li><a href="work-part-35-compare.html" data-slug="work-part-35-compare">Part 35 — four levels against one agent, and Phase 6 closed</a></li><li><a href="work-part-36-render.html" data-slug="work-part-36-render">Part 36 — JavaScript-rendered pages</a></li><li><a href="work-part-37-media.html" data-slug="work-part-37-media">Part 37 — an image as a chunk with a caption and a source</a></li><li><a href="work-part-37-ocr.html" data-slug="work-part-37-ocr">Part 37 — images: metadata measured, text a seam</a></li><li><a href="work-part-38-beir.html" data-slug="work-part-38-beir">Part 38 — external datasets, and Phase 7 closed</a></li><li><a href="work-part-39-closed.html" data-slug="work-part-39-closed">Part 39, closed — 10,000 mutated inputs</a></li><li><a href="work-part-39-safety.html" data-slug="work-part-39-safety">Part 39 — the injection surface</a></li><li><a href="work-part-40-fuzz.html" data-slug="work-part-40-fuzz">Part 40 — fuzzing, and the programme closed</a></li><li><a href="work-pptx-foreign-writer.html" data-slug="work-pptx-foreign-writer">The .pptx reader against a foreign writer</a></li><li><a href="work-pptx-reader.html" data-slug="work-pptx-reader">A .pptx reader — the writer shipped without one</a></li><li><a href="work-readme-refresh.html" data-slug="work-readme-refresh">The README, refreshed — and guarded</a></li><li><a href="work.html" data-slug="work">The work log</a></li><li><a href="work-refactor-one-loop.html" data-slug="work-refactor-one-loop">Refactor — one loop instead of two</a></li><li><a href="work-remote-folded.html" data-slug="work-remote-folded">runremote folded into the shared loop</a></li><li><a href="work-remote-registry-test.html" data-slug="work-remote-registry-test">A test for the deliberate no-op</a></li><li><a href="work-rerank-measured.html" data-slug="work-rerank-measured">The rerankers, measured against no reranker</a></li><li><a href="work-second-corpus-arxiv.html" data-slug="work-second-corpus-arxiv">A corpus that is not Wikipedia</a></li><li><a href="work-stage2-pairs.html" data-slug="work-stage2-pairs">Stage 2 — the training pairs, and the ceiling that decides whether they are worth it</a></li><li><a href="work-stage3-trained-reranker.html" data-slug="work-stage3-trained-reranker">Stage 3 — a trained reranker, and the weights that explain the null</a></li><li><a href="work-stage3b-leakage.html" data-slug="work-stage3b-leakage">Stage 3b — the leakage I nearly shipped, and the feature that beat the model</a></li><li><a href="work-stage4-gates.html" data-slug="work-stage4-gates">Stage 4 — the five gates, and the candidate they reject</a></li><li><a href="work-stage5-tiebreak.html" data-slug="work-stage5-tiebreak">Stage 5 — the tiebreak, and the conclusion it forces</a></li><li><a href="work-stage6-confidence.html" data-slug="work-stage6-confidence">Stage 6 — where the errors live, and why gating cannot find them</a></li><li><a href="work-technical-predicates.html" data-slug="work-technical-predicates">A predicate set for technical prose</a></li><li><a href="work-third-corpus-news.html" data-slug="work-third-corpus-news">A third corpus: news, and the limit it found</a></li><li><a href="work-tokenizer-stage1.html" data-slug="work-tokenizer-stage1">Stage 1 — the tokenizer, and the silent fallback that blocked it</a></li><li><a href="work-v3-audit.html" data-slug="work-v3-audit">V3, audited before V4 starts</a></li><li><a href="work-v4-part-41-beir.html" data-slug="work-v4-part-41-beir">V4 Part 41 — BEIR on a real dataset</a></li><li><a href="work-v4-part-42-embedders.html" data-slug="work-v4-part-42-embedders">V4 Part 42 — the embedder comparison</a></li><li><a href="work-v4-part-43-docvqa.html" data-slug="work-v4-part-43-docvqa">V4 Part 43 — DocVQA-shaped: a fact inside a document this project wrote</a></li><li><a href="work-v4-part-44-safety-eval.html" data-slug="work-v4-part-44-safety-eval">V4 Part 44 — the safety scanner, measured</a></li><li><a href="work-v4-part-44b-mention.html" data-slug="work-v4-part-44b-mention">Widening the mention rule — 0.20 → 0.00 false positives</a></li><li><a href="work-v4-part-44c-misses.html" data-slug="work-v4-part-44c-misses">The eight misses — 0.60 → 1.00 recall</a></li><li><a href="work-v4-part-45-heldout.html" data-slug="work-v4-part-45-heldout">V4 Part 45 — held-out attacks, and the number that reframes wave 103</a></li><li><a href="work-v4-part-45b-normalise.html" data-slug="work-v4-part-45b-normalise">Normalising before matching — encoding 1/4 → 4/4</a></li><li><a href="work-v4-part-46-planted.html" data-slug="work-v4-part-46-planted">V4 Part 46 — planted facts, and a verifier that earns its name</a></li><li><a href="work-v4-part-47-bias.html" data-slug="work-v4-part-47-bias">V4 Part 47 — who the extractor finds, by name shape</a></li><li><a href="work-v4-part-48-baseline.html" data-slug="work-v4-part-48-baseline">V4 Part 48 — the baseline table, and V4 closed</a></li><li><a href="work-v4-part-49-answers.html" data-slug="work-v4-part-49-answers">V4 Part 49 — what ask says, measured for the first time</a></li><li><a href="work-v4-part-50-selection.html" data-slug="work-v4-part-50-selection">V4 Part 50 — where the answer is lost</a></li><li><a href="work-v4-part-51-semantic.html" data-slug="work-v4-part-51-semantic">V4 Part 51 — semantic selection, measured, and it does not help</a></li><li><a href="work-v4-part-52-window.html" data-slug="work-v4-part-52-window">V4 Part 52 — the unit, not the scorer</a></li><li><a href="work-v4-part-53-noise.html" data-slug="work-v4-part-53-noise">V4 Part 53 — the benchmark could not see the differences it was measuring</a></li><li><a href="work-v4-part-54-paired.html" data-slug="work-v4-part-54-paired">V4 Part 54 — the paired test, and what it settles</a></li><li><a href="work-v4-part-55-facts.html" data-slug="work-v4-part-55-facts">V4 Part 55 — a checkable answer set, and the 9 items that were wrong</a></li><li><a href="work-v4-part-56-identifier.html" data-slug="work-v4-part-56-identifier">V4 Part 56 — preferring the identifier, and what one question is worth</a></li><li><a href="work-v4-part-57-bigger-set.html" data-slug="work-v4-part-57-bigger-set">V4 Part 57 — a 400-item set, and the first default earned by evidence</a></li><li><a href="work-v4-part-58-scope.html" data-slug="work-v4-part-58-scope">V4 Part 58 — the scope of the identifier bonus, measured</a></li><li><a href="work-v4-part-59-prose-signal.html" data-slug="work-v4-part-59-prose-signal">V4 Part 59 — the prose signal, and why a bonus that fires on everything ranks nothing</a></li><li><a href="work-v4-part-60-density.html" data-slug="work-v4-part-60-density">V4 Part 60 — measure the density before building the signal</a></li><li><a href="work-v4-part-61-falsified.html" data-slug="work-v4-part-61-falsified">V4 Part 61 — the prediction failed, and that is the result</a></li><li><a href="work-v4-part-62-settled.html" data-slug="work-v4-part-62-settled">V4 Part 62 — the 2,000-item set, and the falsification that was itself wrong</a></li><li><a href="work-v4-part-63-band-signal-can-hurt.html" data-slug="work-v4-part-63-band-signal-can-hurt">V4 Part 63 — a signal in the density band that makes things worse</a></li><li><a href="work-v4-part-65-quantity.html" data-slug="work-v4-part-65-quantity">V4 Part 65 — a question-dependent signal: two conditions solved, one still fails</a></li><li><a href="work-v4-part-66-shape.html" data-slug="work-v4-part-66-shape">V4 Part 66 — two structural hypotheses, both wrong</a></li><li><a href="work-v4-part-67-cross-encoder.html" data-slug="work-v4-part-67-cross-encoder">V4 Part 67 — the cross-encoder, and why the proxies were better</a></li><li><a href="work-v4-part-68-union.html" data-slug="work-v4-part-68-union">V4 Part 68 — the union hybrid, and the rule that covers both hybrids</a></li><li><a href="work-v4-part-69-intervals.html" data-slug="work-v4-part-69-intervals">V4 Part 69 — no rate leaves the registry without its interval</a></li><li><a href="work-v4-part-70-precise-headline.html" data-slug="work-v4-part-70-precise-headline">V4 Part 70 — the headline is the most precise number, not the highest</a></li><li><a href="work-v4-part-71-more-items.html" data-slug="work-v4-part-71-more-items">V4 Part 71 — doubling the fact set, and the number that moved down</a></li><li><a href="work-v4-part-72-bias-check.html" data-slug="work-v4-part-72-bias-check">V4 Part 72 — did the new facts inflate the bonus?</a></li><li><a href="work-v4-part-73-defaults-verified.html" data-slug="work-v4-part-73-defaults-verified">V4 Part 73 — every default, verified on the fact set</a></li><li><a href="work-wave156-training-folder.html" data-slug="work-wave156-training-folder">Wave 156 — the training folder</a></li><li><a href="work-wave164-training-record.html" data-slug="work-wave164-training-record">Wave 164 — the training record, on one page</a></li><li><a href="work-wave165-synthesis-updated.html" data-slug="work-wave165-synthesis-updated">Wave 165 — the synthesis now reflects the arc that tested it</a></li><li><a href="work-wave167-seam-audit.html" data-slug="work-wave167-seam-audit">Wave 167 — re-testing the five blocked seams, and one wall moved</a></li><li><a href="work-wave169-part79.html" data-slug="work-wave169-part79">Part 79 — the fact set grows to 45, and a guard that counted decimals as identifiers</a></li><li><a href="work-wave170-part79b.html" data-slug="work-wave170-part79b">Part 79 (cont.) — 57 items, and the number that keeps falling</a></li><li><a href="work-wave171-convergence.html" data-slug="work-wave171-convergence">Part 79 (cont.) — 69 items, and the number stops falling</a></li><li><a href="work-wave173-part79-done.html" data-slug="work-wave173-part79-done">Part 79 complete — 86 items, ±0.10, and the convergence that was not one</a></li><li><a href="work-wave174-part80.html" data-slug="work-wave174-part80">Part 80 — 110 items, and the falls are a corpus effect</a></li><li><a href="work-wave175-per-document.html" data-slug="work-wave175-per-document">Per document — the spread is in retrieval, and it is enormous</a></li><li><a href="work-wave176-two-failure-modes.html" data-slug="work-wave176-two-failure-modes">Per document — two failure modes, and they live in different documents</a></li><li><a href="work-work-register-generated.html" data-slug="work-work-register-generated">The work register: status by hand, list generated</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Vrusha</a> / docs</p>
+<article class="md"><h1>The vector index</h1>
+<p><code>vrusha/store/ann.py</code>. The third signal in <code>query.py</code> — the vector one — used
+to read every vector out of SQLite and multiply the whole matrix by the query,
+on every question. That is fine at ten thousand chunks and unusable at a
+million:</p>
+<pre><code>200,000 chunks x 128 dims        p50 3,504 ms
+   of which reading the table        3,660 ms   (unpacking 200k blobs)
+   of which the arithmetic              23 ms
+</code></pre>
+<p>The arithmetic was never the problem. The read was. This index replaces it
+with a routed scan over int8, and the same query becomes:</p>
+<pre><code>200,000 chunks x 128 dims, index only        p50 1.3-3.6 ms    recall@10 100%
+200,000 chunks x 128 dims, with the rescore  p50 2.3-10 ms     recall@10 100%
+</code></pre>
+<p><strong>Between 350x and 1,200x faster, with the same answers.</strong> The range is the
+honest one: the low end is the index answering from RAM, the high end is the
+same query on a contended 2-vCPU box with the float32 rescore going back to
+SQLite. The scan it replaces has no range — it is 3.5 s either way, because its
+cost is the corpus, not the query.</p>
+<h2>Where this came from, and what it is not</h2>
+<p>This is a port of the <a href="https://github.com/chaudharyvivek1/RagForge">RagForge</a>
+design — segmented IVF, int8 with a rescore, hybrid keyword fusion — into
+numpy inside the store, rather than running RagForge as a Node sidecar.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>RagForge (TypeScript)</th>
+<th>this (Python, in the store)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>deployment</td>
+<td>one Node process, one port</td>
+<td>same process, same install</td>
+</tr>
+<tr>
+<td>data</td>
+<td>JSON files on disk</td>
+<td>files on disk, SQLite is the truth</td>
+</tr>
+<tr>
+<td>text, licences, addresses</td>
+<td>not stored</td>
+<td>in SQLite, untouched</td>
+</tr>
+<tr>
+<td>transactions</td>
+<td>none</td>
+<td>SQLite</td>
+</tr>
+<tr>
+<td>the index</td>
+<td>is the database</td>
+<td>is a rebuildable cache</td>
+</tr>
+</tbody></table></div>
+<p>The decision to port rather than spawn was about the shape of <code>vrusha</code>: it is a
+pip-installable Python package with a CLI, and <code>pip install vrusha</code> should not
+acquire a Node 20 runtime and a process to supervise. The index logic is a few
+hundred lines of numpy; the rest of RagForge is its server, its filter language
+and its durability layer, none of which this needs because SQLite already has
+them.</p>
+<p><strong>The store stays the source of truth.</strong> The index holds chunk ids and nothing
+else — no text, no licence, no address. <code>vrusha index drop</code> deletes six files
+and loses no data. A stale index is detected, not trusted (below).</p>
+<h2>How it works</h2>
+<pre><code>build
+  1  sample up to 100k vectors, k-means++ (cosine) -&gt; C centroids
+  2  stream every vector: normalise, quantise to int8 with a per-row scale,
+     assign to the nearest centroid
+  3  reorder the rows so each cell is contiguous, write CSR offsets
+
+search
+  1  score C centroids against the query           C dot products
+  2  open nprobe cells, take their contiguous rows
+  3  dequantise just those rows, float32 matmul
+  4  take the best 128, read them back from SQLite at full precision,
+     score exactly, return top k
+</code></pre>
+<p>Three details that matter more than they look:</p>
+<p><strong>Per-row int8 scale.</strong> One global scale would crush a short vector and clip a
+long one. <code>scale[i] = max|v_i| / 127</code> keeps the full 8 bits on every row, and
+the rescore fixes the residual.</p>
+<p><strong>Rows in cell order.</strong> A cell is then a slice, <code>ptr[c] .. ptr[c+1]</code>, not a
+gather list. That is one array read instead of an index array, and it is why
+the format has no <code>order</code> file.</p>
+<p><strong>int8 on disk, float32 on the shortlist.</strong> 4x smaller, so 10M vectors of 256
+dims is 2.6 GB instead of 10 GB; and only 128 candidates are ever read back at
+full precision.</p>
+<h2>The format</h2>
+<p>Six files, little-endian, no pickle and no code:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>shape</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>meta.json</code></td>
+<td>—</td>
+<td>version, dim, rows, cells, dtype, fingerprint, build stats</td>
+</tr>
+<tr>
+<td><code>centroids.f32</code></td>
+<td>(cells, dim)</td>
+<td>float32, unit length</td>
+</tr>
+<tr>
+<td><code>ptr.i32</code></td>
+<td>(cells + 1)</td>
+<td>CSR offsets</td>
+</tr>
+<tr>
+<td><code>rows.i32</code></td>
+<td>(rows)</td>
+<td>chunk_id per row, in cell order</td>
+</tr>
+<tr>
+<td><code>vec.i8</code></td>
+<td>(rows, dim)</td>
+<td>int8, unit length then quantised</td>
+</tr>
+<tr>
+<td><code>scale.f32</code></td>
+<td>(rows)</td>
+<td>per-row dequantisation scale</td>
+</tr>
+</tbody></table></div>
+<p><code>meta.json</code> is written last, so a crash mid-write leaves a directory that
+<code>load</code> refuses rather than a half-index that answers wrongly.</p>
+<h2>Freshness</h2>
+<p><code>meta.json</code> records the <code>(count, max chunk_id)</code> it was built from. Any insert
+or delete of a vector changes one of the two. On load the pair is compared with
+the live store:</p>
+<ul>
+<li>match → the index is used</li>
+<li>mismatch → <code>load_for</code> returns <code>None</code> and retrieval falls back to the exact
+scan, with a note</li>
+</ul>
+<p>A stale index is worse than no index: it answers confidently from a corpus that
+no longer exists. <code>vrusha index stats</code> tells you which state you are in.</p>
+<h2>Measured</h2>
+<p><code>python bench/ann_bench.py --matrix</code> — synthetic corpora, queries not in the
+index, recall@10 against a full float32 scan. 30,000 x 128, so four shapes fit
+in one run:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>shape</th>
+<th>exact p50</th>
+<th>nprobe 1</th>
+<th>nprobe 2</th>
+<th>nprobe 4</th>
+<th>nprobe 8</th>
+<th>nprobe = all</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>clustered</strong></td>
+<td>575 ms</td>
+<td>100%</td>
+<td>100%</td>
+<td>100%</td>
+<td>100%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td><strong>neardup</strong></td>
+<td>450 ms</td>
+<td>99.9%</td>
+<td>99.9%</td>
+<td>99.9%</td>
+<td>99.9%</td>
+<td>99.9%</td>
+</tr>
+<tr>
+<td><strong>skewed</strong> (long tail)</td>
+<td>662 ms</td>
+<td>—</td>
+<td>30.1%</td>
+<td>47.6%</td>
+<td>74.0%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td><strong>isotropic</strong> (random)</td>
+<td>519 ms</td>
+<td>—</td>
+<td>11.9%</td>
+<td>20.5%</td>
+<td>35.4%</td>
+<td>100%</td>
+</tr>
+</tbody></table></div>
+<p>Latency for the same run was 2.8–5.5 ms at nprobe 1–8, and 14–43 ms at
+nprobe = all.</p>
+<p>Read that table as a warning, not a scoreboard. <strong>The geometry of the corpus
+decides whether an index helps at all</strong>, and the two bad rows are not
+hypothetical:</p>
+<ul>
+<li>A curated store after <code>merge.exact</code> and <code>merge.near_duplicate</code> looks like
+<em>clustered</em> or <em>neardup</em>: routing is near-perfect at nprobe 1–2.</li>
+<li>A crawled store with a few huge topics and a long tail looks like <em>skewed</em>:
+at nprobe 8, a quarter of queries miss a true neighbour.</li>
+<li><em>Isotropic</em> is the degenerate case — a hash embedder produces near-random
+directions, and no routing table can help. If your default embedder is still
+<code>hash</code>, the index is not your bottleneck; the embedder is.</li>
+</ul>
+<h3>At 200k, clustered, through SQLite</h3>
+<pre><code>$ python bench/ann_bench.py --rows 200000 --dim 128 --shape clustered --dtype float32
+  index        391 cells, 105.0 MB, float32, built in 26.4s
+  exact        p50 4161.1 ms (4101.2 reading the table + 59.9 scoring)
+  nprobe    p50 ms    p95 ms  recall@10  speedup
+        1      3.56     31.05      96.9%  1168.9x
+        2     10.41     18.24     100.0%   399.7x
+        8     10.89     56.73     100.0%   382.1x
+      391    361.05     533.2     100.0%    11.5x
+</code></pre>
+<p>Read the variance, not the digits. This pod is 2 vCPU and 2 GB, shared; the
+same configuration measured 3.75 ms and 10.41 ms on two runs, and the p95
+carries the pod&#39;s tail. The repeatable measurement is the one below, taken in
+one process against data already in memory — the same methodology RagForge
+uses for its own numbers.</p>
+<p>The last row is still the interesting one: opening <strong>every</strong> cell beats the old
+path by 11x, because it never unpacks a blob. The worst case of the index beats
+the best case of the scan.</p>
+<h2>Measured against RagForge</h2>
+<p>Same corpus, same hardware class, same columns. RagForge&#39;s clustered generator
+(<code>bench/shapes.ts</code>: <code>clusters = rows / 400</code>, <code>noise = 0.5 / sqrt(dim)</code>) was
+reproduced exactly — 200,000 x 128, 500 clusters — and both engines were run on
+2 vCPUs. <code>bench/headtohead.py</code> is the script; run it on your own box.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>rows scored</th>
+<th>RagForge int8</th>
+<th>RagForge float32</th>
+<th>this, int8</th>
+<th>this, float32</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>~1,200</td>
+<td>—</td>
+<td>—</td>
+<td>1.43 ms (699 qps)</td>
+<td><strong>1.21 ms (825 qps)</strong></td>
+</tr>
+<tr>
+<td>~2,000</td>
+<td>—</td>
+<td>—</td>
+<td>2.69 ms (372 qps)</td>
+<td><strong>1.31 ms (764 qps)</strong></td>
+</tr>
+<tr>
+<td>~3,700</td>
+<td>—</td>
+<td>—</td>
+<td>7.13 ms (140 qps)</td>
+<td><strong>1.79 ms (557 qps)</strong></td>
+</tr>
+<tr>
+<td><strong>~6,200</strong></td>
+<td>7.57 ms (132 qps), 98%</td>
+<td>5.49 ms (182 qps), 98%</td>
+<td>9.55 ms (105 qps), <strong>100%</strong></td>
+<td><strong>2.22 ms (450 qps), 100%</strong></td>
+</tr>
+<tr>
+<td>~12,700</td>
+<td>11.83 ms (85 qps), 98.5%</td>
+<td>8.90 ms (112 qps), 98.5%</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>~17,600</td>
+<td>—</td>
+<td>—</td>
+<td>10.79 ms (93 qps), 100%</td>
+<td><strong>5.15 ms (194 qps), 100%</strong></td>
+</tr>
+<tr>
+<td>~25,000</td>
+<td>18.60 ms (54 qps), 99.7%</td>
+<td>13.51 ms (74 qps), 99.7%</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p>Both figures include a 128-row rescore. Recall is @10 against a full float32
+scan on the same corpus, and both engines are measured over queries that are
+not in the index.</p>
+<p><strong>At equal work, this is 2.5x faster than RagForge&#39;s best configuration, with
+two points more recall</strong> — 2.22 ms against 5.49 ms at ~6,200 rows scored, 100%
+against 98%. Run-to-run spread on this pod is about ±10%, so read it as
+&quot;between 2.2x and 2.5x&quot;. Three findings from the comparison, in order of usefulness:</p>
+<ol>
+<li><strong>Storage width beats compression at this size.</strong> RagForge&#39;s own table says
+it: their float32 (5.49 ms) is faster than their int8 (7.57 ms), and their
+int8 loses the same 2 ms to dequantisation that mine loses 7 ms to. int8
+saves RAM, not time. That is why <code>ann.dtype</code> defaults to <code>auto</code> — float32
+whenever the matrix fits under <code>ram_limit_mb</code>, int8 above it.</li>
+<li><strong>The remaining gap is my int8 path, not my design.</strong> At ~6,200 rows,
+RagForge&#39;s int8 kernel is 1.26x faster than mine (7.57 ms vs 9.55 ms) because
+it scans int8 directly in a typed-array loop, while numpy has no BLAS path
+for int8 and I convert to float32 first. At 10M vectors, where int8 is the
+only option that fits, that 1.26x is real and worth closing with a compiled
+kernel. It is not a reason to prefer a different architecture.</li>
+<li><strong>RagForge has features this does not.</strong> Binary quantisation (32x smaller,
+68% recall — measured, not guessed), a versioned filter language, sort by
+payload, an HTTP API, and segments over cells. None of them is on the
+retrieval path <code>vrusha</code> uses, and all of them are real. This index has one
+level of routing and no filters.</li>
+</ol>
+<p>So: <strong>for the merged system, this is the better engine to have inside
+<code>vrusha</code></strong> — faster at the sizes that fit in RAM, identical recall, and it
+brings the store, the licences and the address signal with it. <strong>RagForge
+remains the better standalone vector database</strong> — more index options, a filter
+language, and an int8 kernel worth porting. The merge picked the right half of
+each.</p>
+<p>One caveat on the numbers: both sets were measured on a 2-vCPU box, but not the
+same box, and neither run pins the CPU. Treat the ratio as indicative to within
+about 20%, and re-run <code>bench/headtohead.py</code> on your own machine before quoting
+it.</p>
+<h2>Tuning</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>key</th>
+<th>default</th>
+<th>what it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ann.mode</code></td>
+<td><code>auto</code></td>
+<td><code>off</code> forces the exact scan (the reference); <code>force</code> uses the index at any size</td>
+</tr>
+<tr>
+<td><code>ann.min_vectors</code></td>
+<td>20000</td>
+<td>below this, a full scan is faster than routing</td>
+</tr>
+<tr>
+<td><code>ann.nprobe</code></td>
+<td>0</td>
+<td>0 = <code>max(8, 10% of cells, &lt;= 128)</code>. The one dial that trades recall for latency</td>
+</tr>
+<tr>
+<td><code>ann.target_cell_size</code></td>
+<td>512</td>
+<td>rows per cell; smaller cells route finer and cost more centroids</td>
+</tr>
+<tr>
+<td><code>ann.rescore</code></td>
+<td>128</td>
+<td>candidates read back at float32. Must be ≥ <code>top_k</code></td>
+</tr>
+<tr>
+<td><code>ann.train_sample</code></td>
+<td>100000</td>
+<td>rows used for k-means. 100k is plenty for a few thousand cells</td>
+</tr>
+<tr>
+<td><code>ann.ram_limit_mb</code></td>
+<td>512</td>
+<td>below this the matrix is read into RAM, above it mmapped</td>
+</tr>
+<tr>
+<td><code>ann.dtype</code></td>
+<td><code>auto</code></td>
+<td><code>float32</code> (no conversion, fastest) when the matrix fits under <code>ram_limit_mb</code>; <code>int8</code> (4x smaller) above it</td>
+</tr>
+</tbody></table></div>
+<p>Guidance from the measurements: on a deduplicated corpus, <code>nprobe: 2</code> is
+enough and 10x faster than the default. On a long-tail corpus, leave it at the
+default or set <code>mode: off</code> until the second level lands (below). Measure your
+own corpus with the bench rather than trusting either.</p>
+<h2>Scale</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>rows</th>
+<th>dim</th>
+<th>int8 on disk</th>
+<th>cells @ 512</th>
+<th>build</th>
+<th>query at default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200k</td>
+<td>128</td>
+<td>28 MB</td>
+<td>391</td>
+<td>23 s</td>
+<td>35 ms</td>
+</tr>
+<tr>
+<td>1M</td>
+<td>256</td>
+<td>256 MB</td>
+<td>~2,000</td>
+<td>~2 min</td>
+<td>~40 ms</td>
+</tr>
+<tr>
+<td>10M</td>
+<td>256</td>
+<td>2.6 GB</td>
+<td>~19,500</td>
+<td>~20 min</td>
+<td>~50 ms</td>
+</tr>
+<tr>
+<td>100M</td>
+<td>256</td>
+<td>25.6 GB</td>
+<td>~195,000 → raise <code>target_cell_size</code> to ~1500</td>
+<td>hours</td>
+<td>~100 ms</td>
+</tr>
+</tbody></table></div>
+<p>Query cost is flat because <code>nprobe</code> is a percentage: the rows scored per query
+stay near 10% of <code>target_cell_size × nprobe</code>-ish, not 10% of the corpus. That is
+the whole point, and it is what the old path could not do — its cost was
+linear in corpus size, always.</p>
+<p>At 10M and above the matrix is mmapped rather than read into RAM, so a query
+touches only the pages of the cells it opens. That is the path to 100M, and it
+is why the format is files rather than a Python pickle: <code>np.memmap</code> needs a
+fixed-width layout, and this is one.</p>
+<h2>Limits, stated plainly</h2>
+<ul>
+<li><strong>No incremental updates.</strong> Adding one chunk makes the index stale and
+retrieval falls back to the scan until you rebuild. A 200k rebuild is 23 s;
+a 10M one is 20 minutes. Incremental upsert is the obvious next step.</li>
+<li><strong>Recall depends on the corpus geometry</strong> (table above). There is no default
+<code>nprobe</code> that is right for every store, which is why the bench exists.</li>
+<li><strong>One k-means level.</strong> RagForge has segments over cells; this has cells only.
+The long-tail case is exactly what a second level fixes, and <code>vrusha</code> already
+has the structure for it — the address tree.</li>
+<li><strong>Single writer.</strong> Same as the store. The index is written by one process, in
+one pass, to a temporary directory.</li>
+</ul>
+<h2>What I would build next, in order</h2>
+<ol>
+<li><strong>Two-level routing on the address tree.</strong> Segment by
+<code>(domain, family, kind)</code>, then cells within a segment. The clustering in
+<code>analyse.cluster</code> already produces exactly that partition, so the training
+is already paid for. This is the fix for the skewed row in the table.</li>
+<li><strong>Incremental upsert.</strong> Append a cell, or a delta index per batch, with a
+merge on read. Removes the rebuild from the write path.</li>
+<li><strong>A compiled int8 kernel.</strong> numpy has no BLAS path for int8, so the
+dequantise to float32 is the cost — 7 ms of the 9.55 ms at ~6,200 rows.
+RagForge&#39;s typed-array loop does it in 7.57 ms without converting; a small C
+or <code>numba</code> kernel would close that 1.26x and make the int8 path as fast as
+the float32 one, which matters at 10M vectors where int8 is all that fits.</li>
+<li><strong>Build-time self-check.</strong> After building, run 200 corpus rows as queries
+and print recall@10 at the default <code>nprobe</code>. Then a user learns their corpus
+is the skewed case at build time, not from a bad answer three weeks later.</li>
+</ol>
+<h2>Commands</h2>
+<pre><code>vrusha index build     # read the store, write the index, report cells and size
+vrusha index stats     # rows, cells, rows/cell, bytes, mmapped, stale?
+vrusha index drop      # delete the index; the store is untouched
+</code></pre>
+<p><code>query</code> and <code>ask</code> use the index automatically when <code>ann.mode</code> is <code>auto</code> and the
+index is fresh and large enough. Nothing else in the pipeline changes.</p>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/ai.vrusha/blob/main/docs/ANN.md">Edit docs/ANN.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/ai.vrusha/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

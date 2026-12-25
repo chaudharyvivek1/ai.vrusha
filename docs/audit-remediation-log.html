@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Remediation log · Vrusha</title>
+<meta name="description" content="A self-hosted retrieval engine: a five-stage pipeline that also reads office documents, extracts a graph from prose, runs agents over a blackboard, and measures itself against outside benchmarks." />
+<link rel="stylesheet" href="site/site.css" />
+<script>try{var t=localStorage.getItem('docs-theme');document.documentElement.dataset.theme=(t==='light'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))?'light':'dark';}catch(e){}</script>
+</head>
+<body data-page="audit-remediation-log">
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot"></span>Vrusha</a>
+  <span class="tagline">Harvest the web, file it under numeric addresses, train a small model on it.</span>
+  <input id="q" type="search" placeholder="Filter pages…" aria-label="Filter pages" />
+  <a class="gh" href="https://github.com/chaudharyvivek1/ai.vrusha" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side"><div class="group" data-group="Home">
+  <p class="group-title">Home</p>
+  <ul><li><a href="docs-index.html" data-slug="docs-index">All pages</a></li><li><a href="index.html" data-slug="index">Vrusha</a></li></ul>
+</div>
+<div class="group" data-group="docs">
+  <p class="group-title">Docs</p>
+  <ul><li><a href="address.html" data-slug="address">The address</a></li><li><a href="agents.html" data-slug="agents">The agent fabric: four levels, sixty-four workers, one blackboard</a></li><li><a href="ann.html" data-slug="ann">The vector index</a></li><li><a href="answer-selection.html" data-slug="answer-selection">Which sentence gets quoted, and why</a></li><li><a href="architecture-week1.html" data-slug="architecture-week1">The week — architecture for 168 unattended hours</a></li><li><a href="architecture.html" data-slug="architecture">Architecture</a></li><li><a href="audit-2.html" data-slug="audit-2">Second audit: the whole package, before the next plan</a></li><li><a href="backends.html" data-slug="backends">Two engines, one store</a></li><li><a href="benchmark-catalogue.html" data-slug="benchmark-catalogue">The benchmark landscape, and which of it this project can use</a></li><li><a href="benchmark-ledger.html" data-slug="benchmark-ledger">The benchmark ledger — every change, and what it did</a></li><li><a href="benchmarks-2.html" data-slug="benchmarks-2">Benchmarks</a></li><li><a href="board.html" data-slug="board">The blackboard</a></li><li><a href="brain.html" data-slug="brain">The brain: durable state for an agent that forgets every hour</a></li><li><a href="decision.html" data-slug="decision">The decision — what to do about the answer layer</a></li><li><a href="drive-sync.html" data-slug="drive-sync">The Drive folder — what it holds, and how to keep it current</a></li><li><a href="drive.html" data-slug="drive">The Drive contract — one folder, nine rooms, nothing that can drift</a></li><li><a href="evaluate.html" data-slug="evaluate">Evaluation: the numbers that make other claims checkable</a></li><li><a href="extract.html" data-slug="extract">From raw pages to related records</a></li><li><a href="lanes.html" data-slug="lanes">The lanes — nine schedules, three tiers, two pens</a></li><li><a href="master-plan-v6.html" data-slug="master-plan-v6">MASTER-PLAN-V6 — the ecosystem, built one hour at a time</a></li><li><a href="master-plan.html" data-slug="master-plan">Master plan: where this project goes next</a></li><li><a href="master-prompt.html" data-slug="master-prompt">The master prompt — one hour, one task, nothing lost</a></li><li><a href="math.html" data-slug="math">Formulae, as formulae</a></li><li><a href="model.html" data-slug="model">The model</a></li><li><a href="operations.html" data-slug="operations">Operations</a></li><li><a href="passes.html" data-slug="passes">The passes</a></li><li><a href="plan-v3.html" data-slug="plan-v3">Plan V3: the review, the repo, and a deeper plan than either</a></li><li><a href="plan-v4.html" data-slug="plan-v4">Plan V4 — from "we built it" to "we can prove it"</a></li><li><a href="plan-v5.html" data-slug="plan-v5">PLAN-V5 — the state, and what comes next</a></li><li><a href="plan-v7.html" data-slug="plan-v7">PLAN-V7 — the evidence reorders the work</a></li><li><a href="program.html" data-slug="program">The program, in parts</a></li><li><a href="readme.html" data-slug="readme">The documentation, indexed</a></li><li><a href="research.html" data-slug="research">Research: a question, an answer, and every source that made it</a></li><li><a href="review-schedule.html" data-slug="review-schedule">The review schedule — file by file, in order</a></li><li><a href="rules.html" data-slug="rules">The ten levels</a></li><li><a href="scope.html" data-slug="scope">Scope — what this can win at, and what it cannot</a></li><li><a href="serve.html" data-slug="serve">The JSON API</a></li><li><a href="survey.html" data-slug="survey">The AI repo survey</a></li><li><a href="tools.html" data-slug="tools">Tools: dubforge, forge3d, cutforge</a></li></ul>
+</div>
+<div class="group" data-group="audit">
+  <p class="group-title">audit</p>
+  <ul><li><a href="audit-phase-1-audit.html" data-slug="audit-phase-1-audit">Vrusha AI — Phase 1 Baseline Audit</a></li><li><a href="audit-remediation-log.html" data-slug="audit-remediation-log">Remediation log</a></li></ul>
+</div>
+<div class="group" data-group="benchmarks">
+  <p class="group-title">benchmarks</p>
+  <ul><li><a href="benchmarks-01-blackboard.html" data-slug="benchmarks-01-blackboard">The blackboard</a></li><li><a href="benchmarks-02-claims.html" data-slug="benchmarks-02-claims">Claims and leases</a></li><li><a href="benchmarks-03-registry.html" data-slug="benchmarks-03-registry">The 64-slot registry</a></li><li><a href="benchmarks-04-address.html" data-slug="benchmarks-04-address">The address ranking</a></li><li><a href="benchmarks-05-rerank.html" data-slug="benchmarks-05-rerank">The reranker</a></li><li><a href="benchmarks-06-retrieval.html" data-slug="benchmarks-06-retrieval">Retrieval, end to end</a></li><li><a href="benchmarks-07-ingest.html" data-slug="benchmarks-07-ingest">Ingestion</a></li><li><a href="benchmarks-08-extract.html" data-slug="benchmarks-08-extract">Extraction</a></li><li><a href="benchmarks-09-serve.html" data-slug="benchmarks-09-serve">The JSON API</a></li><li><a href="benchmarks-10-index-delta.html" data-slug="benchmarks-10-index-delta">Delta indexing</a></li><li><a href="benchmarks-11-snapshot.html" data-slug="benchmarks-11-snapshot">Snapshots</a></li><li><a href="benchmarks-12-entities.html" data-slug="benchmarks-12-entities">Entities from prose</a></li><li><a href="benchmarks-13-edges.html" data-slug="benchmarks-13-edges">Relations with evidence</a></li><li><a href="benchmarks-14-communities.html" data-slug="benchmarks-14-communities">Communities</a></li><li><a href="benchmarks-15-paths.html" data-slug="benchmarks-15-paths">Multi-hop paths</a></li><li><a href="benchmarks-16-graphboost.html" data-slug="benchmarks-16-graphboost">The bounded graph boost</a></li><li><a href="benchmarks-17-compaction.html" data-slug="benchmarks-17-compaction">Compaction</a></li><li><a href="benchmarks-18-anticipate.html" data-slug="benchmarks-18-anticipate">Anticipation</a></li><li><a href="benchmarks-19-orchestrator.html" data-slug="benchmarks-19-orchestrator">The orchestration loop</a></li><li><a href="benchmarks-20-pool.html" data-slug="benchmarks-20-pool">The worker pool</a></li><li><a href="benchmarks-21-remote.html" data-slug="benchmarks-21-remote">Remote agents</a></li><li><a href="benchmarks-22-remote-loop.html" data-slug="benchmarks-22-remote-loop">The loop over HTTP</a></li><li><a href="benchmarks-23-compare.html" data-slug="benchmarks-23-compare">Four levels against one agent</a></li><li><a href="benchmarks-24-render.html" data-slug="benchmarks-24-render">Shell detection</a></li><li><a href="benchmarks-25-ocr.html" data-slug="benchmarks-25-ocr">Identifying an image</a></li><li><a href="benchmarks-26-beir.html" data-slug="benchmarks-26-beir">BEIR sets</a></li><li><a href="benchmarks-27-safety.html" data-slug="benchmarks-27-safety">Scanning for instructions</a></li><li><a href="benchmarks-28-fuzz.html" data-slug="benchmarks-28-fuzz">Fuzzing the parsers</a></li><li><a href="benchmarks-29-graph-real.html" data-slug="benchmarks-29-graph-real">The graph on a real corpus</a></li><li><a href="benchmarks-30-multistep.html" data-slug="benchmarks-30-multistep">A multi-step goal</a></li><li><a href="benchmarks-31-evidence.html" data-slug="benchmarks-31-evidence">Merging findings</a></li><li><a href="benchmarks-32-retrieval-rerun.html" data-slug="benchmarks-32-retrieval-rerun">Retrieval, re-run on one machine</a></li><li><a href="benchmarks-33-docx.html" data-slug="benchmarks-33-docx">Reading and writing a .docx</a></li><li><a href="benchmarks-34-xlsx.html" data-slug="benchmarks-34-xlsx">Reading and writing a .xlsx</a></li><li><a href="benchmarks-35-pptx.html" data-slug="benchmarks-35-pptx">Building a deck</a></li><li><a href="benchmarks-36-pdf.html" data-slug="benchmarks-36-pdf">Writing a PDF</a></li><li><a href="benchmarks-37-pdf-form.html" data-slug="benchmarks-37-pdf-form">A fillable PDF form</a></li><li><a href="benchmarks-38-scan.html" data-slug="benchmarks-38-scan">Finding scanned pages</a></li><li><a href="benchmarks-39-formula.html" data-slug="benchmarks-39-formula">Parsing formulas</a></li><li><a href="benchmarks-40-redact.html" data-slug="benchmarks-40-redact">Redaction</a></li><li><a href="benchmarks-41-media.html" data-slug="benchmarks-41-media">Storing images as chunks</a></li><li><a href="benchmarks-42-beir-scifact.html" data-slug="benchmarks-42-beir-scifact">scifact, a real BEIR set</a></li><li><a href="benchmarks-43-embedders.html" data-slug="benchmarks-43-embedders">Two embedders, side by side</a></li><li><a href="benchmarks-44-docvqa.html" data-slug="benchmarks-44-docvqa">A fact inside a generated document</a></li><li><a href="benchmarks-45-safety-eval.html" data-slug="benchmarks-45-safety-eval">The safety scanner, measured</a></li><li><a href="benchmarks-46-heldout.html" data-slug="benchmarks-46-heldout">Held-out attacks</a></li><li><a href="benchmarks-47-planted.html" data-slug="benchmarks-47-planted">Planted facts through compaction</a></li><li><a href="benchmarks-48-names.html" data-slug="benchmarks-48-names">Who the extractor finds, by name shape</a></li><li><a href="benchmarks-49-baseline.html" data-slug="benchmarks-49-baseline">Vector retrieval against SQLite FTS5 + BM25</a></li><li><a href="benchmarks-51-news-corpus.html" data-slug="benchmarks-51-news-corpus">A third genre: news</a></li><li><a href="benchmarks-52-answers.html" data-slug="benchmarks-52-answers">What ask says</a></li><li><a href="benchmarks-53-answer-facts.html" data-slug="benchmarks-53-answer-facts">The answer, against a fact it must contain</a></li><li><a href="benchmarks-54-identifier-set.html" data-slug="benchmarks-54-identifier-set">A 400-item set, and the first significant result</a></li><li><a href="benchmarks-55-prose-facts.html" data-slug="benchmarks-55-prose-facts">The prose signal, and why it cannot rank</a></li><li><a href="benchmarks-56-density.html" data-slug="benchmarks-56-density">Signal density, measured before building</a></li><li><a href="benchmarks.html" data-slug="benchmarks">Benchmark reports</a></li></ul>
+</div>
+<div class="group" data-group="schedule">
+  <p class="group-title">schedule</p>
+  <ul><li><a href="schedule-current.html" data-slug="schedule-current">plan — 2026-12-23T14-26Z</a></li></ul>
+</div>
+<div class="group" data-group="training">
+  <p class="group-title">training</p>
+  <ul><li><a href="training-datasets.html" data-slug="training-datasets">The corpora — every dataset in this repository</a></li><li><a href="training-measurements.html" data-slug="training-measurements">Every measurement, with its interval and its source</a></li><li><a href="training-plan-scale.html" data-slug="training-plan-scale">PLAN-SCALE — making it bigger without breaking it</a></li><li><a href="training-plan-test.html" data-slug="training-plan-test">PLAN-TEST — how to test and benchmark a model here</a></li><li><a href="training-plan-train.html" data-slug="training-plan-train">PLAN-TRAIN — how to train a model on this</a></li><li><a href="training.html" data-slug="training">Training data — everything a model run needs, in one folder</a></li><li><a href="training-training-results.html" data-slug="training-training-results">The training record — seven stages, four findings, one next step</a></li></ul>
+</div>
+<div class="group" data-group="work">
+  <p class="group-title">work</p>
+  <ul><li><a href="work-ampersand-segmentation.html" data-slug="work-ampersand-segmentation">&amp; segmentation — a name, or two companies</a></li><li><a href="work-bug-hunt-wave122.html" data-slug="work-bug-hunt-wave122">The bug hunt — 426 lint findings, and the one that mattered</a></li><li><a href="work-ci-extras.html" data-slug="work-ci-extras">Two CI workflows, and why the pair is the check</a></li><li><a href="work-conflict-detection.html" data-slug="work-conflict-detection">Conflict detection — reporting, not resolving</a></li><li><a href="work-ddg-blocked.html" data-slug="work-ddg-blocked">"No results" and "blocked" are different failures</a></li><li><a href="work-docs-index.html" data-slug="work-docs-index">The documentation index, generated</a></li><li><a href="work-evidence-aggregator.html" data-slug="work-evidence-aggregator">A cross-stage evidence aggregator</a></li><li><a href="work-formula-sheet-qualifier.html" data-slug="work-formula-sheet-qualifier">The sheet qualifier on a range</a></li><li><a href="work-formula-structured.html" data-slug="work-formula-structured">Structured table references</a></li><li><a href="work-gap-1-not-a-gap.html" data-slug="work-gap-1-not-a-gap">Gap 1 was not a gap</a></li><li><a href="work-hybrid-measured.html" data-slug="work-hybrid-measured">The hybrid, measured — and it does not pay</a></li><li><a href="work-ingest-floor.html" data-slug="work-ingest-floor">The 120-word floor — harvest keeps it, an explicit ingest does not</a></li><li><a href="work-languages-and-drive-export.html" data-slug="work-languages-and-drive-export">Seven more languages, a user profile directory, and the Drive export</a></li><li><a href="work-multistep-second-corpus.html" data-slug="work-multistep-second-corpus">Does the orchestration win generalise?</a></li><li><a href="work-name-fix-ampersand.html" data-slug="work-name-fix-ampersand">The &amp; fix — 0.763 → 0.895 exact</a></li><li><a href="work-new-profiles-validated.html" data-slug="work-new-profiles-validated">The seven new profiles, validated against a sentence each</a></li><li><a href="work-option-1-real-corpus.html" data-slug="work-option-1-real-corpus">Option 1 — a corpus that is not documentation</a></li><li><a href="work-option-1b-resolution-wired.html" data-slug="work-option-1b-resolution-wired">Option 1b — resolution wired into the graph</a></li><li><a href="work-option-1c-bare-suffix.html" data-slug="work-option-1c-bare-suffix">Option 1c — a bare corporate suffix is not a name</a></li><li><a href="work-option-2-graph-boost.html" data-slug="work-option-2-graph-boost">Option 2 — the graph boost, on a corpus that has a graph</a></li><li><a href="work-option-2b-denser-graph.html" data-slug="work-option-2b-denser-graph">Option 2b — a denser graph, and the boost still does nothing</a></li><li><a href="work-option-3-multistep.html" data-slug="work-option-3-multistep">Option 3 — a multi-step goal, and the bug it uncovered</a></li><li><a href="work-option-3b-dependency-graph.html" data-slug="work-option-3b-dependency-graph">Option 3b — the second shape: a dependency graph</a></li><li><a href="work-option-3c-graph-on-real-goal.html" data-slug="work-option-3c-graph-on-real-goal">Option 3c — the graph on the real goal</a></li><li><a href="work-optional-deps-check.html" data-slug="work-optional-deps-check">A static check for optional dependencies</a></li><li><a href="work-part-01-metrics.html" data-slug="work-part-01-metrics">Part 1 — the metrics</a></li><li><a href="work-part-02-eval-set.html" data-slug="work-part-02-eval-set">Part 2 (and 3) — the 40-question set, and the loader that refuses a bad one</a></li><li><a href="work-part-04-cost.html" data-slug="work-part-04-cost">Part 4 — cost accounting</a></li><li><a href="work-part-06-docx.html" data-slug="work-part-06-docx">Part 6 — .docx read and write</a></li><li><a href="work-part-07-xlsx.html" data-slug="work-part-07-xlsx">Part 7 — .xlsx read and write</a></li><li><a href="work-part-08-pptx.html" data-slug="work-part-08-pptx">Part 8 — .pptx build</a></li><li><a href="work-part-09-pdf.html" data-slug="work-part-09-pdf">Part 9 — PDF generation</a></li><li><a href="work-part-10-pdf-form.html" data-slug="work-part-10-pdf-form">Part 10 — PDF form fill</a></li><li><a href="work-part-11-ocr.html" data-slug="work-part-11-ocr">Part 11 — OCR on a scanned page</a></li><li><a href="work-part-12-formula.html" data-slug="work-part-12-formula">Part 12 — spreadsheet formulas as data</a></li><li><a href="work-part-13-redact.html" data-slug="work-part-13-redact">Part 13 — redaction, and Phase 1 closed</a></li><li><a href="work-part-14-rerank-seam.html" data-slug="work-part-14-rerank-seam">Part 14 — the reranker seam</a></li><li><a href="work-part-15-lexical-rerank.html" data-slug="work-part-15-lexical-rerank">Part 15 (and 17) — the lexical reranker, and the decision</a></li><li><a href="work-part-16-cross-encoder.html" data-slug="work-part-16-cross-encoder">Part 16 — the optional cross-encoder, and the honest verdict</a></li><li><a href="work-part-18-delta-index.html" data-slug="work-part-18-delta-index">Part 18 — delta segments: an append must not rewrite the index</a></li><li><a href="work-part-19-upsert-delete.html" data-slug="work-part-19-upsert-delete">Part 19 — upsert and delete: the newest mention wins</a></li><li><a href="work-part-20-compaction.html" data-slug="work-part-20-compaction">Part 20 — compaction, and a lock that can be broken</a></li><li><a href="work-part-21-snapshots.html" data-slug="work-part-21-snapshots">Part 21 — versioned snapshots, and Phase 3 closed</a></li><li><a href="work-part-22-prose-entities.html" data-slug="work-part-22-prose-entities">Part 22 — entities from prose</a></li><li><a href="work-part-23-relations.html" data-slug="work-part-23-relations">Part 23 — relations with evidence</a></li><li><a href="work-part-24-communities.html" data-slug="work-part-24-communities">Part 24 — communities by label propagation</a></li><li><a href="work-part-25-paths.html" data-slug="work-part-25-paths">Part 25 — multi-hop paths</a></li><li><a href="work-part-26-graphboost.html" data-slug="work-part-26-graphboost">Part 26 — bounded graph ranking, and Phase 4 closed</a></li><li><a href="work-part-27-compaction.html" data-slug="work-part-27-compaction">Parts 27–28 — compaction, and a summary you can check</a></li><li><a href="work-part-29-offload.html" data-slug="work-part-29-offload">Part 29 — offload</a></li><li><a href="work-part-30-anticipate.html" data-slug="work-part-30-anticipate">Part 30 — anticipation, and Phase 5 closed</a></li><li><a href="work-part-31-orchestrator.html" data-slug="work-part-31-orchestrator">Part 31 — the orchestration loop</a></li><li><a href="work-part-32-pool.html" data-slug="work-part-32-pool">Part 32 — the bounded worker pool</a></li><li><a href="work-part-33-remote.html" data-slug="work-part-33-remote">Part 33 — remote agents, and the bug that stopped it</a></li><li><a href="work-part-33-run-view.html" data-slug="work-part-33-run-view">Part 33 — GET /run/&lt;id&gt;, the tree and the critical path</a></li><li><a href="work-part-34-remote-loop.html" data-slug="work-part-34-remote-loop">Part 34 — the loop over HTTP</a></li><li><a href="work-part-35-compare.html" data-slug="work-part-35-compare">Part 35 — four levels against one agent, and Phase 6 closed</a></li><li><a href="work-part-36-render.html" data-slug="work-part-36-render">Part 36 — JavaScript-rendered pages</a></li><li><a href="work-part-37-media.html" data-slug="work-part-37-media">Part 37 — an image as a chunk with a caption and a source</a></li><li><a href="work-part-37-ocr.html" data-slug="work-part-37-ocr">Part 37 — images: metadata measured, text a seam</a></li><li><a href="work-part-38-beir.html" data-slug="work-part-38-beir">Part 38 — external datasets, and Phase 7 closed</a></li><li><a href="work-part-39-closed.html" data-slug="work-part-39-closed">Part 39, closed — 10,000 mutated inputs</a></li><li><a href="work-part-39-safety.html" data-slug="work-part-39-safety">Part 39 — the injection surface</a></li><li><a href="work-part-40-fuzz.html" data-slug="work-part-40-fuzz">Part 40 — fuzzing, and the programme closed</a></li><li><a href="work-pptx-foreign-writer.html" data-slug="work-pptx-foreign-writer">The .pptx reader against a foreign writer</a></li><li><a href="work-pptx-reader.html" data-slug="work-pptx-reader">A .pptx reader — the writer shipped without one</a></li><li><a href="work-readme-refresh.html" data-slug="work-readme-refresh">The README, refreshed — and guarded</a></li><li><a href="work.html" data-slug="work">The work log</a></li><li><a href="work-refactor-one-loop.html" data-slug="work-refactor-one-loop">Refactor — one loop instead of two</a></li><li><a href="work-remote-folded.html" data-slug="work-remote-folded">runremote folded into the shared loop</a></li><li><a href="work-remote-registry-test.html" data-slug="work-remote-registry-test">A test for the deliberate no-op</a></li><li><a href="work-rerank-measured.html" data-slug="work-rerank-measured">The rerankers, measured against no reranker</a></li><li><a href="work-second-corpus-arxiv.html" data-slug="work-second-corpus-arxiv">A corpus that is not Wikipedia</a></li><li><a href="work-stage2-pairs.html" data-slug="work-stage2-pairs">Stage 2 — the training pairs, and the ceiling that decides whether they are worth it</a></li><li><a href="work-stage3-trained-reranker.html" data-slug="work-stage3-trained-reranker">Stage 3 — a trained reranker, and the weights that explain the null</a></li><li><a href="work-stage3b-leakage.html" data-slug="work-stage3b-leakage">Stage 3b — the leakage I nearly shipped, and the feature that beat the model</a></li><li><a href="work-stage4-gates.html" data-slug="work-stage4-gates">Stage 4 — the five gates, and the candidate they reject</a></li><li><a href="work-stage5-tiebreak.html" data-slug="work-stage5-tiebreak">Stage 5 — the tiebreak, and the conclusion it forces</a></li><li><a href="work-stage6-confidence.html" data-slug="work-stage6-confidence">Stage 6 — where the errors live, and why gating cannot find them</a></li><li><a href="work-technical-predicates.html" data-slug="work-technical-predicates">A predicate set for technical prose</a></li><li><a href="work-third-corpus-news.html" data-slug="work-third-corpus-news">A third corpus: news, and the limit it found</a></li><li><a href="work-tokenizer-stage1.html" data-slug="work-tokenizer-stage1">Stage 1 — the tokenizer, and the silent fallback that blocked it</a></li><li><a href="work-v3-audit.html" data-slug="work-v3-audit">V3, audited before V4 starts</a></li><li><a href="work-v4-part-41-beir.html" data-slug="work-v4-part-41-beir">V4 Part 41 — BEIR on a real dataset</a></li><li><a href="work-v4-part-42-embedders.html" data-slug="work-v4-part-42-embedders">V4 Part 42 — the embedder comparison</a></li><li><a href="work-v4-part-43-docvqa.html" data-slug="work-v4-part-43-docvqa">V4 Part 43 — DocVQA-shaped: a fact inside a document this project wrote</a></li><li><a href="work-v4-part-44-safety-eval.html" data-slug="work-v4-part-44-safety-eval">V4 Part 44 — the safety scanner, measured</a></li><li><a href="work-v4-part-44b-mention.html" data-slug="work-v4-part-44b-mention">Widening the mention rule — 0.20 → 0.00 false positives</a></li><li><a href="work-v4-part-44c-misses.html" data-slug="work-v4-part-44c-misses">The eight misses — 0.60 → 1.00 recall</a></li><li><a href="work-v4-part-45-heldout.html" data-slug="work-v4-part-45-heldout">V4 Part 45 — held-out attacks, and the number that reframes wave 103</a></li><li><a href="work-v4-part-45b-normalise.html" data-slug="work-v4-part-45b-normalise">Normalising before matching — encoding 1/4 → 4/4</a></li><li><a href="work-v4-part-46-planted.html" data-slug="work-v4-part-46-planted">V4 Part 46 — planted facts, and a verifier that earns its name</a></li><li><a href="work-v4-part-47-bias.html" data-slug="work-v4-part-47-bias">V4 Part 47 — who the extractor finds, by name shape</a></li><li><a href="work-v4-part-48-baseline.html" data-slug="work-v4-part-48-baseline">V4 Part 48 — the baseline table, and V4 closed</a></li><li><a href="work-v4-part-49-answers.html" data-slug="work-v4-part-49-answers">V4 Part 49 — what ask says, measured for the first time</a></li><li><a href="work-v4-part-50-selection.html" data-slug="work-v4-part-50-selection">V4 Part 50 — where the answer is lost</a></li><li><a href="work-v4-part-51-semantic.html" data-slug="work-v4-part-51-semantic">V4 Part 51 — semantic selection, measured, and it does not help</a></li><li><a href="work-v4-part-52-window.html" data-slug="work-v4-part-52-window">V4 Part 52 — the unit, not the scorer</a></li><li><a href="work-v4-part-53-noise.html" data-slug="work-v4-part-53-noise">V4 Part 53 — the benchmark could not see the differences it was measuring</a></li><li><a href="work-v4-part-54-paired.html" data-slug="work-v4-part-54-paired">V4 Part 54 — the paired test, and what it settles</a></li><li><a href="work-v4-part-55-facts.html" data-slug="work-v4-part-55-facts">V4 Part 55 — a checkable answer set, and the 9 items that were wrong</a></li><li><a href="work-v4-part-56-identifier.html" data-slug="work-v4-part-56-identifier">V4 Part 56 — preferring the identifier, and what one question is worth</a></li><li><a href="work-v4-part-57-bigger-set.html" data-slug="work-v4-part-57-bigger-set">V4 Part 57 — a 400-item set, and the first default earned by evidence</a></li><li><a href="work-v4-part-58-scope.html" data-slug="work-v4-part-58-scope">V4 Part 58 — the scope of the identifier bonus, measured</a></li><li><a href="work-v4-part-59-prose-signal.html" data-slug="work-v4-part-59-prose-signal">V4 Part 59 — the prose signal, and why a bonus that fires on everything ranks nothing</a></li><li><a href="work-v4-part-60-density.html" data-slug="work-v4-part-60-density">V4 Part 60 — measure the density before building the signal</a></li><li><a href="work-v4-part-61-falsified.html" data-slug="work-v4-part-61-falsified">V4 Part 61 — the prediction failed, and that is the result</a></li><li><a href="work-v4-part-62-settled.html" data-slug="work-v4-part-62-settled">V4 Part 62 — the 2,000-item set, and the falsification that was itself wrong</a></li><li><a href="work-v4-part-63-band-signal-can-hurt.html" data-slug="work-v4-part-63-band-signal-can-hurt">V4 Part 63 — a signal in the density band that makes things worse</a></li><li><a href="work-v4-part-65-quantity.html" data-slug="work-v4-part-65-quantity">V4 Part 65 — a question-dependent signal: two conditions solved, one still fails</a></li><li><a href="work-v4-part-66-shape.html" data-slug="work-v4-part-66-shape">V4 Part 66 — two structural hypotheses, both wrong</a></li><li><a href="work-v4-part-67-cross-encoder.html" data-slug="work-v4-part-67-cross-encoder">V4 Part 67 — the cross-encoder, and why the proxies were better</a></li><li><a href="work-v4-part-68-union.html" data-slug="work-v4-part-68-union">V4 Part 68 — the union hybrid, and the rule that covers both hybrids</a></li><li><a href="work-v4-part-69-intervals.html" data-slug="work-v4-part-69-intervals">V4 Part 69 — no rate leaves the registry without its interval</a></li><li><a href="work-v4-part-70-precise-headline.html" data-slug="work-v4-part-70-precise-headline">V4 Part 70 — the headline is the most precise number, not the highest</a></li><li><a href="work-v4-part-71-more-items.html" data-slug="work-v4-part-71-more-items">V4 Part 71 — doubling the fact set, and the number that moved down</a></li><li><a href="work-v4-part-72-bias-check.html" data-slug="work-v4-part-72-bias-check">V4 Part 72 — did the new facts inflate the bonus?</a></li><li><a href="work-v4-part-73-defaults-verified.html" data-slug="work-v4-part-73-defaults-verified">V4 Part 73 — every default, verified on the fact set</a></li><li><a href="work-wave156-training-folder.html" data-slug="work-wave156-training-folder">Wave 156 — the training folder</a></li><li><a href="work-wave164-training-record.html" data-slug="work-wave164-training-record">Wave 164 — the training record, on one page</a></li><li><a href="work-wave165-synthesis-updated.html" data-slug="work-wave165-synthesis-updated">Wave 165 — the synthesis now reflects the arc that tested it</a></li><li><a href="work-wave167-seam-audit.html" data-slug="work-wave167-seam-audit">Wave 167 — re-testing the five blocked seams, and one wall moved</a></li><li><a href="work-wave169-part79.html" data-slug="work-wave169-part79">Part 79 — the fact set grows to 45, and a guard that counted decimals as identifiers</a></li><li><a href="work-wave170-part79b.html" data-slug="work-wave170-part79b">Part 79 (cont.) — 57 items, and the number that keeps falling</a></li><li><a href="work-wave171-convergence.html" data-slug="work-wave171-convergence">Part 79 (cont.) — 69 items, and the number stops falling</a></li><li><a href="work-wave173-part79-done.html" data-slug="work-wave173-part79-done">Part 79 complete — 86 items, ±0.10, and the convergence that was not one</a></li><li><a href="work-wave174-part80.html" data-slug="work-wave174-part80">Part 80 — 110 items, and the falls are a corpus effect</a></li><li><a href="work-wave175-per-document.html" data-slug="work-wave175-per-document">Per document — the spread is in retrieval, and it is enormous</a></li><li><a href="work-wave176-two-failure-modes.html" data-slug="work-wave176-two-failure-modes">Per document — two failure modes, and they live in different documents</a></li><li><a href="work-work-register-generated.html" data-slug="work-work-register-generated">The work register: status by hand, list generated</a></li></ul>
+</div></nav>
+  <main class="content">
+    <p class="crumbs"><a href="index.html">Vrusha</a> / audit</p>
+<article class="md"><h1>Remediation log</h1>
+<p>Every confirmed defect from the <a href="audit-phase-1-audit.html">Phase 1 audit</a>, its status,
+what changed, and what an existing store has to do about it.</p>
+<p>Baseline: <code>23958be</code>. Reproduce anything here with <code>python docs/audit/repro_phase1.py</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Defect</th>
+<th>Status</th>
+<th>Wave</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1–A4</td>
+<td>parser capped at 99</td>
+<td><strong>fixed</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td>C1–C2</td>
+<td>Unicode documents refused</td>
+<td><strong>fixed</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td>I1</td>
+<td>region prefix <code>2.1</code> matched <code>2.10</code></td>
+<td><strong>fixed</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td>E1–E2</td>
+<td>train/val leakage</td>
+<td><strong>fixed</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>ingestion not atomic</td>
+<td><strong>fixed</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td>F1–F3</td>
+<td>unsafe checkpoint loading</td>
+<td><strong>fixed</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td>G1–G2</td>
+<td>vector dimension unvalidated</td>
+<td><strong>fixed</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>stale near-neighbour edges</td>
+<td><strong>fixed</strong></td>
+<td>3</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>stale centroids</td>
+<td><strong>fixed</strong></td>
+<td>3</td>
+</tr>
+<tr>
+<td>B1/B2/K3</td>
+<td>address distance not semantic; signal over-weighted</td>
+<td><strong>fixed</strong></td>
+<td>3</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>redirects bypass robots/domain/SSRF checks</td>
+<td><strong>fixed</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td>N1</td>
+<td>decompression had no bound</td>
+<td><strong>fixed</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td>J2</td>
+<td>charset never sniffed</td>
+<td><strong>fixed</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>dataset config unvalidated</td>
+<td><strong>fixed</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>robots.txt fetched before the address check</td>
+<td><strong>fixed</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>a redirect could target <code>file://</code> and read local files</td>
+<td><strong>fixed</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td>V4-01</td>
+<td>URL authority parsed with a regex over the netloc</td>
+<td><strong>fixed</strong></td>
+<td>5</td>
+</tr>
+<tr>
+<td>V4-02</td>
+<td>the deflate fallback was dead code</td>
+<td><strong>fixed</strong></td>
+<td>5</td>
+</tr>
+<tr>
+<td>V4-03</td>
+<td>only the first gzip member was decompressed</td>
+<td><strong>fixed</strong></td>
+<td>5</td>
+</tr>
+<tr>
+<td>V4-04</td>
+<td>tests opened every private address class</td>
+<td><strong>fixed</strong></td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>Wave 1 — correctness that was silently wrong</h2>
+<h3>A1–A4 · the parser capped the platform at 99</h3>
+<p><strong>Was.</strong> <code>parse</code> decided between dotted and packed notation by token length: a
+segment of three or more digits was assumed to be a packed tail, so
+<code>2.3.1.4.100</code> became six segments and raised. <code>assign.address</code> writes one
+ordinal per chunk inside a cluster, so the first region past 99 chunks made the
+pass pipeline throw.</p>
+<p><strong>Now.</strong> A dotted segment is read literally. Packed form is recognised by tail
+length alone — 8 digits is four 2-digit groups, 12 digits is four 3-digit
+groups — and any other long tail is a malformed packed address, refused rather
+than reinterpreted. <code>float_str</code> widens to three digits per segment when any
+segment exceeds 99, so the rendering stays injective. <code>MAX_SEGMENT = 999</code> caps
+every segment, which is what makes the two forms impossible to confuse: a
+literal segment can never be more than three digits.</p>
+<p><strong>Migration.</strong> None. Every address that could exist before renders byte for
+byte as it did (<code>2.03010417</code> is unchanged); addresses past 99 simply become
+possible.</p>
+<h3>C1–C2 · every non-Latin document was refused</h3>
+<p><strong>Was.</strong> <code>gate_quality</code> divided a <strong>character</strong> count by a <strong>byte</strong> count.
+Devanagari is three bytes per character, so correct Hindi scored ~0.33 against
+a 0.45 floor and was rejected. Hindi, Marathi, Tamil and Bengali could not
+enter the store at all.</p>
+<p><strong>Now.</strong> Both sides are UTF-8 bytes. The gate still rejects a link farm, which
+is what it is for.</p>
+<p><strong>Migration.</strong> Documents rejected under the old rule were never stored; re-run
+the harvest and they will pass.</p>
+<h3>I1 · region prefixes matched their neighbours</h3>
+<p><strong>Was.</strong> <code>corpus_from_store(address_prefix=&quot;2.1&quot;)</code> used <code>address LIKE &#39;2.1%&#39;</code>
+and returned <code>2.10</code> and <code>2.11</code>.</p>
+<p><strong>Now.</strong> Matched on the integer address columns, so a region contains exactly
+its descendants.</p>
+<h3>E1–E2 · the validation set leaked into training</h3>
+<p><strong>Was.</strong> The split hashed <code>chunk_id</code>, and chunks of one document are inserted
+consecutively, so a document could sit on both sides of the boundary.</p>
+<p><strong>Now.</strong> <code>CorpusItem</code> carries <code>doc_id</code>; the split is keyed on it; <code>meta.json</code>
+records <code>leaked_documents</code> and it is zero.</p>
+<p><strong>Migration.</strong> Rebuild datasets. An existing shard was split on the old key.</p>
+<hr>
+<h2>Wave 2 — data integrity and checkpoint security</h2>
+<h3>D1 · ingestion was not atomic</h3>
+<p><strong>Was.</strong> A document row, its chunks and its vectors were committed
+independently. A failure during embedding left a document whose chunks could
+never be retrieved and which made <code>verify</code> fail on an otherwise healthy store.</p>
+<p><strong>Now.</strong> One document&#39;s row, chunks, signatures and vectors are written inside
+a <code>SAVEPOINT</code> (<code>Store.transaction()</code>). A failure rolls that document back and
+the run continues to the next one. A short embedder response is treated as a
+failure, not silently zipped short.</p>
+<p><strong>Migration.</strong> Run <code>vrusha verify</code> on an existing store; the
+<code>every active chunk has a vector</code> check finds anything the old code left
+half-written.</p>
+<h3>F1–F3 · checkpoints executed code at load time</h3>
+<p><strong>Was.</strong> <code>torch.load(..., weights_only=False)</code> in <code>from_checkpoint</code> and in
+<code>--resume</code>. A <code>.pt</code> is a pickle, so any checkpoint from a download or a
+colleague ran whatever callable it named, before any validation.</p>
+<p><strong>Now.</strong> <code>weights_only=True</code> by default; the config is validated against
+<code>ModelConfig</code> (unknown keys, missing keys, non-positive dimensions,
+<code>d_model % n_head</code>, even head dimension); every state-dict key must exist and
+every tensor must have the expected shape; <code>--resume</code> refuses a checkpoint
+trained with a different preset or vocabulary; generation refuses a tokenizer
+whose vocabulary size differs. Old files raise <code>CheckpointError</code> with the fix
+instead of falling back to pickle. <code>allow_pickle=True</code> is a Python-API opt-in
+and is never automatic.</p>
+<p><strong>Migration.</strong> Checkpoints written by this code load unchanged. If you have a
+file from before, re-save it with <code>TinyLM.save_checkpoint</code>.</p>
+<h3>G1–G2 · vector width was unvalidated</h3>
+<p><strong>Was.</strong> <code>set_vector</code> accepted any width. Mixing widths did not corrupt
+anything, but <code>_vector_ranking</code> compares shapes, so the whole vector signal
+silently became empty.</p>
+<p><strong>Now.</strong> The store records its embedding width in <code>meta.embed_dim</code> on the first
+vector and refuses any other width or any non-finite value with
+<code>DimensionError</code>. <code>retrieve()</code> reports a width mismatch in its notes instead of
+degrading quietly. <code>verify</code> checks the recorded width against the stored
+vectors.</p>
+<p><strong>Migration.</strong> To change embedder: <code>store.clear_vectors()</code> then re-ingest.
+<code>vrusha verify</code> names this in the failure detail.</p>
+<hr>
+<h2>Wave 3 — semantics and rebuilds</h2>
+<h3>H1 · the graph accumulated edges</h3>
+<p><strong>Was.</strong> <code>analyse.graph</code> inserted with <code>INSERT OR REPLACE</code>, so a rebuild with
+a smaller <code>k</code> left the old edges behind. After <code>k=1</code>, chunks still had five
+neighbours.</p>
+<p><strong>Now.</strong> The whole <code>near</code> edge set is deleted and rebuilt inside the pass, and
+the log reports how many were replaced.</p>
+<h3>H2 · centroids survived re-clustering</h3>
+<p><strong>Was.</strong> <code>set_centroid</code> replaced per key but never removed keys that vanished,
+so the table described two different clusterings at once.</p>
+<p><strong>Now.</strong> <code>analyse.centroid</code> prunes any centroid whose
+<code>(domain, family, kind, cluster)</code> is not in the live clustering and reports the
+count. <code>verify</code> checks it.</p>
+<p><code>link.parent</code> is rebuilt the same way.</p>
+<h3>B1/B2/K3 · distance was arithmetic, and the address could outvote evidence</h3>
+<p><strong>Was.</strong> Three problems with one cause. Cluster ids come from <code>sort.stability</code>
+(cluster size), so <code>|1 − 2|</code> was arithmetic on two unrelated topics. Family and
+kind ids had the same flaw. And the address signal entered fusion at 0.35,
+comparable to BM25 and vector, so a region hint replaced a correct lexical hit.</p>
+<p><strong>Now.</strong> <code>semantic_similarity(a, b, centroids)</code> scores domain, family and kind
+<strong>categorically</strong> (a mismatch is a fixed penalty, never a difference) and scores
+two different clusters by the <strong>cosine of their centroids</strong>. Fusion runs twice:
+<code>primary</code> from BM25 and vector, <code>tiebreak</code> from the address. Ordering is
+<code>(has primary support, primary score, total)</code>, so the address can reorder hits
+with equal evidence and can never displace one the text matched. Default weight
+is 0.15.</p>
+<p><strong>Behaviour change, stated plainly.</strong> <code>Address.distance()</code> is unchanged and
+still arithmetic — it is what makes a prefix a folder, and sorting, browsing
+and <code>vrusha address --distance</code> still use it. Retrieval uses
+<code>semantic_similarity</code> instead. If you were relying on address proximity as a
+primary ranking signal, your ordering will change: it is now a tiebreaker.</p>
+<p><strong>Migration.</strong> No schema change. Centroids already stored are used as-is. Run
+<code>vrusha passes</code> once to rebuild the graph and centroids with the new rules.</p>
+<hr>
+<h2>Wave 4 — network safety, decompression and dataset configuration</h2>
+<h3>J1 · redirects bypassed every check</h3>
+<p><strong>Was.</strong> <code>urllib</code> followed redirects itself. robots.txt and the domain
+restriction were enforced for the URL you asked for and never for where it
+sent you, and nothing checked the destination address at all. A permitted
+public page could redirect the harvester to <code>169.254.169.254</code> or
+<code>127.0.0.1:6379</code>.</p>
+<p><strong>Now.</strong> Redirects are followed by hand, one hop at a time. Every hop checks
+scheme, permitted host, resolved address and robots.txt, in that order, before
+a socket opens. Connections are pinned to the validated address so a second DNS
+answer cannot move them, and TLS still verifies the hostname. Loops are
+detected by canonical URL, and the hop count is capped.</p>
+<h3>N2 · robots.txt was fetched before the address check</h3>
+<p><strong>Found while fixing J1</strong>, and a genuine hole in the first attempt at the fix:
+<code>_check_destination</code> asked robots.txt first, and fetching robots.txt is itself
+a request to the host. Checking robots for <code>169.254.169.254</code> meant connecting
+to <code>169.254.169.254</code> to ask whether connecting to it was allowed. The address
+check now runs first, and the robots fetch goes through the same pinned opener.</p>
+<h3>N3 · a redirect could target <code>file://</code></h3>
+<p><strong>Found while fixing J1.</strong> <code>file</code> is an allowed scheme because local harvesting
+is a first-class path, and the redirect loop accepted any allowed scheme — so a
+remote page could redirect the fetcher to <code>file:///etc/passwd</code> and it would be
+read and stored. <code>file</code> is now permitted only for the first hop, never as a
+redirect destination.</p>
+<h3>N1 · decompression was unbounded</h3>
+<p><strong>Was.</strong> <code>gzip.decompress(raw)</code> on a body that had already been read into
+memory. A 40 KB body expanding to 40 GB was decompressed in full before
+anything looked at its size.</p>
+<p><strong>Now.</strong> Two ceilings: the compressed body is capped while reading, and the
+decompressed output is capped <em>during</em> decompression by giving <code>zlib</code> a
+<code>max_length</code> per call. Malformed, truncated and unsupported encodings raise
+<code>DecompressionError</code>; deflate is tried as both zlib-wrapped and raw, because
+both exist in the wild.</p>
+<h3>J2 · encoding came from the header or nowhere</h3>
+<p><strong>Was.</strong> <code>headers.get_content_charset() or &quot;utf-8&quot;</code>, then
+<code>decode(..., errors=&quot;replace&quot;)</code>. A page with no charset header and cp1252 bytes
+became U+FFFD everywhere, and the quality gate then rejected it for a reason
+that had nothing to do with its content.</p>
+<p><strong>Now.</strong> BOM, then header, then <code>&lt;meta charset&gt;</code>, then strict UTF-8, then
+<code>charset_normalizer</code> if installed, then a flagged fallback. A header that cannot
+decode the body is discarded rather than trusted. The encoding, its source and a
+confidence are recorded in the harvest manifest and in <code>Document.to_manifest()</code>.</p>
+<h3>E3 · dataset configuration was unvalidated</h3>
+<p><strong>Was.</strong> <code>shard_tokens=0</code>, <code>val_fraction=1.5</code>, <code>dtype=&quot;int8&quot;</code> and a vocabulary
+larger than the dtype all passed silently; <code>uint16</code> was silently upgraded to
+<code>uint32</code> even when the caller had asked for <code>uint16</code> explicitly.</p>
+<p><strong>Now.</strong> <code>validate_build_args</code> runs before the output directory is created, so a
+refused build leaves nothing on disk. <code>dtype=None</code> means auto (uint16 unless the
+vocabulary needs uint32); an explicit dtype is honoured strictly and a
+contradiction raises. Token ids are checked against the dtype after encoding.</p>
+<p><strong>Migration.</strong> <code>vrusha dataset</code> now defaults <code>--dtype auto</code> instead of
+<code>uint16</code>. Anyone who relied on the old silent upgrade gets the same result;
+anyone who passed <code>--dtype uint16</code> with a large vocabulary now gets an error
+instead of a different dtype than they asked for.</p>
+<hr>
+<h2>Wave 5 — URL authority, compression and test isolation</h2>
+<h3>V4-01 · the hostname came from a regex over the netloc</h3>
+<p><strong>Was.</strong> <code>host_of</code> did <code>urlparse(url).netloc.lower().split(&quot;:&quot;)[0]</code>. That is
+wrong in four ways at once: it keeps userinfo (<code>http://allowed.com@evil.com/</code>
+becomes <code>allowed.com@evil.com</code>, which is neither host in the URL), it breaks an
+IPv6 literal (<code>http://[::1]:80/</code> becomes <code>[</code>), it keeps the brackets, and it
+does no IDNA normalisation. Every comparison against a permitted host was
+therefore comparing against a string that is not a host.</p>
+<p><strong>Now.</strong> <code>canonical_host</code> uses <code>urlsplit().hostname</code> and then refuses what
+should never have been accepted: credentials in the URL, a missing host, a
+malformed port, a non-ASCII name that is not valid IDNA. The permitted-host
+check, the address check and the robots fetch all use that one function, and
+the robots URL is rebuilt from it with <code>format_host</code> so an IPv6 authority is
+bracketed exactly once.</p>
+<p><strong>Found while fixing it:</strong> <code>format_host</code> was bracketing a <code>host:port</code> authority
+into <code>[host:port]</code>, which broke every robots fetch that used a non-default
+port. The Wave 4 suite caught it immediately.</p>
+<h3>V4-02 · the deflate fallback never ran</h3>
+<p><strong>Was.</strong></p>
+<pre><code class="language-python">for candidate in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+    try:
+        return _inflate(raw, candidate, limit)
+    except zlib.error:
+        continue
+</code></pre>
+<p><code>_inflate</code> converts <code>zlib.error</code> into <code>DecompressionError</code>, so <code>except zlib.error</code> could never fire: the second candidate was never tried and raw
+deflate — which is what many servers actually send — always failed.</p>
+<p><strong>Now.</strong> Both formats are tried, both errors are kept and reported, and
+<code>ResponseTooLarge</code> is re-raised immediately instead of being treated as a
+format mismatch. A limit that fires is a limit, not a reason to try again.</p>
+<h3>V4-03 · only the first gzip member was decompressed</h3>
+<p><strong>Was.</strong> <code>zlib.decompressobj</code> stops at the end of the first member and leaves
+the rest in <code>unused_data</code>, which was ignored. A two-member body silently lost
+everything after the first.</p>
+<p><strong>Now.</strong> <code>gunzip_members</code> walks every member under <strong>one cumulative</strong> output
+limit, so a body of many small members cannot exceed the ceiling by adding
+them up. Trailing NUL padding is accepted (the format allows it); any other
+trailing data, or a corrupt later member, raises.</p>
+<h3>V4-04 · tests opened the whole private address class</h3>
+<p><strong>Was.</strong> The Wave 4 tests reached their loopback server with
+<code>allow_private=True</code>, which disables the address guard for <em>every</em> private
+range. A test that disables the control it is testing proves less than it
+looks like it proves.</p>
+<p><strong>Now.</strong> <code>Fetcher(..., allow_hosts={&quot;127.0.0.1&quot;})</code> — a name allow-list. Naming
+one host does not open <code>127.0.0.2</code>, <code>10.0.0.0/8</code> or <code>169.254.169.254</code>, and that
+is asserted directly. The blocked-path tests run against a socket-level spy and
+assert the forbidden address received <strong>zero connection attempts</strong>, with a
+control test proving the spy fires for a permitted connection. One test greps
+the suite itself to keep <code>allow_private=True</code> from coming back.</p>
+<hr>
+<h2>Still open</h2>
+<p>Nothing from the Phase 1 audit. Three items were found during Wave 4 and fixed
+in the same branch (N1, N2, N3). The remaining risks are not defects:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Why it is not a defect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>file://</code> is still an allowed scheme for the <em>first</em> hop</td>
+<td>local harvesting is a supported path and the path comes from the operator, not from a web page</td>
+</tr>
+<tr>
+<td>No proxy-aware pinning</td>
+<td>a proxy would tunnel the connection, so the pinned address applies to the proxy. Correct for this design, wrong behind a mandatory proxy; documented rather than silently changed</td>
+</tr>
+<tr>
+<td><code>charset_normalizer</code> is optional</td>
+<td>without it, an undeclared non-UTF-8 page is decoded as UTF-8 and flagged lossy. The flag is the guarantee; the guess is the bonus</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>Test map</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Wave</th>
+<th>File</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>baseline</td>
+<td><code>tests/test_core.py</code>, <code>test_pipeline.py</code>, <code>test_model.py</code></td>
+<td>59</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>tests/test_regressions.py</code></td>
+<td>38</td>
+</tr>
+<tr>
+<td>2–3</td>
+<td><code>tests/test_regressions_wave23.py</code></td>
+<td>24</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>tests/test_wave4_network.py</code></td>
+<td>52</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>tests/test_wave4_dataset.py</code></td>
+<td>38</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>tests/test_wave5_network.py</code></td>
+<td>38</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td></td>
+<td><strong>249</strong></td>
+</tr>
+</tbody></table></div>
+<p>Each regression test fails against <code>23958be</code> for the defect it names.</p>
+</article>
+    <footer class="foot">
+      <a href="https://github.com/chaudharyvivek1/ai.vrusha/blob/main/docs/audit/remediation-log.md">Edit docs/audit/remediation-log.md on GitHub</a>
+      <span>·</span>
+      <a href="https://github.com/chaudharyvivek1/ai.vrusha/tree/main/docs">All docs in the repository</a>
+    </footer>
+  </main>
+</div>
+<script src="site/site.js" defer></script>
+</body>
+</html>

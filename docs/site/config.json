@@ -1,0 +1,10 @@
+{
+  "name": "Vrusha",
+  "tagline": "Harvest the web, file it under numeric addresses, train a small model on it.",
+  "description": "A self-hosted retrieval engine: a five-stage pipeline that also reads office documents, extracts a graph from prose, runs agents over a blackboard, and measures itself against outside benchmarks.",
+  "repo": "chaudharyvivek1/ai.vrusha",
+  "accent": "#f43f5e",
+  "language": "Python",
+  "maxDepth": 2,
+  "maxPages": 260
+}

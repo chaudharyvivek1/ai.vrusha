@@ -1,5 +1,7 @@
 # Vrusha
 
+**Docs site:** <https://chaudharyvivek1.github.io/ai.vrusha/> — every markdown file in this repository, rendered as a website (`docs/`).
+
 Harvest the web, file it under numeric addresses, train a small model on it.
 
 Vrusha is a self-hosted retrieval engine. It began as a five-stage pipeline — and
