@@ -358,8 +358,10 @@ Python 3.10+ and `numpy`. Everything else is an upgrade:
 | `sentence-transformers` | in-process embeddings | the hash backend is used |
 
 ```bash
-pip install -e .                  # the package and its CLI
-pip install -e ".[all]"           # plus tokenizers, torch, sentence-transformers
+pip install vrusha                # from PyPI: the package and its CLI
+pip install "vrusha[all]"         # plus tokenizers, torch, sentence-transformers
+
+pip install -e .                  # or, from a clone
 ```
 
 ---
